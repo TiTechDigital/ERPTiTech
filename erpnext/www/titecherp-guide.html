@@ -1,0 +1,43 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("TiTechERP Documentation") }}{% endblock %}
+
+{% block page_content %}
+<h1>{{ _("TiTechERP Documentation") }}</h1>
+<nav aria-label="{{ _('Guide sections') }}">
+	<ul>
+		<li><a href="#getting-started">{{ _("Getting started") }}</a></li>
+		<li><a href="#sales-and-purchasing">{{ _("Sales and purchasing") }}</a></li>
+		<li><a href="#stock-valuation">{{ _("Stock and valuation") }}</a></li>
+		<li><a href="#opening-entries">{{ _("Opening entries and period closing") }}</a></li>
+		<li><a href="/support">{{ _("TiTechERP Support") }}</a></li>
+	</ul>
+</nav>
+
+<section id="getting-started" class="mt-4">
+	<h2>{{ _("Getting started") }}</h2>
+	<ol>
+		<li>{{ _("Set up your company, fiscal year, default currency, and chart of accounts.") }}</li>
+		<li>{{ _("Create your warehouses, items, customers, and suppliers before entering transactions.") }}</li>
+		<li>{{ _("Assign roles to each user and check access with a test account.") }}</li>
+	</ol>
+</section>
+
+<section id="sales-and-purchasing" class="mt-4">
+	<h2>{{ _("Sales and purchasing") }}</h2>
+	<p>{{ _("For sales, create a Sales Order, record the shipment with a Delivery Note, then create a Sales Invoice. Use a Payment Entry to record the customer's payment against the invoice.") }}</p>
+	<p>{{ _("For purchasing, create a Purchase Order, receive the goods with a Purchase Receipt, then enter the supplier's Purchase Invoice. Record payment against that invoice with a Payment Entry.") }}</p>
+	<p id="supplier-naming">{{ _("In Buying Settings, Supplier Naming By controls whether supplier records use the supplier's name or a naming series. Select Naming Series if you want numbered supplier IDs.") }}</p>
+</section>
+
+<section id="stock-valuation" class="mt-4">
+	<h2>{{ _("Stock and valuation") }}</h2>
+	<p>{{ _("FIFO values outgoing stock using the cost of the oldest available receipts first. Moving Average uses the weighted average cost of stock on hand. Check your item's valuation method and review its movements in the Stock Ledger.") }}</p>
+	<p id="negative-stock">{{ _("If an issue posted before the receipt that supplied the stock, review both transactions for the item and warehouse. Record the missing receipt with the correct posting date and time. Review the stock ledger and valuation after reposting.") }}</p>
+</section>
+
+<section id="opening-entries" class="mt-4">
+	<h2>{{ _("Opening entries and period closing") }}</h2>
+	<p>{{ _("Use opening entries to bring prior balances into a new company before closing a period. Once a Period Closing Voucher is submitted for the company, contact your accounting administrator if an opening balance needs correction.") }}</p>
+</section>
+{% endblock %}

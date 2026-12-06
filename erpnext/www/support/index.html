@@ -1,22 +1,19 @@
 {% extends "templates/web.html" %}
 
+{% block title %}{{ _("TiTechERP Support") }}{% endblock %}
+
 {% block content %}
 <section class="section section-padding-top section-padding-bottom">
 	<div class='container'>
 		<div class="hero-content">
-			<h1 class="hero-title">{{ greeting_title or _("We're here to help!") }}</h1>
+			<h1 class="hero-title">{{ greeting_title or _("TiTechERP Support") }}</h1>
 			{% if greeting_subtitle %}
 			<p class="hero-subtitle">{{ greeting_subtitle }}</p>
 			{% endif %}
 		</div>
-		<button class="navbar-toggler" type="button"
-			data-toggle="collapse"
-			data-target="#navbarSupportedContent"
-			aria-controls="navbarSupportedContent"
-			aria-expanded="false"
-			aria-label="Toggle navigation">
-			<span class="navbar-toggler-icon"></span>
-		</button>
+		<p>{{ _("For support, describe what you were trying to do, what happened, and the steps to reproduce it. Keep passwords and sensitive customer information out of your request.") }}</p>
+		<a class="btn btn-primary" href="/issues">{{ _("Open or track a support request") }}</a>
+		<a class="btn btn-secondary" href="/titecherp-guide">{{ _("Read the documentation") }}</a>
 	</div>
 </section>
 

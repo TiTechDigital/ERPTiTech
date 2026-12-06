@@ -1667,7 +1667,7 @@ frappe.tour["Item"] = [
 		fieldname: "valuation_rate",
 		title: "Valuation Rate",
 		description: __(
-			"There are two options to maintain valuation of stock. FIFO (first in - first out) and Moving Average."
+			"There are two options to maintain valuation of stock. FIFO (first in - first out) and Moving Average. <a href='/titecherp-guide#stock-valuation'>Read the stock valuation guide</a>."
 		),
 	},
 	{
