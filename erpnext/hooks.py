@@ -2,6 +2,7 @@ app_name = "erpnext"
 app_title = "TiTechERP"
 app_publisher = "Frappe Technologies Pvt. Ltd."
 app_description = """ERP made simple"""
+brand_html = app_title
 app_icon = "fa fa-th"
 app_color = "#e74c3c"
 app_email = "hello@frappe.io"
@@ -620,9 +621,7 @@ email_brand_image = "assets/erpnext/images/titecherp.png"
 default_mail_footer = """
 	<span>
 		Sent via
-		<a class="text-muted" href="https://github.com/TiTechDigital/ERPTiTech" target="_blank">
-			TiTechERP
-		</a>
+		TiTechERP
 	</span>
 """
 
