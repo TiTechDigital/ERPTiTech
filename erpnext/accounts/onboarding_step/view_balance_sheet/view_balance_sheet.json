@@ -2,7 +2,7 @@
  "action": "View Report",
  "action_label": "Open Balance Sheet",
  "creation": "2026-10-04 01:25:22.693265",
- "description": "Assets, liabilities and equity on any date, straight from your ledger. See [Balance Sheet](https://docs.frappe.io/erpnext/user/manual/en/balance-sheet).",
+ "description": "Assets, liabilities and equity on any date, straight from your ledger.",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,

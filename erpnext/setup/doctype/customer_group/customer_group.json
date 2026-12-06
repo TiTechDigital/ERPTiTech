@@ -8,7 +8,6 @@
  "description": "Groups customers, for pricing and reporting.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/customer-group",
  "engine": "InnoDB",
  "field_order": [
   "customer_group_name",

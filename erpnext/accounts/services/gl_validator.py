@@ -123,13 +123,7 @@ def check_freezing_date(posting_date, company, adv_adj=False):
 def validate_opening_entry_against_pcv(company):
 	if frappe.db.exists("Period Closing Voucher", {"docstatus": 1, "company": company}):
 		frappe.throw(
-			_(
-				"A Period Closing Voucher is already submitted and an Opening Entry can no longer be created. {0} to learn more."
-			).format(
-				'<a href="https://docs.frappe.io/erpnext/period-closing-voucher#14-pcv-and-opening-entries" target="_blank" rel="noopener">'
-				+ _("Read the docs")
-				+ "</a>"
-			),
+			_("A Period Closing Voucher is already submitted and an Opening Entry can no longer be created."),
 			title=_("Invalid Opening Entry"),
 		)
 

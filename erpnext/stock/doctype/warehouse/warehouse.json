@@ -6,7 +6,6 @@
  "description": "A place where you keep stock.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/warehouse",
  "engine": "InnoDB",
  "field_order": [
   "warehouse_detail",

@@ -7,7 +7,6 @@
  "description": "A unit you measure items in, like kg or box.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/uom",
  "engine": "InnoDB",
  "field_order": [
   "uom_name",

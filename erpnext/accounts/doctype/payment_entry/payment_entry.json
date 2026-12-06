@@ -6,7 +6,6 @@
  "creation": "2016-06-01 14:38:51.012597",
  "description": "Money you received or paid, matched against invoices.",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/payment-entry",
  "enable_upload_first_workflow": 1,
  "engine": "InnoDB",
  "field_order": [

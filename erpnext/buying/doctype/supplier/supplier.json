@@ -8,7 +8,6 @@
  "description": "A company or person you buy goods or services from.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/supplier",
  "engine": "InnoDB",
  "field_order": [
   "overview_tab",

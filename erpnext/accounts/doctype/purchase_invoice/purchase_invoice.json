@@ -7,7 +7,6 @@
  "description": "A bill from a supplier for what you bought.",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/purchase-invoice",
  "email_append_to": 1,
  "enable_upload_first_workflow": 1,
  "engine": "InnoDB",

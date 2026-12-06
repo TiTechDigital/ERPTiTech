@@ -6,7 +6,6 @@
  "creation": "2017-08-10 15:24:54.876365",
  "description": "When part of an invoice is due, like 50% in 30 days.",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/payment-terms",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

@@ -6,7 +6,6 @@
  "description": "A separate set of books, for example to depreciate assets under another rule.",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/finance-book",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

@@ -2,7 +2,6 @@
  "actions": [],
  "creation": "2018-02-26 06:13:37.910139",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/subscription-settings",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

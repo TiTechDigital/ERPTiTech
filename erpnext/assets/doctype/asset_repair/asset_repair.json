@@ -6,7 +6,6 @@
  "description": "A repair made to an asset, and what it cost.",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/asset-repair",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

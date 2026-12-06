@@ -8,7 +8,6 @@
  "description": "A potential sale to a lead or customer.",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/opportunity",
  "editable_grid": 1,
  "email_append_to": 1,
  "engine": "InnoDB",

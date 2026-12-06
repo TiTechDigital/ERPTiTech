@@ -7,7 +7,6 @@
  "description": "A machine or place where operations are done.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/workstation",
  "engine": "InnoDB",
  "field_order": [
   "details_tab",

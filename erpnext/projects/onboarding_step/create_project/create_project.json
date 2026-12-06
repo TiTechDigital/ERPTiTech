@@ -2,7 +2,7 @@
  "action": "Create Entry",
  "action_label": "Create Project",
  "creation": "2026-02-23 22:45:12.002328",
- "description": "Anything with a start and an end: a client job, an installation, an internal initiative. See [Project](https://docs.frappe.io/erpnext/user/manual/en/project).",
+ "description": "Anything with a start and an end: a client job, an installation, an internal initiative.",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,

@@ -8,7 +8,6 @@
  "description": "A kind of workstation, with its costs.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/workstation_type",
  "engine": "InnoDB",
  "field_order": [
   "workstation_type",

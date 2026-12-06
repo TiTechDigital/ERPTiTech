@@ -6,7 +6,6 @@
  "description": "The taxes and charges, like shipping or insurance, to add to purchases.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/purchase-taxes-and-charges-template",
  "engine": "InnoDB",
  "field_order": [
   "title",
