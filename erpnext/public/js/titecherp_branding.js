@@ -6,11 +6,20 @@ const upstreamHelpRoutes = new Set([
 	"https://frappe.io/support",
 ]);
 
+const helpItems = [
+	{ item_label: "TiTechERP Documentation", route: "/titecherp-guide" },
+	{ item_label: "TiTechERP Support", route: "/support" },
+];
 const navbarSettings = frappe.boot.navbar_settings;
 if (navbarSettings?.help_dropdown) {
 	navbarSettings.help_dropdown = navbarSettings.help_dropdown.filter(
 		(item) => !(item.is_standard && upstreamHelpRoutes.has(item.route))
 	);
+	for (const item of helpItems) {
+		if (!navbarSettings.help_dropdown.some((row) => row.route === item.route)) {
+			navbarSettings.help_dropdown.push({ ...item, item_type: "Route" });
+		}
+	}
 }
 
 frappe.ui.toolbar.show_about = function () {
@@ -46,8 +55,10 @@ if (DesktopDropdown) {
 			if (options.trigger?.is?.(".desktop-avatar") && Array.isArray(options.options)) {
 				options = {
 					...options,
-					options: options.options.filter(
-						(row) => !(row.icon === "life-buoy" && row.label === __("Frappe Support"))
+					options: options.options.map((row) =>
+						row.icon === "life-buoy" && row.label === __("Frappe Support")
+							? { label: __("TiTechERP Support"), icon: row.icon, href: "/support" }
+							: row
 					),
 				};
 			}

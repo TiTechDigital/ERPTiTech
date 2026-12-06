@@ -60,7 +60,7 @@ frappe.tour["Buying Settings"] = [
 		fieldname: "supp_master_name",
 		title: "Supplier Naming By",
 		description: __(
-			"By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a Naming Series choose the 'Naming Series' option."
+			"By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='/titecherp-guide#supplier-naming'>Naming Series</a>, choose the 'Naming Series' option."
 		),
 	},
 	{

@@ -123,7 +123,11 @@ def check_freezing_date(posting_date, company, adv_adj=False):
 def validate_opening_entry_against_pcv(company):
 	if frappe.db.exists("Period Closing Voucher", {"docstatus": 1, "company": company}):
 		frappe.throw(
-			_("A Period Closing Voucher is already submitted and an Opening Entry can no longer be created."),
+			_(
+				"A Period Closing Voucher is already submitted and an Opening Entry can no longer be created. {0}"
+			).format(
+				'<a href="/titecherp-guide#opening-entries">' + _("Read the opening entries guide") + "</a>"
+			),
 			title=_("Invalid Opening Entry"),
 		)
 
