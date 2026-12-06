@@ -2,7 +2,7 @@
  "action": "Create Entry",
  "action_label": "Add Supplier",
  "creation": "2026-02-19 10:53:56.936107",
- "description": "A business or person you buy from.",
+ "description": "A business or person you buy from. See [Supplier](/titecherp-guide#sales-and-purchasing).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "form_tour": "Supplier Form Tour",

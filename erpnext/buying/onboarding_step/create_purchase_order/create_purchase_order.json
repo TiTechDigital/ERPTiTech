@@ -2,7 +2,7 @@
  "action": "Create Entry",
  "action_label": "Create Purchase Order",
  "creation": "2026-02-19 12:13:44.068135",
- "description": "Order from the supplier. When the goods arrive, receive them and record the bill from the order itself.",
+ "description": "Order from the supplier. When the goods arrive, receive them and record the bill from the order itself. See [Purchase Order](/titecherp-guide#sales-and-purchasing).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "form_tour": "",

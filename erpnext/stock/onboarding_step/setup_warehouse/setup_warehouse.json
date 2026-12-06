@@ -2,7 +2,7 @@
  "action": "Go to Page",
  "action_label": "Open Warehouse",
  "creation": "2026-02-20 13:51:56.762299",
- "description": "We created a few to start with. Rename them, or add the places you actually keep stock.",
+ "description": "We created a few to start with. Rename them, or add the places you actually keep stock. See [Warehouse](/titecherp-guide#inventory).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 3,

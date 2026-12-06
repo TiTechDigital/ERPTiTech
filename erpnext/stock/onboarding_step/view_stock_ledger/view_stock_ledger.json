@@ -2,7 +2,7 @@
  "action": "View Report",
  "action_label": "Open Stock Ledger",
  "creation": "2026-10-04 01:45:40.810819",
- "description": "Every movement of every item, in and out, with the balance after each.",
+ "description": "Every movement of every item, in and out, with the balance after each. See [Stock Ledger](/titecherp-guide#inventory).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,
