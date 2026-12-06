@@ -6,6 +6,7 @@ import frappe
 from frappe.defaults import get_user_default
 from frappe.utils import cint
 
+from erpnext import __version__
 import erpnext.accounts.utils
 from erpnext.accounts.default_accounts import get_purposes
 from erpnext.stock.doctype.price_list.price_list import is_price_list_enabled
@@ -148,6 +149,7 @@ def update_page_info(bootinfo):
 
 
 def bootinfo(bootinfo):
+	bootinfo.titecherp_version = __version__
 	if bootinfo.get("user") and bootinfo["user"].get("name"):
 		bootinfo["user"]["employee"] = ""
 		frappe.session.data.employee = ""

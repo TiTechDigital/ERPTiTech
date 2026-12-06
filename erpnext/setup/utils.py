@@ -267,7 +267,7 @@ def insert_record(records):
 
 
 def welcome_email():
-	site_name = get_default_company() or "ERPNext"
+	site_name = get_default_company() or frappe.get_hooks("app_title", app_name="erpnext")[-1]
 	title = _("Welcome to {0}").format(site_name)
 	return title
 

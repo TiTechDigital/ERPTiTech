@@ -23,7 +23,7 @@ from erpnext.setup.doctype.incoterm.incoterm import create_incoterms
 from .default_success_action import get_default_success_action
 
 default_mail_footer = """<div style="padding: 7px; text-align: right; color: #888"><small>Sent via
-	<a style="color: #888" href="https://github.com/TiTechDigital/ERPTiTech">TiTechERP</a></div>"""
+	TiTechERP</small></div>"""
 
 
 def after_install():
@@ -45,7 +45,6 @@ def after_install():
 	create_default_workstation_types()
 	create_default_role_profiles()
 	add_company_to_session_defaults()
-	add_standard_navbar_items()
 	add_app_name()
 	update_roles()
 	make_default_operations()
@@ -311,59 +310,6 @@ def add_company_to_session_defaults():
 	settings = frappe.get_single("Session Default Settings")
 	settings.append("session_defaults", {"ref_doctype": "Company"})
 	settings.save()
-
-
-def add_standard_navbar_items():
-	navbar_settings = frappe.get_single("Navbar Settings")
-	erpnext_navbar_items = [
-		{
-			"item_label": _("Documentation"),
-			"item_type": "Route",
-			"route": "https://docs.erpnext.com/",
-			"is_standard": 1,
-		},
-		{
-			"item_label": _("User Forum"),
-			"item_type": "Route",
-			"route": "https://discuss.frappe.io",
-			"is_standard": 1,
-		},
-		{
-			"item_label": _("Frappe School"),
-			"item_type": "Route",
-			"route": "https://frappe.io/school?utm_source=in_app",
-			"is_standard": 1,
-		},
-		{
-			"item_label": _("Report an Issue"),
-			"item_type": "Route",
-			"route": "https://github.com/frappe/erpnext/issues",
-			"is_standard": 1,
-		},
-	]
-
-	current_navbar_items = navbar_settings.help_dropdown
-	navbar_settings.set("help_dropdown", [])
-
-	for item in erpnext_navbar_items:
-		current_labels = [item.get("item_label") for item in current_navbar_items]
-		if item.get("item_label") not in current_labels:
-			navbar_settings.append("help_dropdown", item)
-
-	for item in current_navbar_items:
-		navbar_settings.append(
-			"help_dropdown",
-			{
-				"item_label": item.item_label,
-				"item_type": item.item_type,
-				"route": item.route,
-				"action": item.action,
-				"is_standard": item.is_standard,
-				"hidden": item.hidden,
-			},
-		)
-
-	navbar_settings.save()
 
 
 def add_app_name():
