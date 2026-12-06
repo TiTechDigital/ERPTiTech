@@ -1,74 +1,12 @@
-### Introduction (For First-Time Contributors)
+# Contributing to TiTechERP
 
-> Note: ERPNext only accepts pull requests from people who are explicitly in the [list of vouched users](https://github.com/frappe/erpnext/blob/develop/.github/VOUCHED.td).
->
-> To get vouched, open an issue first and mention a maintainer of the module you want to change. You can find them in [CODEOWNERS](https://github.com/frappe/erpnext/blob/develop/CODEOWNERS).
+See the [README](../README.md) to set up a local site. All participants are expected to follow the [TiTechERP Code of Conduct](../CODE_OF_CONDUCT.md).
 
-Thank you for your interest in raising an issue with ERPNext. An issue can be either a bug report or a feature request.
+## Pull requests
 
-By reporting bugs, you contribute directly to improving ERPNext. Bug reports help developers identify and fix issues quickly before they affect more users.
+1. Create a branch from `develop` and keep the changes focused.
+2. Run the relevant tests and verify the affected workflow on a local site.
+3. Open a pull request against `develop`. Explain what changed, how to verify it, and any migration steps. Include screenshots for visible changes.
+4. For bug fixes, include the affected version and the steps to reproduce the bug. Use sample data and redact customer information and credentials.
 
-Feature requests are also valuable. They help shape the future of the product by introducing new ideas and improvements based on real-world use cases.
-
-When raising an issue, keep in mind that developers do not have access to your environment. Therefore, provide as much relevant information as possible.
-
-If you are suggesting a feature, clearly describe what you expect and how it should behave.
-
-> ⚠️ The issue tracker is not the right place for general questions or discussions.  
-> Please use the forum instead: https://discuss.frappe.io/c/erpnext/6
-
----
-
-### Reply and Closing Policy
-
-If your issue is unclear or does not meet the guidelines, it may be closed.
-
-If that happens, please provide the requested information and reopen the issue.
-
----
-
-### General Issue Guidelines
-
-1. **Search existing issues:**  
-   Before creating a new issue, check if it already exists. You can support existing issues with a 👍 or contribute additional details or mockups.
-
-2. **Report issues separately:**  
-   Do not combine multiple unrelated issues into a single report.
-
-3. **Be concise:**  
-   Avoid long explanations. Use bullet points and screenshots where possible.
-
----
-
-### Bug Report Guidelines
-
-1. **Steps to reproduce:**  
-   Clearly list the steps required to reproduce the issue. If the issue cannot be reproduced, it cannot be fixed.
-
-2. **Version number:**  
-   Include the ERPNext version. The issue may already be fixed in a newer release.
-
-3. **Clear title:**  
-   Use a descriptive title (e.g., "Unable to submit Purchase Order without Basic Rate" instead of "Cannot submit").
-
-4. **Screenshots:**  
-   Add screenshots or screen recordings (e.g., `.gif`) to illustrate the issue.
-
----
-
-### Feature Request Guidelines
-
-1. **Clarity:**  
-   Clearly describe the expected behavior. Avoid vague statements.
-
-2. **Proposed solution:**  
-   Suggest how the feature should work.
-
-3. **Mockups:**  
-   Provide mockups or examples whenever possible.
-
----
-
-### What if my issue is closed?
-
-Don't worry. Review the feedback, provide the required information, and reopen the issue.
+For potential vulnerabilities, follow the [security policy](../SECURITY.md).

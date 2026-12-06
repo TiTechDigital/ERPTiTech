@@ -8,11 +8,11 @@ TiTechERP brings accounting, sales, purchasing, inventory, manufacturing, assets
 
 This branch requires Python 3.14 or newer and Frappe 17. Set up a compatible Bench environment using the [Frappe installation guide](https://docs.frappe.io/framework/user/en/installation).
 
-From your Bench directory, create a local site and install this fork.
+From your Bench directory, create a local site and install TiTechERP.
 
 ```sh
 bench new-site titecherp.localhost
-bench get-app erpnext https://github.com/TiTechDigital/ERPTiTech.git --branch develop
+bench get-app --branch develop erpnext https://github.com/TiTechDigital/ERPTiTech.git
 bench --site titecherp.localhost install-app erpnext
 bench start
 ```
@@ -20,6 +20,12 @@ bench start
 Open [TiTechERP locally](http://titecherp.localhost:8000). Bench commands use the internal app ID `erpnext`.
 
 If you are updating an existing site, run `bench --site titecherp.localhost migrate` and rebuild assets. A custom app name, logo, or favicon configured on the site may override the defaults.
+
+## Project policies
+
+- [Contributing](.github/CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Security](SECURITY.md)
 
 ## License and attribution
 
