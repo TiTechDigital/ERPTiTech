@@ -8,8 +8,12 @@
 	<ul>
 		<li><a href="#getting-started">{{ _("Getting started") }}</a></li>
 		<li><a href="#sales-and-purchasing">{{ _("Sales and purchasing") }}</a></li>
-		<li><a href="#stock-valuation">{{ _("Stock and valuation") }}</a></li>
-		<li><a href="#opening-entries">{{ _("Opening entries and period closing") }}</a></li>
+		<li><a href="#accounting">{{ _("Accounting and banking") }}</a></li>
+		<li><a href="#inventory">{{ _("Inventory and warehouses") }}</a></li>
+		<li><a href="#manufacturing">{{ _("Manufacturing and subcontracting") }}</a></li>
+		<li><a href="#quality-management">{{ _("Quality management") }}</a></li>
+		<li><a href="#assets">{{ _("Assets and maintenance") }}</a></li>
+		<li><a href="#projects">{{ _("Projects and timesheets") }}</a></li>
 		<li><a href="/support">{{ _("TiTechERP Support") }}</a></li>
 	</ul>
 </nav>
@@ -28,6 +32,60 @@
 	<p>{{ _("For sales, create a Sales Order, record the shipment with a Delivery Note, then create a Sales Invoice. Use a Payment Entry to record the customer's payment against the invoice.") }}</p>
 	<p>{{ _("For purchasing, create a Purchase Order, receive the goods with a Purchase Receipt, then enter the supplier's Purchase Invoice. Record payment against that invoice with a Payment Entry.") }}</p>
 	<p id="supplier-naming">{{ _("In Buying Settings, Supplier Naming By controls whether supplier records use the supplier's name or a naming series. Select Naming Series if you want numbered supplier IDs.") }}</p>
+	<p>{{ _("Create customer and supplier records before transacting. Use a Quotation to propose prices to a customer and a Supplier Quotation to compare vendor offers. Check Accounts Receivable for unpaid customer invoices and Sales Analytics for trends by item, customer, or territory.") }}</p>
+</section>
+
+<section id="accounting" class="mt-4">
+	<h2>{{ _("Accounting and banking") }}</h2>
+	<p>{{ _("Review the Chart of Accounts and tax templates before posting invoices. Use a Journal Entry for adjustments such as accruals and corrections. Check the General Ledger for transaction detail and the Balance Sheet for balances at the reporting date.") }}</p>
+	<p>{{ _("Link each Bank Account to its ledger account. In Banking, import your bank statement and match statement transactions to the corresponding payments or ledger entries. Review any unmatched transactions before closing the reconciliation.") }}</p>
+	<p><a href="#opening-entries">{{ _("Opening entries and period closing") }}</a></p>
+</section>
+
+<section id="inventory" class="mt-4">
+	<h2>{{ _("Inventory and warehouses") }}</h2>
+	<p>{{ _("Create warehouses for your storage locations and mark items that you physically count as stock items. Use a Stock Entry to transfer stock between warehouses. Use a Purchase Receipt for goods received from a supplier and a Delivery Note for goods shipped to a customer.") }}</p>
+	<p id="opening-stock">{{ _("For stock on hand at go-live, create a Stock Reconciliation for the opening date. Verify the warehouse, quantity, and valuation rate for each item before submitting. Review the balances in the Stock Ledger.") }}</p>
+	<p><a href="#stock-valuation">{{ _("Stock and valuation") }}</a></p>
+</section>
+
+<section id="manufacturing" class="mt-4">
+	<h2>{{ _("Manufacturing and subcontracting") }}</h2>
+	<p id="bill-of-materials">{{ _("Create items for your raw materials and finished goods. For each finished item, create and submit a Bill of Materials that lists the component quantities and any required operations.") }}</p>
+	<p>{{ _("Create a Work Order for the quantity you plan to make and confirm the source and finished goods warehouses. Record component movement and finish the Work Order to post consumption and finished stock. Use the Work Order Summary to check progress and outstanding quantities.") }}</p>
+	<p id="subcontracting">{{ _("For work performed by a supplier, use the subcontracting workflow. Record which materials you send to the supplier, then receive the finished goods against the subcontracting order and reconcile the supplied materials.") }}</p>
+</section>
+
+<section id="quality-management" class="mt-4">
+	<h2>{{ _("Quality management") }}</h2>
+	<h3 id="quality-goals">{{ _("Set a quality goal") }}</h3>
+	<ol>
+		<li>{{ _("Search for Quality Goal and open a new record. Give the goal a name, such as On-time delivery.") }}</li>
+		<li>{{ _("Set Monitoring Frequency and select a weekday or date if the form asks for one. Link a Quality Procedure if you have one.") }}</li>
+		<li>{{ _("Add objectives, targets, and units of measure. For example, set On-time shipments to a target of 95 percent.") }}</li>
+		<li>{{ _("Save the goal, then create a Quality Review linked to it when it is time to record results.") }}</li>
+	</ol>
+	<h3 id="quality-procedures">{{ _("Write a quality procedure") }}</h3>
+	<p>{{ _("Use Quality Procedure to describe the steps people should follow. Link it to the relevant goal so reviewers can compare the process with the measured result.") }}</p>
+	<h3 id="quality-reviews">{{ _("Review the results") }}</h3>
+	<p>{{ _("Create a Quality Review, select the goal, and enter the review date and findings. Record what fell short and what the team will do next.") }}</p>
+	<h3 id="quality-inspections">{{ _("Inspect goods") }}</h3>
+	<p>{{ _("Define repeatable checks in a Quality Inspection Template. Create a Quality Inspection against the applicable receipt, delivery, or production reference. Enter the readings and acceptance result for the item or sample.") }}</p>
+	<h3 id="nonconformance">{{ _("Record a nonconformance") }}</h3>
+	<p>{{ _("When a result fails a procedure or requirement, record the affected process, what happened, and the corrective action in a Non Conformance record.") }}</p>
+</section>
+
+<section id="assets" class="mt-4">
+	<h2>{{ _("Assets and maintenance") }}</h2>
+	<p>{{ _("Set up an Asset Category and its depreciation accounts, then mark the item as a fixed asset. For an existing asset, record the original purchase cost and prior depreciation before posting new depreciation.") }}</p>
+	<p>{{ _("Use Asset Movement to record a change in location or custodian. Check the depreciation schedule against your accounting policy and use Asset Maintenance to schedule upkeep of your own assets.") }}</p>
+	<p id="maintenance">{{ _("Use Maintenance Schedule for planned visits to equipment you sold to customers. Record the customer, the items to service, and the agreed visit dates.") }}</p>
+</section>
+
+<section id="projects" class="mt-4">
+	<h2>{{ _("Projects and timesheets") }}</h2>
+	<p>{{ _("Create a Project with a customer when applicable and set its planned dates. Break the work into Tasks, assign owners and due dates, and use the project view to review progress.") }}</p>
+	<p>{{ _("Record time in a Timesheet against the project or task. Check the activity, hours, and billable status before using the entries for project costing or billing.") }}</p>
 </section>
 
 <section id="stock-valuation" class="mt-4">

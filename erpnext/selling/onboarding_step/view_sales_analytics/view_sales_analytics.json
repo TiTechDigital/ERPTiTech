@@ -2,7 +2,7 @@
  "action": "View Report",
  "action_label": "Open Sales Analytics",
  "creation": "2026-10-04 00:49:20.648934",
- "description": "Sales by customer, item or territory, over any period.",
+ "description": "Sales by customer, item or territory, over any period. See [Sales Analytics](/titecherp-guide#sales-and-purchasing).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,

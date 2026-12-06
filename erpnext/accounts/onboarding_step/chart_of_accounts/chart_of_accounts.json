@@ -2,7 +2,7 @@
  "action": "Go to Page",
  "action_label": "Open Chart of Accounts",
  "creation": "2026-02-22 18:28:15.401383",
- "description": "We set up a standard chart of accounts for your country. See how your accounts are grouped, and rename or add any to match how you report.",
+ "description": "We set up a standard chart of accounts for your country. See how your accounts are grouped, and rename or add any to match how you report. See [Chart of Accounts](/titecherp-guide#accounting).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 1,

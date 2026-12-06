@@ -2,7 +2,7 @@
  "action": "Create Entry",
  "action_label": "Add Item",
  "creation": "2026-10-04 01:42:03.855747",
- "description": "Goods or services you buy from suppliers.",
+ "description": "Goods or services you buy from suppliers. See [Item](/titecherp-guide#sales-and-purchasing).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,

@@ -2,7 +2,7 @@
  "action": "View Report",
  "action_label": "Open Accounts Receivable",
  "creation": "2026-10-04 00:49:20.644080",
- "description": "Who owes you, how much, and for how long.",
+ "description": "Who owes you, how much, and for how long. See [Accounts Receivable](/titecherp-guide#sales-and-purchasing).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,
