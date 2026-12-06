@@ -7,7 +7,6 @@
  "description": "Someone who sells for you, with targets and commission.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/sales-person",
  "engine": "InnoDB",
  "field_order": [
   "name_and_employee_id",

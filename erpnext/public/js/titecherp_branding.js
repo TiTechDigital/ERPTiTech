@@ -37,3 +37,21 @@ frappe.ui.toolbar.show_about = function () {
 	dialog.show();
 	return false;
 };
+
+// The framework adds its support action directly to the desktop avatar menu.
+const DesktopDropdown = frappe.ui.Dropdown;
+if (DesktopDropdown) {
+	frappe.ui.Dropdown = class extends DesktopDropdown {
+		constructor(options = {}) {
+			if (options.trigger?.is?.(".desktop-avatar") && Array.isArray(options.options)) {
+				options = {
+					...options,
+					options: options.options.filter(
+						(row) => !(row.icon === "life-buoy" && row.label === __("Frappe Support"))
+					),
+				};
+			}
+			super(options);
+		}
+	};
+}

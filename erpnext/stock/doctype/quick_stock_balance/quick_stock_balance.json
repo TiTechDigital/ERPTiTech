@@ -3,7 +3,6 @@
  "allow_copy": 1,
  "creation": "2019-09-06 12:01:33.933063",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/quick-stock-balance",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

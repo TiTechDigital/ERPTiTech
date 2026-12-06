@@ -7,7 +7,6 @@
  "description": "Applies a tax template automatically when its conditions match.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/tax-rule",
  "engine": "InnoDB",
  "field_order": [
   "tax_type",

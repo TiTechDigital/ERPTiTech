@@ -10,7 +10,6 @@
  "docstatus": 0, 
  "doctype": "DocType", 
  "document_type": "Setup", 
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/currency-exchange",
  "editable_grid": 0, 
  "engine": "InnoDB", 
  "fields": [

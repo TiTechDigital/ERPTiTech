@@ -8,7 +8,6 @@
  "description": "Someone who might buy from you.",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/lead",
  "email_append_to": 1,
  "engine": "InnoDB",
  "field_order": [

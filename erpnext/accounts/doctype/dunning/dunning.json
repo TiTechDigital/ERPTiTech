@@ -6,7 +6,6 @@
  "creation": "2019-07-05 16:34:31.013238",
  "description": "A reminder to a customer about an overdue invoice.",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/dunning",
  "engine": "InnoDB",
  "field_order": [
   "naming_series",

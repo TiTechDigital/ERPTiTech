@@ -5,7 +5,6 @@
  "beta": 1,
  "creation": "2021-10-01 10:56:30.814787",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/stock-reposting-settings",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

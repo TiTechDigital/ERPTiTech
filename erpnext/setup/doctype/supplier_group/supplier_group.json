@@ -8,7 +8,6 @@
  "description": "Groups suppliers, for terms and reporting.",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/supplier-group",
  "engine": "InnoDB",
  "field_order": [
   "supplier_group_name",

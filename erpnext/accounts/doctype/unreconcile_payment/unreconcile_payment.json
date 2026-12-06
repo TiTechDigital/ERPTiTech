@@ -4,7 +4,6 @@
  "default_view": "List",
  "description": "Undo a payment's match against invoices.",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/unreconciliation",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
