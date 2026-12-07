@@ -88,6 +88,7 @@ erpnext.accounts.bank_reconciliation.DialogManager = class DialogManager {
 					"unallocated_amount",
 					"allocated_amount",
 					"transaction_type",
+					"transaction_id",
 				],
 			},
 			callback: (r) => {
@@ -138,6 +139,9 @@ erpnext.accounts.bank_reconciliation.DialogManager = class DialogManager {
 	}
 
 	get_linked_vouchers(document_types) {
+		const transaction_name = this.bank_transaction_name;
+		const request = Symbol();
+		this.voucher_request = request;
 		frappe.call({
 			method: "erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_linked_payments",
 			type: "QUERY",
@@ -152,9 +156,19 @@ erpnext.accounts.bank_reconciliation.DialogManager = class DialogManager {
 			},
 
 			callback: (result) => {
-				const data = result.message;
+				if (this.voucher_request !== request || this.bank_transaction_name !== transaction_name) {
+					return;
+				}
+				const data = result.message || [];
+				const suggestion = this.get_sandbox_voucher_suggestion(data, document_types);
+				this.dialog.fields_dict.banking_suggestion.$wrapper
+					.text(suggestion ? __("Suggested match: {0} {1}. Review before reconciling.", [
+						__(suggestion.doctype),
+						suggestion.name,
+					]) : "")
+					.toggle(Boolean(suggestion));
 
-				if (data && data.length > 0) {
+				if (data.length > 0) {
 					const proposals_wrapper = this.dialog.fields_dict.payment_proposals.$wrapper;
 					proposals_wrapper.show();
 					this.dialog.fields_dict.no_matching_vouchers.$wrapper.hide();
@@ -169,6 +183,27 @@ erpnext.accounts.bank_reconciliation.DialogManager = class DialogManager {
 				this.dialog.show();
 			},
 		});
+	}
+
+	get_sandbox_voucher_suggestion(vouchers, document_types) {
+		const transaction = this.bank_transaction;
+		if (
+			!transaction.transaction_id?.startsWith("enable-banking-sandbox:") ||
+			!transaction.reference_number ||
+			!document_types.includes("payment_entry") ||
+			!document_types.includes("journal_entry")
+		) {
+			return;
+		}
+
+		const matches = vouchers.filter(
+			(row) =>
+				["Payment Entry", "Journal Entry"].includes(row.doctype) &&
+				row.reference_no === transaction.reference_number &&
+				row.currency === transaction.currency &&
+				Number(row.paid_amount) === Number(transaction.unallocated_amount)
+		);
+		return matches.length === 1 ? matches[0] : undefined;
 	}
 
 	get_dt_columns() {
@@ -331,6 +366,11 @@ erpnext.accounts.bank_reconciliation.DialogManager = class DialogManager {
 				fieldtype: "Section Break",
 				fieldname: "section_break_1",
 				label: __("Select Vouchers to Match"),
+				depends_on: "eval:doc.action=='Match Against Voucher'",
+			},
+			{
+				fieldtype: "HTML",
+				fieldname: "banking_suggestion",
 				depends_on: "eval:doc.action=='Match Against Voucher'",
 			},
 			{
