@@ -49,12 +49,18 @@ try:
 			sys.exit(2)
 		customer = frappe.db.get_value("Customer", {"customer_name": "Stokka Test Customer"}, "name")
 		if not customer:
+			group = frappe.db.get_single_value("Selling Settings", "customer_group")
+			if not group or frappe.db.get_value("Customer Group", group, "is_group"):
+				group = frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
+			territory = frappe.db.get_single_value("Selling Settings", "territory")
+			if not territory or frappe.db.get_value("Territory", territory, "is_group"):
+				territory = frappe.db.get_value("Territory", {"is_group": 0}, "name")
 			customer = frappe.get_doc(
 				{
 					"doctype": "Customer",
 					"customer_name": "Stokka Test Customer",
-					"customer_group": frappe.db.get_single_value("Selling Settings", "customer_group") or "All Customer Groups",
-					"territory": frappe.db.get_single_value("Selling Settings", "territory") or "All Territories",
+					"customer_group": group,
+					"territory": territory,
 				}
 			).insert().name
 		order = frappe.get_doc(
