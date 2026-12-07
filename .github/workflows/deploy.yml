@@ -1,0 +1,71 @@
+name: Deploy TiTechERP
+
+# staging branch -> staging server; production branch -> production server.
+# Nothing runs until repository variable DEPLOY_ENABLED is set to "true" (see deploy/RUNBOOK.md).
+on:
+  push:
+    branches: [titecherp-staging, production]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # AWS OIDC, no stored AWS keys
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  FRAPPE_DOCKER_REF: ${{ vars.FRAPPE_DOCKER_REF }}   # pin a frappe_docker commit that you have built successfully
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'production' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build image from this exact commit
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          git clone https://github.com/frappe/frappe_docker.git /tmp/frappe_docker
+          git -C /tmp/frappe_docker checkout "$FRAPPE_DOCKER_REF"
+          jq --arg sha "$GITHUB_SHA" '.[0].branch = $sha' deploy/apps.json > /tmp/apps.json
+          # Use the same build args as your working staging image (Frappe 17 develop, Python 3.14, Node 24).
+          docker build \
+            --build-arg FRAPPE_BRANCH=develop \
+            --build-arg PYTHON_VERSION=3.14 \
+            --build-arg NODE_VERSION=24 \
+            --build-arg APPS_JSON_BASE64="$(base64 -w0 /tmp/apps.json)" \
+            --build-arg CACHE_BUST="$GITHUB_SHA" \
+            -f /tmp/frappe_docker/images/custom/Containerfile \
+            -t "$IMAGE:${GITHUB_SHA::12}" /tmp/frappe_docker
+          docker push "$IMAGE:${GITHUB_SHA::12}"
+
+      - name: Deploy through SSM (back up, migrate, health check)
+        run: |
+          set -euo pipefail
+          CMD="/opt/titecherp/deploy.sh ${GITHUB_SHA::12} ${{ vars.SITE_NAME }} ${{ vars.SITE_DOMAIN }} ${{ vars.BACKUP_BUCKET }}"
+          ID=$(aws ssm send-command \
+            --instance-ids "${{ vars.EC2_INSTANCE_ID }}" \
+            --document-name AWS-RunShellScript \
+            --parameters "commands=[\"$CMD\"]" \
+            --query Command.CommandId --output text)
+          aws ssm wait command-executed --command-id "$ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" || true
+          STATUS=$(aws ssm get-command-invocation --command-id "$ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" --query Status --output text)
+          aws ssm get-command-invocation --command-id "$ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text
+          [ "$STATUS" = "Success" ] || { echo "Deploy status: $STATUS"; exit 1; }

@@ -1,0 +1,26 @@
+# Layer on top of frappe_docker's compose.yaml, compose.mariadb.yaml and compose.redis.yaml.
+# Adds HTTPS (Caddy) and the read-only Enable Banking key mount.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+  backend:
+    volumes:
+      - /opt/titecherp-secrets/enable-banking.pem:/run/secrets/enable-banking.pem:ro
+  queue-long:
+    volumes:
+      - /opt/titecherp-secrets/enable-banking.pem:/run/secrets/enable-banking.pem:ro
+volumes:
+  caddy-data:
+  caddy-config:
