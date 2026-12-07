@@ -26,6 +26,8 @@ MAX_CONSENT_DAYS = 180
 REMINDER_DAYS = 7
 INITIAL_IMPORT_DAYS = 90
 SYNC_OVERLAP_DAYS = 7
+MATCH_DAYS_BEFORE = 180  # how far back a voucher may be dated, relative to the bank transaction
+MATCH_DAYS_AFTER = 30
 DEFAULT_AUTO_POST_MAX = 5000  # larger amounts are always left for a person
 
 # Production and sandbox are kept apart: separate config keys, stored connections and transaction IDs.
@@ -536,10 +538,16 @@ def auto_reconcile_exact_matches(bank_account):
 				transaction = frappe.db.get_value(
 					"Bank Transaction",
 					name,
-					["reference_number", "currency", "unallocated_amount"],
+					["reference_number", "currency", "unallocated_amount", "date"],
 					as_dict=True,
 				)
-				vouchers = _get_linked_payments(name, ["payment_entry", "journal_entry", "sales_invoice"])
+				# The matching queries filter by posting date; without a range they match nothing.
+				vouchers = _get_linked_payments(
+					name,
+					["payment_entry", "journal_entry", "sales_invoice"],
+					from_date=add_days(transaction.date, -MATCH_DAYS_BEFORE),
+					to_date=add_days(transaction.date, MATCH_DAYS_AFTER),
+				)
 				voucher = find_exact_match(transaction, vouchers)
 				if not voucher:
 					continue
@@ -556,7 +564,7 @@ def auto_reconcile_exact_matches(bank_account):
 				matched += 1
 			except Exception:
 				frappe.db.rollback(save_point="enable_banking_match")
-				frappe.logger("enable_banking").warning("Auto-match skipped for %s", name)
+				frappe.logger("enable_banking").warning("Auto-match skipped for %s", name, exc_info=True)
 	finally:
 		frappe.flags.auto_reconcile_vouchers = False
 	return matched
@@ -664,7 +672,9 @@ def auto_pay_matching_invoices(bank_account):
 			paid += 1
 		except Exception:
 			frappe.db.rollback(save_point="enable_banking_invoice")
-			frappe.logger("enable_banking").warning("Invoice auto-payment skipped for %s", transaction.name)
+			frappe.logger("enable_banking").warning(
+				"Invoice auto-payment skipped for %s", transaction.name, exc_info=True
+			)
 	return paid
 
 
@@ -745,5 +755,5 @@ def auto_post_rule_entries(bank_account):
 			posted += 1
 		except Exception:
 			frappe.db.rollback(save_point="enable_banking_rule")
-			frappe.logger("enable_banking").warning("Rule posting skipped for %s", transaction.name)
+			frappe.logger("enable_banking").warning("Rule posting skipped for %s", transaction.name, exc_info=True)
 	return posted
