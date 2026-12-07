@@ -1,33 +1,32 @@
 # Stokka WMS connector
 
-Use the connector for submitted sales orders fulfilled entirely by one Stokka site. The ERP user sends the order from TiTechERP, warehouse staff allocate, pick, and ship in Stokka, and the ERP user checks the shipment. TiTechERP prepares a linked draft Delivery Note after it verifies the shipped quantities. Review and submit it in TiTechERP to post stock.
+TiTechERP owns the item codes, names, and stock units selected for syncing. Stokka reports warehouse quantities and fulfills sales orders. TiTechERP shows Stokka's balances as reference data. Only submitting a regular Delivery Note posts the shipment to the ERP stock ledger.
 
-## Configure staging
+## Deploy and pair
 
-1. Deploy the companion Stokka API change and apply its PostgreSQL migrations. Set server-side environment variables `TITECHERP_TENANT_ID`, `TITECHERP_SITE_ID`, and `TITECHERP_TOKEN`. Use a random secret of at least 32 characters. The credential can only create and read connector orders for this tenant and site.
-2. Deploy the TiTechERP change and migrate the site to add its Sales Order fields. Set `stokka_wms` in the server's site configuration. The following values illustrate the settings. Keep the token out of Git, logs, screenshots, and client-side code.
+1. Deploy the companion Stokka API and frontend changes and apply PostgreSQL migrations **038 and 039**. Deploy the TiTechERP change and migrate each ERP site. Enable its scheduler and run a long queue worker.
+2. In Stokka, sign in as an admin. Go to **Settings → Integrations → Connect TiTechERP**, select the warehouse, and enter a stable name for the ERP site. Enter this callback using that ERP site's reachable HTTPS origin to receive shipment events:
+   `https://erp.example.com/api/method/erpnext.erpnext_integrations.stokka.shipment_webhook`
+3. Copy the Connection ID, API token, and webhook signing secret into **Stokka Connection → New** in TiTechERP. The API token and signing secret are displayed once in Stokka. The bearer token is stored as a hash in Stokka. TiTechERP stores both secrets using Frappe Password fields.
+4. For **Stokka API URL**, enter the HTTPS address of the Stokka API. When requests go through the Stokka web proxy, include `/api`, such as `https://stokka.example.com/api`. Select the ERP company and warehouse for this connection. Enable it and save.
+5. For a private ERP deployment with no reachable HTTPS callback, leave the callback blank at pairing. Scheduled recovery still checks Stokka outbound and creates draft notes from confirmed shipments.
 
-```json
-{
-  "stokka_wms": {
-    "url": "https://stokka.example.com/api",
-    "token": "SAME_SERVER_SIDE_TOKEN_AS_STOKKA",
-    "company": "Your ERP Company",
-    "warehouse": "Stokka Warehouse - CO",
-    "order_namespace": "unique-and-stable-for-this-erp-site"
-  }
-}
-```
+Pairing again with the same ERP site name and Stokka warehouse rotates its token and signing secret without changing the connection ID. Paste the new secrets into the existing TiTechERP record. Disconnecting in Stokka revokes the token and switches off its webhook. A separate pairing is needed for each mapped warehouse. No deployment environment variables are required when adding customers.
 
-For a deployment using Stokka's web proxy, include its `/api` prefix. For a directly reachable API with the Stokka edge requirement disabled, use the API origin instead. Keep the existing edge controls in place where they are already enabled. The ERP connects outward, so it can remain behind the SSH tunnel.
+## Test items and stock
 
-Match ERP Item Codes to Stokka SKUs and use the same stock unit on both sides. Ensure the Stokka site has test stock and that the ERP warehouse has appropriate opening stock before submitting the Delivery Note. For client-owned Stokka stock, the Stokka product owner must match the ERP customer display name.
+1. In **Stokka Connection**, add one or more test ERP Items to **Synced Items and Stokka Stock**. Use active, ordinary stock items. Item Codes become Stokka SKUs, and the stock unit must match any existing Stokka SKU.
+2. Click **Sync Items and Stock**. Verify that Stokka has the selected SKUs and that TiTechERP shows on-hand, reserved, and available stock for the paired warehouse. The scheduler repeats this sync every 15 minutes. Unlisted items and other warehouses are outside the sync.
+3. Receive some sample stock in Stokka and sync again. Verify that the reference balances update without a TiTechERP stock posting.
 
 ## Test one order
 
-1. Submit a sales order for the configured company and warehouse with one ordinary stock item and a whole stock quantity. Choose **Stokka WMS → Send to Stokka**. Check that the generated order number appears in Stokka. Retrying the same export after a timeout returns the same order if the payload is unchanged.
-2. Allocate, pick, and ship the order in Stokka. Before shipment, **Check Stokka Shipment** shows the current status without creating any Delivery Note.
-3. In TiTechERP, choose **Stokka WMS → Check Stokka Shipment**. Confirm that a draft Delivery Note opens with the correct items, quantities, warehouse, and Sales Order links. Check again and verify it returns the same draft.
-4. Review the draft, then submit it if the test data is correct. Check both stock ledgers for the expected stock movement.
+1. Submit a test Sales Order with a whole stock quantity for a selected SKU in the mapped warehouse. Choose **Stokka WMS → Send to Stokka**. Check that the generated order number appears in Stokka. An unchanged retry returns the same order if the first response was lost.
+2. Allocate, pick, and ship the order in Stokka. The webhook queues a TiTechERP shipment check. The worker independently fetches the order and verifies shipped quantities before drafting a Delivery Note.
+3. Refresh the Sales Order. Verify that **Stokka Delivery Note** points to one draft with the correct items, quantities, warehouse, and sales order links. Repeating the event or clicking **Check Stokka Shipment** returns the existing note.
+4. To test recovery, use a test pairing without a callback. Verify that a confirmed shipment is picked up on a scheduled run. The job checks up to 50 outstanding orders per connection per interval and records a status on each Sales Order.
+5. Review the draft, then submit it if the test data is correct. The ERP warehouse needs its own appropriate opening stock.
 
-The initial connector handles one company and warehouse mapping, full shipments, and untracked stock items. Partial shipments, serials, batches, transfers, and automatic cancellation synchronization need separate workflows. If you need to cancel an exported order, cancel fulfillment in Stokka before canceling the ERP order. Keep the order namespace stable across deployments.
+This version covers full shipments from one warehouse per order and untracked stock items. For cancellations before shipment, cancel fulfillment in Stokka before canceling the ERP order. Partial shipments, tracked stock, returns, and automatic cancellation synchronization need their own workflows.
+
+Prototype orders exported by the old environment-variable connector lack a pairing ID. Review and close out those orders manually before using the paired connector for new orders.
