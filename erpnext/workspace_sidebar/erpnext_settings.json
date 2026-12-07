@@ -232,9 +232,21 @@
    "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Stokka Connection",
+   "link_to": "Stokka Connection",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-09-21 14:51:11.333051",
+ "modified": "2026-12-07 20:13:25.872423",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "ERPNext Settings",
