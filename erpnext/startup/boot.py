@@ -158,6 +158,7 @@ def bootinfo(bootinfo):
 		if frappe.conf.get("enable_banking_sandbox")
 		else None
 	)
+	bootinfo.stokka_company = (frappe.conf.get("stokka_wms") or {}).get("company")
 	if bootinfo.get("user") and bootinfo["user"].get("name"):
 		bootinfo["user"]["employee"] = ""
 		frappe.session.data.employee = ""
