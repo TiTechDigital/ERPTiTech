@@ -28,3 +28,31 @@ bench start
 5. Reconnect from the Bank Account when consent expires.
 
 The connector imports booked credits and debits with a stable provider reference and a matching currency. It reports skipped and duplicate rows separately. It does not reconcile entries automatically.
+
+## Enable scheduled sync
+
+After connecting a mock account, use **Banking Sandbox → Enable Scheduled Sync** on its Bank Account. The scheduler checks enabled accounts every 15 minutes. Keep the site scheduler and long queue worker running. In Frappe Docker, mount the same read-only PEM at the site-configured path in **both `backend` and `queue-long`**. For the EC2 setup, the Compose override needs both mounts:
+
+```yaml
+services:
+  backend:
+    volumes:
+      - /opt/titecherp-secrets/enable-banking.pem:/run/secrets/enable-banking.pem:ro
+  queue-long:
+    volumes:
+      - /opt/titecherp-secrets/enable-banking.pem:/run/secrets/enable-banking.pem:ro
+```
+
+When rebuilding with Frappe Docker, pass a fresh `CACHE_BUST` build argument so the app sources are fetched again. Run the site migration after updating the image to register the scheduled job and add the sync fields.
+
+Open the Bank Account again to see **Last Successful Sync** and **Last Sync Result**. If the result is **Reconnect required**, reconnect the account to resume. To test without waiting for the next scheduled check, run this from Bench with the long worker running:
+
+```bash
+bench --site titecherp-dev.localhost execute erpnext.erpnext_integrations.enable_banking.enqueue_scheduled_syncs
+```
+
+Add a booked mock transaction, enqueue the sync, then check Bank Reconciliation without clicking the manual sync button. Enqueue it again after the first run finishes and confirm the same transaction was counted as a duplicate.
+
+## Review a suggested match
+
+In **Match Against Voucher**, keep **Payment Entry** and **Journal Entry** enabled. If exactly one returned voucher of either type has the same bank reference, currency, and remaining amount, the dialog labels it as a suggested match. Missing references, mismatches, and multiple candidates require review. The suggestion never selects or reconciles a voucher on its own.

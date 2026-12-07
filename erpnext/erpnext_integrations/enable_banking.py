@@ -13,7 +13,7 @@ import frappe
 import jwt
 import requests
 from frappe import _
-from frappe.utils import getdate
+from frappe.utils import getdate, now_datetime
 from frappe.utils.password import get_decrypted_password, set_encrypted_password
 
 API = "https://api.enablebanking.com"
@@ -21,6 +21,11 @@ CALLBACK_PATH = "/banking/enable-banking/callback"
 CONNECTION_FIELD = "enable_banking_sandbox_connection"
 STATE_PREFIX = "enable_banking_sandbox:"
 SANDBOX_HOST = "tilisy-sandbox.enablebanking.com"
+RECONNECT_REQUIRED = "Reconnect required"
+
+
+class ReconnectRequired(frappe.ValidationError):
+	pass
 
 
 def _bank_account(name):
@@ -69,6 +74,8 @@ def _request(settings, method, path, **kwargs):
 			allow_redirects=False,
 			**kwargs,
 		)
+		if response.status_code in {404, 410} and path.startswith("/accounts/"):
+			frappe.throw(_("Reconnect the mock bank account to renew access."), ReconnectRequired)
 		if not 200 <= response.status_code < 300:
 			frappe.throw(_("Enable Banking returned HTTP {0}.").format(response.status_code))
 		return response.json()
@@ -86,12 +93,13 @@ def start_consent(bank_account: str):
 	account = _bank_account(bank_account)
 	settings = _settings()
 	state = secrets.token_urlsafe(32)
+	valid_until = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
 	data = _request(
 		settings,
 		"POST",
 		"/auth",
 		json={
-			"access": {"valid_until": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()},
+			"access": {"valid_until": valid_until},
 			"aspsp": {"name": "Mock ASPSP", "country": "IT"},
 			"state": state,
 			"redirect_url": settings["redirect_url"],
@@ -103,7 +111,12 @@ def start_consent(bank_account: str):
 		frappe.throw(_("Enable Banking did not return a sandbox consent link. Check your application."))
 	frappe.cache.set_value(
 		STATE_PREFIX + state,
-		{"account": account.name, "user": frappe.session.user, "sid": frappe.session.sid},
+		{
+			"account": account.name,
+			"user": frappe.session.user,
+			"sid": frappe.session.sid,
+			"valid_until": valid_until,
+		},
 		expires_in_sec=600,
 	)
 	return data["url"]
@@ -131,9 +144,16 @@ def complete_consent(state, code, error=None):
 		set_encrypted_password(
 			"Bank Account",
 			account.name,
-			json.dumps({"uid": accounts[0]["uid"], "app_id": settings["app_id"]}),
+			json.dumps(
+				{
+					"uid": accounts[0]["uid"],
+					"app_id": settings["app_id"],
+					"valid_until": pending.get("valid_until"),
+				}
+			),
 			CONNECTION_FIELD,
 		)
+		_set_sync_status(account.name, "Connected")
 		# The consent return is a browser GET, so Frappe does not commit it automatically.
 		frappe.db.commit()
 		return account.name
@@ -173,14 +193,90 @@ def _transaction_values(account, row, currency):
 
 @frappe.whitelist(methods=["POST"])
 def sync_transactions(bank_account: str):
+	return _sync_account(_bank_account(bank_account))
+
+
+@frappe.whitelist(methods=["POST"])
+def set_scheduled_sync(bank_account: str, enabled: bool):
 	account = _bank_account(bank_account)
 	settings = _settings()
-	# Serialize writes for this Bank Account, including overlapping syncs and reconnects.
 	frappe.db.get_value("Bank Account", account.name, "name", for_update=True)
-	connection = _connection(account.name)
+	if enabled:
+		_require_connection(account.name, settings)
+	frappe.db.set_value("Bank Account", account.name, "enable_banking_auto_sync", int(enabled))
+
+
+def enqueue_scheduled_syncs():
+	if not frappe.conf.get("enable_banking_sandbox"):
+		return
+	for name in frappe.get_all(
+		"Bank Account",
+		filters={"enable_banking_auto_sync": 1, "disabled": 0, "is_company_account": 1},
+		pluck="name",
+	):
+		job_id = hashlib.sha256(name.encode()).hexdigest()
+		frappe.enqueue(
+			run_scheduled_sync,
+			queue="long",
+			job_id=f"enable-banking-sandbox:{job_id}",
+			deduplicate=True,
+			bank_account=name,
+		)
+
+
+def run_scheduled_sync(bank_account: str):
+	if not frappe.conf.get("enable_banking_sandbox"):
+		return
+	if not frappe.db.get_value("Bank Account", bank_account, "name", for_update=True):
+		return
+	frappe.db.savepoint("enable_banking_sync")
+	try:
+		_sync_account(frappe.get_doc("Bank Account", bank_account), scheduled=True)
+	except ReconnectRequired:
+		frappe.db.rollback(save_point="enable_banking_sync")
+		_set_sync_status(bank_account, RECONNECT_REQUIRED)
+	except Exception:
+		frappe.db.rollback(save_point="enable_banking_sync")
+		_set_sync_status(bank_account, "Sync failed. Try a manual sync for details.")
+		frappe.logger("enable_banking").warning("Scheduled sandbox sync failed for %s", bank_account)
+
+
+def _require_connection(name, settings):
+	connection = _connection(name)
 	if not connection or connection["app_id"] != settings["app_id"]:
-		frappe.throw(_("Connect a mock bank account first."))
-	currency = frappe.db.get_value("Account", account.account, "account_currency")
+		frappe.throw(_("Connect a mock bank account first."), ReconnectRequired)
+	if connection.get("valid_until") and datetime.now(timezone.utc) >= datetime.fromisoformat(
+		connection["valid_until"]
+	):
+		frappe.throw(_("Reconnect the mock bank account to renew access."), ReconnectRequired)
+	return connection
+
+
+def _set_sync_status(name, status, *, success=False):
+	values = {"enable_banking_sync_status": status}
+	if success:
+		values["enable_banking_last_sync"] = now_datetime()
+	frappe.db.set_value("Bank Account", name, values, update_modified=False)
+
+
+def _sync_account(account, *, scheduled=False):
+	settings = _settings()
+	# Serialize writes for this Bank Account, including overlapping syncs and reconnects.
+	current = frappe.db.get_value(
+		"Bank Account",
+		account.name,
+		["account", "disabled", "is_company_account", "enable_banking_auto_sync", "enable_banking_sync_status"],
+		as_dict=True,
+		for_update=True,
+	)
+	if not current or current.disabled or not current.is_company_account or not current.account:
+		frappe.throw(_("Select an active company bank account linked to a ledger account."))
+	if scheduled and (
+		not current.enable_banking_auto_sync or current.enable_banking_sync_status == RECONNECT_REQUIRED
+	):
+		return
+	connection = _require_connection(account.name, settings)
+	currency = frappe.db.get_value("Account", current.account, "account_currency")
 	path = "/accounts/" + quote(connection["uid"], safe="") + "/transactions"
 	params = {}
 	result = {"imported": 0, "duplicates": 0, "skipped": 0}
@@ -202,6 +298,11 @@ def sync_transactions(bank_account: str):
 				result["imported"] += 1
 		next_page = data.get("continuation_key")
 		if not next_page:
+			_set_sync_status(
+				account.name,
+				"Imported: {imported}. Duplicates: {duplicates}. Skipped: {skipped}.".format(**result),
+				success=True,
+			)
 			return result
 		if next_page in seen_pages:
 			break
