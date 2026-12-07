@@ -9,7 +9,7 @@ Merge into `production` only from `titecherp-staging`, after it passed on stagin
 ## One-time AWS setup (you run these in the AWS console or CLI; nothing here is automated)
 1. **Region**: eu-central-1 (Frankfurt).
 2. **Server**: a new EC2 Ubuntu instance for production, separate from staging. Encrypted EBS, 60 GiB or more. Attach an Elastic IP.
-3. **DNS**: point `app.<yourdomain>` (an A record) at the Elastic IP. Caddy then gets its HTTPS certificate on its own.
+3. **Address**: for now use the instance's AWS public hostname (`ec2-<ip>.eu-central-1.compute.amazonaws.com`). **The Elastic IP from step 2 is required**, otherwise the hostname changes when the instance stops and the Enable Banking callback breaks. Set `SITE_DOMAIN` and the Frappe site name to that hostname. Caddy requests the HTTPS certificate itself; confirm on the first run that Let's Encrypt issues it (fallback: put CloudFront in front, which has built-in HTTPS). An Application Load Balancer cannot be used without your own domain. Before real customers, buy a domain: SES email signing (SPF, DKIM, DMARC) needs one, and moving later only means changing `SITE_DOMAIN` and re-registering the bank callback URL.
 4. **Security group**: allow inbound 80 and 443 from anywhere; **no inbound 22**. Reach the server through AWS Systems Manager Session Manager.
 5. **Instance role**: AmazonSSMManagedInstanceCore, plus read access to the ECR repository and write access to the backup bucket.
 6. **ECR repository** for the image, and a private **S3 bucket** for backups (versioned, encrypted, lifecycle rule to expire old backups).
