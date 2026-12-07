@@ -43,6 +43,9 @@ try:
 			print("STOP  Create and enable a Stokka Connection first.")
 			sys.exit(2)
 		conn = frappe.get_doc("Stokka Connection", name)
+		if not conn.get_password("webhook_secret", raise_exception=False):
+			print("STOP  Save the Webhook Signing Secret on the Stokka Connection first.")
+			sys.exit(2)
 		item = next((r.item for r in conn.stock_items), None)
 		if not item:
 			print("STOP  Add at least one item to the Stokka Connection and sync it first.")
@@ -125,6 +128,10 @@ try:
 
 		first = check_shipment(so)
 		frappe.db.commit()
+		if first.get("status") != "shipped":
+			print(f"WAIT  Stokka still reports the order as '{first.get('status')}'. Ship it in Stokka, then run this again.")
+			frappe.destroy()
+			sys.exit(3)
 		check("Stokka reports the order as shipped", first.get("status") == "shipped", str(first.get("status")))
 		note = first.get("delivery_note")
 		check("A Delivery Note was prepared", bool(note), str(note))
