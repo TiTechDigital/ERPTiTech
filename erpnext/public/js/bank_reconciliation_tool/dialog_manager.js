@@ -188,7 +188,7 @@ erpnext.accounts.bank_reconciliation.DialogManager = class DialogManager {
 	get_sandbox_voucher_suggestion(vouchers, document_types) {
 		const transaction = this.bank_transaction;
 		if (
-			!transaction.transaction_id?.startsWith("enable-banking-sandbox:") ||
+			!/^enable-banking(-sandbox)?:/.test(transaction.transaction_id || "") ||
 			!transaction.reference_number ||
 			!document_types.includes("payment_entry") ||
 			!document_types.includes("journal_entry")

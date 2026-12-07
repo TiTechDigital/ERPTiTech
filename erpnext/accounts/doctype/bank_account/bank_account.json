@@ -40,6 +40,7 @@
   "mask",
   "enable_banking_sandbox_section",
   "enable_banking_auto_sync",
+  "enable_banking_sync_from",
   "enable_banking_last_sync",
   "enable_banking_sync_status"
  ],
@@ -242,7 +243,7 @@
   {
    "fieldname": "enable_banking_sandbox_section",
    "fieldtype": "Section Break",
-   "label": "Banking Sandbox"
+   "label": "Bank Feed"
   },
   {
    "default": "0",
@@ -250,6 +251,12 @@
    "fieldtype": "Check",
    "label": "Scheduled Sync Enabled",
    "read_only": 1
+  },
+  {
+   "description": "First sync imports transactions from this date. Leave empty for the last 90 days.",
+   "fieldname": "enable_banking_sync_from",
+   "fieldtype": "Date",
+   "label": "Import Transactions From"
   },
   {
    "fieldname": "enable_banking_last_sync",

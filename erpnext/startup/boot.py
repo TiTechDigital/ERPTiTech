@@ -151,6 +151,13 @@ def update_page_info(bootinfo):
 def bootinfo(bootinfo):
 	bootinfo.titecherp_version = __version__
 	bootinfo.enable_banking_sandbox = bool(frappe.conf.get("enable_banking_sandbox"))
+	bootinfo.enable_banking_mode = (
+		"production"
+		if frappe.conf.get("enable_banking")
+		else "sandbox"
+		if frappe.conf.get("enable_banking_sandbox")
+		else None
+	)
 	if bootinfo.get("user") and bootinfo["user"].get("name"):
 		bootinfo["user"]["employee"] = ""
 		frappe.session.data.employee = ""
