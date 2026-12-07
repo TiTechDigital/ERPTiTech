@@ -9,6 +9,7 @@ app_email = "hello@frappe.io"
 app_license = "GNU General Public License (v3)"
 source_link = "https://github.com/TiTechDigital/ERPTiTech"
 app_logo_url = "/assets/erpnext/images/titecherp.svg"
+app_favicon_url = "/assets/erpnext/images/titecherp-favicon.svg"
 app_home = "/desk/home"
 
 add_to_apps_screen = [
@@ -162,7 +163,7 @@ calendars = ["Task", "Work Order", "Sales Order", "Holiday List", "ToDo"]
 website_generators = ["BOM", "Sales Partner"]
 
 website_context = {
-	"favicon": app_logo_url,
+	"favicon": app_favicon_url,
 	"app_logo": app_logo_url,
 	"splash_image": app_logo_url,
 }
