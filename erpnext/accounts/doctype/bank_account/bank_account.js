@@ -29,6 +29,26 @@ frappe.ui.form.on("Bank Account", {
 			frappe.contacts.render_address_and_contact(frm);
 		}
 
+		if (
+			frappe.boot.enable_banking_sandbox &&
+			!frm.is_new() &&
+			frm.doc.is_company_account &&
+			!frm.doc.disabled &&
+			frappe.user.has_role("System Manager")
+		) {
+			const methods = "erpnext.erpnext_integrations.enable_banking.";
+			frm.add_custom_button(__("Connect Mock Bank"), async () => {
+				const url = await frappe.xcall(methods + "start_consent", { bank_account: frm.doc.name });
+				window.location.assign(url);
+			}, __("Banking Sandbox"));
+			frm.add_custom_button(__("Sync Mock Transactions"), async () => {
+				const result = await frappe.xcall(methods + "sync_transactions", { bank_account: frm.doc.name });
+				frappe.msgprint(__("Imported: {0}. Duplicates: {1}. Skipped: {2}.", [
+					result.imported, result.duplicates, result.skipped,
+				]));
+			}, __("Banking Sandbox"));
+		}
+
 		if (frm.doc.integration_id) {
 			frm.add_custom_button(__("Unlink external integrations"), function () {
 				frappe.confirm(

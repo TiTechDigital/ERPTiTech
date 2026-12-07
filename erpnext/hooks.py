@@ -265,6 +265,10 @@ website_route_rules = [
 	},
 	{"from_route": "/project", "to_route": "Project"},
 	{"from_route": "/tasks", "to_route": "Task"},
+	{
+		"from_route": "/banking/enable-banking/callback",
+		"to_route": "enable-banking-callback",
+	},
 	{"from_route": "/banking/<path:app_path>", "to_route": "banking"},
 ]
 
