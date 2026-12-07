@@ -45,7 +45,7 @@ frappe.ui.form.on("Bank Account", {
 				await frm.reload_doc();
 				frappe.msgprint(__("Imported: {0}. Duplicates: {1}. Skipped: {2}.", [
 					result.imported, result.duplicates, result.skipped,
-				]));
+				]) + (result.matched !== undefined ? " " + __("Auto-matched: {0}.", [result.matched]) : ""));
 			}, group);
 			const auto_sync = Boolean(frm.doc.enable_banking_auto_sync);
 			frm.add_custom_button(

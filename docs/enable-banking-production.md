@@ -5,9 +5,9 @@ Read-only. The connector imports booked transactions; it never moves money. Sand
 ## What is automatic, and what is not
 Automatic: syncing every 15 minutes after a bank is connected, duplicate protection, a 7-day overlap on each sync so late-booked items are not missed, daily expiry reminders (a Notification Log entry for every System Manager), and a "Reconnect required" status once access lapses.
 
-Not automatic, by European banking rules: the first connection and every renewal need the account owner to log in at their own bank and approve. Bank consents last up to 90 to 180 days depending on the bank. The connector asks for the longest the bank allows.
+Not automatic (it needs a person), by European banking rules: the first connection and every renewal need the account owner to log in at their own bank and approve. Bank consents last up to 90 to 180 days depending on the bank. The connector asks for the longest the bank allows.
 
-Not built yet: automatic reconciliation. Matches are suggested in Bank Reconciliation and applied by a person.
+Optional automatic reconciliation: tick **Auto-reconcile exact matches** on a Bank Account. After each sync, a transaction is reconciled on its own only when exactly one Payment Entry or Journal Entry has the same bank reference, currency and amount. It never creates vouchers or postings. Anything with no reference, no match, or more than one match stays in Bank Reconciliation for a person. It is off by default.
 
 ## One-time setup (you)
 1. In the Enable Banking control panel, register a **production** application with Account Information enabled and download its private key. Ask Enable Banking whether a restricted mode exists for linking only your own accounts, and what approval customer accounts need.

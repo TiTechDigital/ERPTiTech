@@ -13,7 +13,7 @@ import frappe
 import jwt
 import requests
 from frappe import _
-from frappe.utils import add_days, getdate, now_datetime, nowdate
+from frappe.utils import add_days, flt, getdate, now_datetime, nowdate
 from frappe.utils.password import get_decrypted_password, set_encrypted_password
 
 API = "https://api.enablebanking.com"
@@ -379,6 +379,7 @@ def _sync_account(account, *, scheduled=False):
 			"enable_banking_sync_status",
 			"enable_banking_last_sync",
 			"enable_banking_sync_from",
+			"enable_banking_auto_reconcile",
 		],
 		as_dict=True,
 		for_update=True,
@@ -412,11 +413,11 @@ def _sync_account(account, *, scheduled=False):
 				result["imported"] += 1
 		next_page = data.get("continuation_key")
 		if not next_page:
-			_set_sync_status(
-				account.name,
-				"Imported: {imported}. Duplicates: {duplicates}. Skipped: {skipped}.".format(**result),
-				success=True,
-			)
+			status = "Imported: {imported}. Duplicates: {duplicates}. Skipped: {skipped}.".format(**result)
+			if current.enable_banking_auto_reconcile:
+				result["matched"] = auto_reconcile_exact_matches(account.name)
+				status += f" Auto-matched: {result['matched']}."
+			_set_sync_status(account.name, status, success=True)
 			return result
 		if next_page in seen_pages:
 			break
@@ -475,3 +476,74 @@ def send_consent_expiry_reminders():
 					"document_name": name,
 				}
 			).insert(ignore_permissions=True)
+
+
+def find_exact_match(transaction, vouchers):
+	"""Return the single Payment Entry or Journal Entry with the same bank reference, currency and
+	amount, or None when there is no match or more than one. Anything ambiguous is left to a person."""
+	if not transaction.get("reference_number"):
+		return None
+	matches = [
+		row
+		for row in vouchers
+		if row.get("doctype") in {"Payment Entry", "Journal Entry"}
+		and row.get("reference_no") == transaction["reference_number"]
+		and row.get("currency") == transaction["currency"]
+		and flt(row.get("paid_amount")) == flt(transaction["unallocated_amount"])
+	]
+	return matches[0] if len(matches) == 1 else None
+
+
+def auto_reconcile_exact_matches(bank_account):
+	"""Reconcile unreconciled imported transactions that have exactly one exact voucher match.
+	Opt-in per Bank Account. Never creates vouchers; a failure on one transaction skips only that one."""
+	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+		_get_linked_payments,
+		_reconcile_vouchers,
+	)
+
+	matched = 0
+	frappe.flags.auto_reconcile_vouchers = True
+	try:
+		for name in frappe.get_all(
+			"Bank Transaction",
+			filters={
+				"bank_account": bank_account,
+				"docstatus": 1,
+				"status": "Unreconciled",
+				"transaction_id": ["like", "enable-banking%"],
+				"unallocated_amount": [">", 0],
+			},
+			pluck="name",
+			order_by="date asc, name asc",
+			limit=200,
+		):
+			frappe.db.savepoint("enable_banking_match")
+			try:
+				transaction = frappe.db.get_value(
+					"Bank Transaction",
+					name,
+					["reference_number", "currency", "unallocated_amount"],
+					as_dict=True,
+				)
+				vouchers = _get_linked_payments(name, ["payment_entry", "journal_entry"])
+				voucher = find_exact_match(transaction, vouchers)
+				if not voucher:
+					continue
+				_reconcile_vouchers(
+					name,
+					[
+						{
+							"payment_doctype": voucher["doctype"],
+							"payment_name": voucher["name"],
+							"amount": voucher.get("paid_amount"),
+						}
+					],
+				)
+				matched += 1
+			except Exception:
+				frappe.db.rollback(save_point="enable_banking_match")
+				frappe.logger("enable_banking").warning("Auto-match skipped for %s", name)
+	finally:
+		frappe.flags.auto_reconcile_vouchers = False
+	return matched
