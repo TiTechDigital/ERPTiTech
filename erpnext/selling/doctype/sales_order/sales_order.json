@@ -186,6 +186,13 @@
   "party_account_currency",
   "proforma_tab",
   "proforma_html",
+  "stokka_section",
+  "stokka_connection",
+  "stokka_order_number",
+  "stokka_checked_at",
+  "stokka_sync_status",
+  "stokka_order_id",
+  "stokka_delivery_note",
   "connections_tab"
  ],
  "fields": [
@@ -1820,6 +1827,62 @@
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
+  },
+  {
+   "fieldname": "stokka_section",
+   "fieldtype": "Section Break",
+   "label": "Stokka WMS"
+  },
+  {
+   "fieldname": "stokka_connection",
+   "label": "Stokka Connection",
+   "fieldtype": "Link",
+   "options": "Stokka Connection",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "stokka_checked_at",
+   "label": "Stokka Last Checked",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stokka_sync_status",
+   "label": "Stokka Shipment Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stokka_order_number",
+   "fieldtype": "Data",
+   "label": "Stokka Order Number",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stokka_order_id",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Stokka Order ID",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stokka_delivery_note",
+   "fieldtype": "Link",
+   "label": "Stokka Delivery Note",
+   "no_copy": 1,
+   "options": "Delivery Note",
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

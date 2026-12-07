@@ -150,6 +150,11 @@ def update_page_info(bootinfo):
 
 def bootinfo(bootinfo):
 	bootinfo.titecherp_version = __version__
+	bootinfo.stokka_companies = []
+	if frappe.db.table_exists("Stokka Connection"):
+		bootinfo.stokka_companies = frappe.get_all(
+			"Stokka Connection", filters={"enabled": 1}, pluck="company", distinct=True
+		)
 	if bootinfo.get("user") and bootinfo["user"].get("name"):
 		bootinfo["user"]["employee"] = ""
 		frappe.session.data.employee = ""

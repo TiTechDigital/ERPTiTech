@@ -1,0 +1,44 @@
+{
+ "doctype": "DocType",
+ "name": "Stokka Stock Item",
+ "module": "ERPNext Integrations",
+ "engine": "InnoDB",
+ "field_order": [
+  "item",
+  "on_hand",
+  "reserved",
+  "available"
+ ],
+ "fields": [
+  {
+   "fieldname": "item",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "on_hand",
+   "label": "Stokka On Hand",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reserved",
+   "label": "Stokka Reserved",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "available",
+   "label": "Stokka Available",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1
+}

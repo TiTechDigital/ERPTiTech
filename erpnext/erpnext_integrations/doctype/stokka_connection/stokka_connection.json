@@ -1,0 +1,94 @@
+{
+ "doctype": "DocType",
+ "name": "Stokka Connection",
+ "module": "ERPNext Integrations",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_id",
+  "enabled",
+  "api_url",
+  "token",
+  "webhook_secret",
+  "company",
+  "warehouse",
+  "stock_items",
+  "last_sync",
+  "last_error"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_id",
+   "label": "Stokka Connection ID",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "api_url",
+   "label": "Stokka API URL",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "token",
+   "label": "API Token",
+   "fieldtype": "Password",
+   "reqd": 1
+  },
+  {
+   "fieldname": "webhook_secret",
+   "label": "Webhook Signing Secret",
+   "fieldtype": "Password"
+  },
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "label": "ERP Warehouse",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "reqd": 1,
+   "unique": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "stock_items",
+   "label": "Synced Items and Stokka Stock",
+   "fieldtype": "Table",
+   "options": "Stokka Stock Item"
+  },
+  {
+   "fieldname": "last_sync",
+   "label": "Last Catalog Sync",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "label": "Last Catalog Error",
+   "fieldtype": "Data",
+   "read_only": 1
+  }
+ ],
+ "autoname": "field:connection_id",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ]
+}
