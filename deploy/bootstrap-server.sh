@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs ONCE ON THE NEW PRODUCTION EC2 SERVER (Ubuntu, as root). First publish only; later updates use deploy.sh.
 # Usage:  FRAPPE_DOCKER_REF=<commit> ./bootstrap-server.sh <public-hostname>
+# <public-hostname> must be a name Let's Encrypt accepts, e.g. 13-51-168-179.sslip.io. AWS hostnames (*.compute.amazonaws.com) are REFUSED.
+# Ports 80 and 443 must already be open in the security group.
 # You will be asked for the admin password. It is never written to Git or sent anywhere.
 set -euo pipefail
 DOMAIN="${1:?usage: bootstrap-server.sh <public-hostname>}"
