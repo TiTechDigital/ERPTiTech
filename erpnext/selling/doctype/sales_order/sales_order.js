@@ -79,6 +79,30 @@ frappe.ui.form.on("Sales Order", {
 	},
 
 	refresh: function (frm) {
+		const stokka_enabled = frappe.boot.stokka_company === frm.doc.company;
+		frm.toggle_display("stokka_section", stokka_enabled && frm.doc.docstatus === 1);
+		if (
+			stokka_enabled &&
+			frm.doc.docstatus === 1 &&
+			!["Closed", "On Hold"].includes(frm.doc.status) &&
+			!frm.doc.skip_delivery_note
+		) {
+			const action = frm.doc.stokka_order_number ? "check_shipment" : "send_order";
+			const label = frm.doc.stokka_order_number ? __("Check Stokka Shipment") : __("Send to Stokka");
+			frm.add_custom_button(label, async () => {
+				const result = await frappe.xcall("erpnext.erpnext_integrations.stokka." + action, {
+					sales_order: frm.doc.name,
+				});
+				await frm.reload_doc();
+				if (result.delivery_note) {
+					frappe.set_route("Form", "Delivery Note", result.delivery_note);
+				} else if (result.number) {
+					frappe.show_alert(__("Sent to Stokka as {0}", [result.number]));
+				} else {
+					frappe.msgprint(__("Stokka order status: {0}", [__(result.status)]));
+				}
+			}, __("Stokka WMS"));
+		}
 		frm.fields_dict["items"].grid.update_docfield_property(
 			"add_schedule",
 			"hidden",

@@ -150,6 +150,7 @@ def update_page_info(bootinfo):
 
 def bootinfo(bootinfo):
 	bootinfo.titecherp_version = __version__
+	bootinfo.stokka_company = (frappe.conf.get("stokka_wms") or {}).get("company")
 	if bootinfo.get("user") and bootinfo["user"].get("name"):
 		bootinfo["user"]["employee"] = ""
 		frappe.session.data.employee = ""
