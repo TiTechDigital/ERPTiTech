@@ -80,6 +80,7 @@ class BankTransactionRule(Document):
 		min_amount: DF.Currency
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
+		post_automatically: DF.Check
 		priority: DF.Int
 		rule_description: DF.SmallText | None
 		rule_name: DF.Data

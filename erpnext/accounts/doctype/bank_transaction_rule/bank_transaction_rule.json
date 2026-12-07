@@ -18,6 +18,7 @@
   "description_rules",
   "action_section",
   "classify_as",
+  "post_automatically",
   "account",
   "bank_entry_type",
   "column_break_jdyr",
@@ -27,6 +28,13 @@
   "accounts"
  ],
  "fields": [
+  {
+   "default": "0",
+   "description": "Post matching Bank Entry (Single Account) and Payment Entry rules without review. Only tick for rules an accountant has approved. Amounts above the configured limit are always left for review.",
+   "fieldname": "post_automatically",
+   "fieldtype": "Check",
+   "label": "Post automatically"
+  },
   {
    "fieldname": "rule_name",
    "fieldtype": "Data",

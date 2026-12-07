@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
@@ -25,6 +26,7 @@ MAX_CONSENT_DAYS = 180
 REMINDER_DAYS = 7
 INITIAL_IMPORT_DAYS = 90
 SYNC_OVERLAP_DAYS = 7
+DEFAULT_AUTO_POST_MAX = 5000  # larger amounts are always left for a person
 
 # Production and sandbox are kept apart: separate config keys, stored connections and transaction IDs.
 CONFIG_KEYS = {"production": "enable_banking", "sandbox": "enable_banking_sandbox"}
@@ -257,7 +259,12 @@ def complete_consent(state, code, error=None):
 			CONNECTION_FIELDS[mode],
 		)
 		# A connected account syncs on its own from now on; the user can still switch it off.
-		frappe.db.set_value("Bank Account", account.name, "enable_banking_auto_sync", 1, update_modified=False)
+		frappe.db.set_value(
+			"Bank Account",
+			account.name,
+			{"enable_banking_auto_sync": 1, "enable_banking_auto_reconcile": 1},
+			update_modified=False,
+		)
 		_set_sync_status(account.name, "Connected")
 		# The consent return is a browser GET, so Frappe does not commit it automatically.
 		frappe.db.commit()
@@ -380,6 +387,7 @@ def _sync_account(account, *, scheduled=False):
 			"enable_banking_last_sync",
 			"enable_banking_sync_from",
 			"enable_banking_auto_reconcile",
+			"enable_banking_auto_invoice",
 		],
 		as_dict=True,
 		for_update=True,
@@ -417,6 +425,11 @@ def _sync_account(account, *, scheduled=False):
 			if current.enable_banking_auto_reconcile:
 				result["matched"] = auto_reconcile_exact_matches(account.name)
 				status += f" Auto-matched: {result['matched']}."
+				result["posted"] = auto_post_rule_entries(account.name)
+				status += f" Posted by rules: {result['posted']}."
+			if current.enable_banking_auto_invoice:
+				result["invoices"] = auto_pay_matching_invoices(account.name)
+				status += f" Invoices paid: {result['invoices']}."
 			_set_sync_status(account.name, status, success=True)
 			return result
 		if next_page in seen_pages:
@@ -479,14 +492,14 @@ def send_consent_expiry_reminders():
 
 
 def find_exact_match(transaction, vouchers):
-	"""Return the single Payment Entry or Journal Entry with the same bank reference, currency and
+	"""Return the single Payment Entry, Journal Entry or POS Sales Invoice payment with the same bank reference, currency and
 	amount, or None when there is no match or more than one. Anything ambiguous is left to a person."""
 	if not transaction.get("reference_number"):
 		return None
 	matches = [
 		row
 		for row in vouchers
-		if row.get("doctype") in {"Payment Entry", "Journal Entry"}
+		if row.get("doctype") in {"Payment Entry", "Journal Entry", "Sales Invoice"}
 		and row.get("reference_no") == transaction["reference_number"]
 		and row.get("currency") == transaction["currency"]
 		and flt(row.get("paid_amount")) == flt(transaction["unallocated_amount"])
@@ -526,7 +539,7 @@ def auto_reconcile_exact_matches(bank_account):
 					["reference_number", "currency", "unallocated_amount"],
 					as_dict=True,
 				)
-				vouchers = _get_linked_payments(name, ["payment_entry", "journal_entry"])
+				vouchers = _get_linked_payments(name, ["payment_entry", "journal_entry", "sales_invoice"])
 				voucher = find_exact_match(transaction, vouchers)
 				if not voucher:
 					continue
@@ -547,3 +560,190 @@ def auto_reconcile_exact_matches(bank_account):
 	finally:
 		frappe.flags.auto_reconcile_vouchers = False
 	return matched
+
+
+def _max_post_amount():
+	settings = frappe.conf.get("enable_banking") or {}
+	try:
+		return float(settings.get("auto_post_max_amount", DEFAULT_AUTO_POST_MAX))
+	except (TypeError, ValueError):
+		return DEFAULT_AUTO_POST_MAX
+
+
+def _postable_transactions(bank_account):
+	"""Unreconciled connector transactions small enough to post without a person looking first."""
+	limit = _max_post_amount()
+	rows = frappe.get_all(
+		"Bank Transaction",
+		filters={
+			"bank_account": bank_account,
+			"docstatus": 1,
+			"status": "Unreconciled",
+			"transaction_id": ["like", "enable-banking%"],
+			"unallocated_amount": [">", 0],
+		},
+		fields=[
+			"name",
+			"date",
+			"company",
+			"currency",
+			"deposit",
+			"withdrawal",
+			"unallocated_amount",
+			"reference_number",
+			"description",
+			"matched_transaction_rule",
+		],
+		order_by="date asc, name asc",
+		limit=200,
+	)
+	return [row for row in rows if flt(row.unallocated_amount) == flt(row.deposit or row.withdrawal) <= limit]
+
+
+def _same_currency(company, *currencies):
+	"""Auto-posting is limited to single-currency entries in the company's own currency."""
+	company_currency = frappe.get_cached_value("Company", company, "default_currency")
+	return all(currency == company_currency for currency in currencies)
+
+
+def find_invoice_by_reference(transaction, invoices):
+	"""Return the one invoice whose number appears in the bank reference or description, else None."""
+	text = f"{transaction.get('reference_number') or ''} {transaction.get('description') or ''}"
+	found = [
+		invoice
+		for invoice in invoices
+		if re.search(rf"(?<![\w-]){re.escape(invoice['name'])}(?![\w-])", text, re.IGNORECASE)
+	]
+	return found[0] if len(found) == 1 else None
+
+
+def auto_pay_matching_invoices(bank_account):
+	"""Opt-in. A deposit that names exactly one open Sales Invoice (or a withdrawal one Purchase Invoice)
+	for exactly its outstanding amount becomes a submitted Payment Entry, reconciled to the transaction."""
+	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+		_reconcile_vouchers,
+	)
+	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+	bank_gl = frappe.db.get_value("Bank Account", bank_account, "account")
+	paid = 0
+	for transaction in _postable_transactions(bank_account):
+		amount = flt(transaction.deposit or transaction.withdrawal)
+		if not _same_currency(transaction.company, transaction.currency):
+			continue
+		doctype = "Sales Invoice" if flt(transaction.deposit) else "Purchase Invoice"
+		invoices = frappe.get_all(
+			doctype,
+			filters={
+				"docstatus": 1,
+				"is_return": 0,
+				"company": transaction.company,
+				"currency": transaction.currency,
+				"outstanding_amount": ["between", [amount - 0.005, amount + 0.005]],
+			},
+			fields=["name"],
+			limit=500,
+		)
+		invoice = find_invoice_by_reference(transaction, invoices)
+		if not invoice:
+			continue
+		frappe.db.savepoint("enable_banking_invoice")
+		try:
+			payment = get_payment_entry(doctype, invoice["name"], bank_account=bank_gl)
+			payment.reference_no = transaction.reference_number or transaction.name
+			payment.reference_date = transaction.date
+			payment.insert()
+			payment.submit()
+			_reconcile_vouchers(
+				transaction.name,
+				json.dumps(
+					[{"payment_doctype": "Payment Entry", "payment_name": payment.name, "amount": amount}]
+				),
+				is_new_voucher=True,
+			)
+			paid += 1
+		except Exception:
+			frappe.db.rollback(save_point="enable_banking_invoice")
+			frappe.logger("enable_banking").warning("Invoice auto-payment skipped for %s", transaction.name)
+	return paid
+
+
+def auto_post_rule_entries(bank_account):
+	"""Post entries for transactions tagged by a Bank Transaction Rule that is marked
+	"Post automatically". Handles Single Account Bank Entries and Payment Entries in the company currency;
+	multi-line rules and transfers stay manual."""
+	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+		create_bank_entry_and_reconcile,
+		create_payment_entry_and_reconcile,
+	)
+
+	bank_gl = frappe.db.get_value("Bank Account", bank_account, "account")
+	posted, rules = 0, {}
+	for transaction in _postable_transactions(bank_account):
+		name = transaction.matched_transaction_rule
+		if not name:
+			continue
+		if name not in rules:
+			rules[name] = frappe.get_doc("Bank Transaction Rule", name)
+		rule = rules[name]
+		if not rule.post_automatically or rule.company != transaction.company:
+			continue
+		if not rule.account or not _same_currency(
+			transaction.company,
+			transaction.currency,
+			frappe.get_cached_value("Account", bank_gl, "account_currency"),
+			frappe.get_cached_value("Account", rule.account, "account_currency"),
+		):
+			continue
+		amount = flt(transaction.deposit or transaction.withdrawal)
+		deposit = bool(flt(transaction.deposit))
+		frappe.db.savepoint("enable_banking_rule")
+		try:
+			if rule.classify_as == "Bank Entry" and rule.bank_entry_type == "Single Account":
+				party = {"party_type": rule.party_type, "party": rule.party} if rule.party else {}
+				create_bank_entry_and_reconcile(
+					transaction.name,
+					cheque_date=transaction.date,
+					posting_date=transaction.date,
+					cheque_no=transaction.reference_number or transaction.name,
+					entries=[
+						{"account": bank_gl, "debit": amount if deposit else 0, "credit": 0 if deposit else amount},
+						{
+							"account": rule.account,
+							"debit": 0 if deposit else amount,
+							"credit": amount if deposit else 0,
+							**party,
+						},
+					],
+					user_remark=f"Auto-posted by rule {rule.name}",
+				)
+			elif rule.classify_as == "Payment Entry" and rule.party_type and rule.party:
+				currency = transaction.currency
+				create_payment_entry_and_reconcile(
+					transaction.name,
+					{
+						"payment_type": "Receive" if deposit else "Pay",
+						"company": transaction.company,
+						"posting_date": transaction.date,
+						"party_type": rule.party_type,
+						"party": rule.party,
+						"paid_from": rule.account if deposit else bank_gl,
+						"paid_to": bank_gl if deposit else rule.account,
+						"paid_from_account_currency": currency,
+						"paid_to_account_currency": currency,
+						"paid_amount": amount,
+						"received_amount": amount,
+						"source_exchange_rate": 1,
+						"target_exchange_rate": 1,
+						"reference_no": transaction.reference_number or transaction.name,
+						"reference_date": transaction.date,
+						"remarks": f"Auto-posted by rule {rule.name}",
+					},
+				)
+			else:
+				continue
+			posted += 1
+		except Exception:
+			frappe.db.rollback(save_point="enable_banking_rule")
+			frappe.logger("enable_banking").warning("Rule posting skipped for %s", transaction.name)
+	return posted
