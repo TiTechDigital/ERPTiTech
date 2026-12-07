@@ -79,7 +79,7 @@ frappe.ui.form.on("Sales Order", {
 	},
 
 	refresh: function (frm) {
-		const stokka_enabled = frappe.boot.stokka_company === frm.doc.company;
+		const stokka_enabled = (frappe.boot.stokka_companies || []).includes(frm.doc.company);
 		frm.toggle_display("stokka_section", stokka_enabled && frm.doc.docstatus === 1);
 		if (
 			stokka_enabled &&
