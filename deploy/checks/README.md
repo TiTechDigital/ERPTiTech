@@ -46,3 +46,15 @@ It pairs (skipped if already paired), puts an item in the catalog and syncs, sen
 ships it in Stokka and confirms the draft Delivery Note. Receiving stock in Stokka is the one manual step: if
 Stokka has no stock yet it stops with WAIT. After receiving stock, run it again with `-e PHASE=ship -e SO=<Sales Order>`.
 Use `-e PHASE=connect` to only pair and sync. Clear the password afterwards with `unset STOKKA_PASSWORD`.
+
+## A whole working day: `day_simulation.py`
+
+Simulates one day of a logistics manager across the ERP and Stokka (no bank): goods in (Purchase Order,
+Purchase Receipt, Stokka inbound), a sales rush (urgent order, unknown item, impossible quantity), the
+warehouse floor (allocate, pick, ship, a cancellation), the manager's Delivery Note review and automatic
+submit, invoices and cash payments, dashboards and reports, and an end-of-day check that ERP stock equals
+Stokka stock and the accounts balance. Every step is isolated, so one failure never hides the rest.
+
+Everything is tagged SIM (customers "SIM Customer n", items "SIM-ITEM-x"). It writes real data: take a backup
+first. `-e SIM_ORDERS=30` for a busier day, `-e CLEANUP=1` to cancel the SIM documents afterwards,
+`-e TRACE=1` to print a stack trace for any failed step. Sign-in variables as in the section above.
