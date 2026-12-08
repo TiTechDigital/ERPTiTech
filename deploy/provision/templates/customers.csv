@@ -1,0 +1,2 @@
+customer_name,customer_group,territory,tax_id,email,phone,address_line1,city,pincode,country
+Example Srl,Commercial,Italy,IT01234567890,info@example.it,+390212345678,Via Roma 1,Milano,20100,Italy

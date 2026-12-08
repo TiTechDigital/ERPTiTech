@@ -1,0 +1,2 @@
+supplier_name,supplier_group,tax_id,email,phone,address_line1,city,pincode,country
+Example Supplier Spa,Local,IT09876543210,orders@supplier.it,+390298765432,Via Verdi 2,Torino,10100,Italy
