@@ -17,6 +17,7 @@ Environment: STOKKA_COMPANY_CODE, STOKKA_EMAIL, STOKKA_PASSWORD, STOKKA_MFA_CODE
   API_URL (default https://wms.titechdigital.it/api), SIM_ORDERS (default 12), STOKKA_LOCATION, CLEANUP, SEED.
 """
 import os
+import re
 import random
 import sys
 import time
@@ -133,6 +134,8 @@ def ensure_party(doctype, name):
 	field = "customer_name" if doctype == "Customer" else "supplier_name"
 	found = frappe.db.get_value(doctype, {field: name}, "name")
 	if found:
+		if doctype == "Customer":
+			ensure_invoicing_data(found)
 		return found
 	doc = {"doctype": doctype, field: name}
 	if doctype == "Customer":
@@ -140,7 +143,29 @@ def ensure_party(doctype, name):
 		doc["territory"] = frappe.db.get_value("Territory", {"is_group": 0}, "name")
 	else:
 		doc["supplier_group"] = frappe.db.get_value("Supplier Group", {"is_group": 0}, "name")
-	return frappe.get_doc(doc).insert().name
+	name_ = frappe.get_doc(doc).insert().name
+	if doctype == "Customer":
+		ensure_invoicing_data(name_)
+	return name_
+
+
+def test_vat(seed):
+	"""A made-up but checksum-valid Italian VAT number (11 digits), different per customer."""
+	d = [int(c) for c in f"{9000000 + seed:07d}000"[:10]]
+	total = sum(d[i] if i % 2 == 0 else (d[i] * 2 - 9 if d[i] * 2 > 9 else d[i] * 2) for i in range(10))
+	return "".join(map(str, d)) + str((10 - total % 10) % 10)
+
+
+def ensure_invoicing_data(customer):
+	"""Italian e-invoicing needs a tax ID and an address with postcode, city and country on every business customer."""
+	doc = frappe.get_doc("Customer", customer)
+	if not doc.tax_id:
+		doc.tax_id = test_vat(sum(map(ord, customer)))
+		doc.save()
+	if not frappe.db.sql("select 1 from `tabDynamic Link` where link_doctype = 'Customer' and link_name = %s and parenttype = 'Address' limit 1", customer):
+		frappe.get_doc({"doctype": "Address", "address_title": customer, "address_type": "Billing", "address_line1": "Via Prova 1", "city": "Milano",
+			"pincode": "20100", "country": "Italy", "is_primary_address": 1, "is_shipping_address": 1, "links": [{"link_doctype": "Customer", "link_name": customer}]}).insert()
+	frappe.db.commit()
 
 
 def make_so(conn, customer, lines):
@@ -504,7 +529,7 @@ finally:
 						frappe.db.commit()
 				except Exception as error:
 					frappe.db.rollback()
-					print(f"  could not cancel {doctype} {name}: {str(error)[:100]}")
+					print(f"  could not cancel {doctype} {name}: {re.sub(chr(60) + '[^>]*' + chr(62), '', str(error))[:260]}")
 	frappe.destroy()
 
 total = len(report)
