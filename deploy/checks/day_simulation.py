@@ -168,6 +168,23 @@ def ensure_invoicing_data(customer):
 	frappe.db.commit()
 
 
+def prepare_italian_invoice(si):
+	"""What a real Italian invoice carries: a VAT row, and a payment method with its SDI code (MP01 cash) on the payment schedule."""
+	if not si.get("taxes"):
+		tpl = (frappe.db.get_value("Sales Taxes and Charges Template", {"company": si.company, "is_default": 1}, "name")
+			or frappe.db.get_value("Sales Taxes and Charges Template", {"company": si.company}, "name"))
+		if tpl:
+			si.taxes_and_charges = tpl
+			si.set_taxes()
+		if not si.get("taxes"):
+			acc = frappe.db.get_value("Account", {"company": si.company, "account_type": "Tax", "is_group": 0}, "name")
+			si.append("taxes", {"charge_type": "On Net Total", "account_head": acc, "rate": 22, "description": "IVA 22%"})
+	if not frappe.db.get_value("Mode of Payment", "Cash", "mode_of_payment_code"):
+		frappe.db.set_value("Mode of Payment", "Cash", "mode_of_payment_code", "MP01")
+	for row in si.get("payment_schedule") or []:
+		row.mode_of_payment = row.mode_of_payment or "Cash"
+
+
 def make_so(conn, customer, lines):
 	order = frappe.get_doc({"doctype": "Sales Order", "company": conn.company, "customer": customer, "transaction_date": nowdate(),
 		"delivery_date": add_days(nowdate(), 2),
@@ -425,6 +442,7 @@ try:
 		made = 0
 		for dn_name in state.get("dns", {}).values():
 			si = make_sales_invoice(dn_name)
+			prepare_italian_invoice(si)
 			si.insert()
 			si.submit()
 			state["created"]["si"].append(si.name)
@@ -525,6 +543,7 @@ finally:
 				try:
 					doc = frappe.get_doc(doctype, name)
 					if doc.docstatus == 1:
+						doc.flags.ignore_links = True  # a Delivery Note and its Sales Order point at each other; cancelling both is the intent
 						doc.cancel()
 						frappe.db.commit()
 				except Exception as error:
