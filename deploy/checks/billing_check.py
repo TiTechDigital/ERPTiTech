@@ -62,7 +62,7 @@ if ok:
 			si.append("taxes", {"charge_type": "On Net Total", "account_head": acc, "rate": 22, "description": "IVA 22%"})
 		si.insert()
 		if not frappe.db.get_value("Mode of Payment", "Cash", "mode_of_payment_code"):
-			frappe.db.set_value("Mode of Payment", "Cash", "mode_of_payment_code", "MP01")
+			frappe.db.set_value("Mode of Payment", "Cash", "mode_of_payment_code", "MP01-Contanti")
 		for row in si.get("payment_schedule") or []:
 			row.mode_of_payment = "Cash"
 			row.mode_of_payment_code = frappe.db.get_value("Mode of Payment", "Cash", "mode_of_payment_code")
