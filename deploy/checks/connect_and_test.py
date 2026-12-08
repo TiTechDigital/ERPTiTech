@@ -85,6 +85,23 @@ def stokka_site(session):
 	return site
 
 
+TEST_ITEM = "STOKKA-TEST-ITEM"
+
+
+def ensure_test_item(conn):
+	"""A dedicated item for this test, so real products and real stock are never touched."""
+	if not frappe.db.exists("Item", TEST_ITEM):
+		group = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+		frappe.get_doc({"doctype": "Item", "item_code": TEST_ITEM, "item_name": "Stokka test item", "item_group": group,
+			"stock_uom": "Nos", "is_stock_item": 1}).insert()
+		print(f"Created test item {TEST_ITEM}")
+	if TEST_ITEM not in {row.item for row in conn.stock_items}:
+		conn.append("stock_items", {"item": TEST_ITEM})
+		conn.save()
+	frappe.db.commit()
+	return frappe.get_doc("Stokka Connection", conn.name)
+
+
 def connection():
 	name = os.environ.get("CONNECTION") or frappe.db.get_value("Stokka Connection", {"enabled": 1}, "name")
 	return frappe.get_doc("Stokka Connection", name) if name else None
@@ -143,17 +160,8 @@ try:
 				conn.name if conn else "")
 
 		conn = connection()
-		if conn and not conn.stock_items:
-			item = frappe.db.get_value("Item", {"is_stock_item": 1, "disabled": 0, "has_serial_no": 0, "has_batch_no": 0}, "name")
-			if not item:
-				group = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
-				item = frappe.get_doc({"doctype": "Item", "item_code": "STOKKA-TEST-ITEM", "item_name": "Stokka test item",
-					"item_group": group, "stock_uom": "Nos", "is_stock_item": 1}).insert().name
-				print(f"Created test item {item}")
-			conn.append("stock_items", {"item": item})
-			conn.save()
-			frappe.db.commit()
-			conn = connection()
+		if conn:
+			conn = ensure_test_item(conn)
 		from erpnext.erpnext_integrations.stokka import _sync_catalog
 
 		try:
@@ -172,9 +180,8 @@ try:
 		conn = connection()
 		if not conn:
 			stop("No enabled Stokka Connection. Run with PHASE=connect first.")
-		item = conn.stock_items[0].item if conn.stock_items else None
-		if not item:
-			stop("The connection has no items.")
+		conn = ensure_test_item(conn)
+		item = TEST_ITEM
 		if so_name:
 			print(f"Using existing Sales Order {so_name}")
 		else:
@@ -233,13 +240,42 @@ try:
 
 		_sync_catalog(conn)
 		frappe.db.commit()
-		available = frappe.db.get_value("Stokka Stock Item", {"parent": conn.name, "item": order.items[0].item_code}, "available") or 0
-		if available < order.items[0].qty:
-			print(f"WAIT  Stokka has {available} available, the order needs {order.items[0].qty}. Receive stock in Stokka, then run PHASE=ship SO={so_name}.")
-			print("\nRESULT: " + ("PARTIAL - everything up to shipping passed" if results and all(results) else "FAILURES - see FAIL lines above"))
-			sys.exit(3 if all(results) else 1)
+		item = order.items[0].item_code
+		need = int(order.items[0].qty)
+		available = frappe.db.get_value("Stokka Stock Item", {"parent": conn.name, "item": item}, "available") or 0
 		session = stokka_session()
 		site = stokka_site(session)
+		if available < need:
+			if item != TEST_ITEM:
+				print(f"WAIT  Stokka has {available} of {item}, the order needs {need}. The script only receives stock for {TEST_ITEM}; "
+					"receive it in Stokka yourself or use an order made by this script.")
+				print("\nRESULT: PARTIAL - everything up to shipping passed")
+				sys.exit(3)
+			products = session.get(API + "/products", timeout=30).json().get("products", [])
+			product = next((p for p in products if p["sku"] == item), None)
+			if not product:
+				stop("The test item is not in Stokka yet. Run PHASE=connect first.")
+			locations = session.get(f"{API}/sites/{site['id']}/locations", timeout=30).json().get("locations", [])
+			wanted = os.environ.get("STOKKA_LOCATION")
+			spot = next((l for l in locations if l["code"] == wanted), None) if wanted else next((l for l in locations if l["status"] == "active"), None)
+			if not spot:
+				stop("No active Stokka location found to receive into. Set STOKKA_LOCATION to a location code.")
+			number = "TT-TEST-" + str(int(time.time()))
+			quantity = max(need, 5)
+			created = session.post(f"{API}/sites/{site['id']}/inbound", timeout=30,
+				json={"number": number, "supplier": "Stokka connector test", "lines": [{"productId": product["id"], "quantity": quantity}]})
+			if not check("Stokka inbound order for the test item", created.status_code == 201, f"HTTP {created.status_code} {created.text[:150] if created.status_code != 201 else ''}"):
+				stop("Could not create the inbound order.", 1)
+			inbound = session.get(f"{API}/sites/{site['id']}/inbound", timeout=30).json().get("inbound", [])
+			line = next(l for o in inbound if o["id"] == created.json()["id"] for l in o["lines"])
+			received = session.post(f"{API}/sites/{site['id']}/inbound/{created.json()['id']}/receive", timeout=30,
+				json={"idempotencyKey": "tt-test-" + number, "lines": [{"lineId": line["id"], "locationId": spot["id"], "quantity": quantity}]})
+			if not check(f"Received {quantity} test units into {spot['code']}", received.status_code == 200, f"HTTP {received.status_code} {received.text[:150] if received.status_code != 200 else ''}"):
+				stop("Could not receive the stock.", 1)
+			_sync_catalog(conn)
+			frappe.db.commit()
+			available = frappe.db.get_value("Stokka Stock Item", {"parent": conn.name, "item": item}, "available") or 0
+			check("ERP sees the new stock in Stokka", available >= need, f"available {available}")
 		base = f"{API}/sites/{site['id']}/orders/{order.stokka_order_id}"
 		for action in ("allocate", "pick", "ship"):
 			response = session.post(f"{base}/{action}", timeout=60)
