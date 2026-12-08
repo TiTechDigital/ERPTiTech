@@ -960,6 +960,7 @@ def on_delivery_note_submit(doc, method=None):
 		original = frappe.db.get_value("Sales Invoice Item", {"delivery_note": doc.return_against, "docstatus": 1}, "parent")
 		if original:
 			source = frappe.get_doc("Sales Invoice", original)
+			credit.return_against = original  # a credit note belongs to the invoice it reduces
 			if not credit.get("taxes"):
 				for t in source.get("taxes"):
 					credit.append("taxes", {k: t.get(k) for k in ("charge_type", "account_head", "description", "rate", "row_id", "cost_center", "included_in_print_rate") if t.get(k) not in (None, "")})

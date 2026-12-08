@@ -105,6 +105,18 @@ def erp_qty():
 	return flt(frappe.db.get_value("Bin", {"item_code": ITEM, "warehouse": conn.warehouse}, "actual_qty"))
 
 
+def reconcile(why):
+	"""Brings the ERP quantity of the test item level with Stokka's, so each run starts and ends with no gap (cancelled test documents leave one)."""
+	gap = stokka_on_hand() - erp_qty()
+	if not gap:
+		return
+	row = {"item_code": ITEM, "qty": abs(gap), "basic_rate": 5, ("t_warehouse" if gap > 0 else "s_warehouse"): conn.warehouse}
+	e = frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt" if gap > 0 else "Material Issue", "company": conn.company, "posting_date": nowdate(), "items": [row]}).insert()
+	e.submit()
+	frappe.db.commit()
+	print(f"      ({why}: levelled the ERP test stock by {gap:+g})")
+
+
 try:
 	print(f"Connection {name[:8]}, ERP warehouse {conn.warehouse}, Stokka warehouse {stokka.site['name']}\n")
 	# ---- setup
@@ -151,6 +163,7 @@ try:
 
 	# ---- 2. stock comparison
 	print("\n[2] Stock comparison")
+	reconcile("start of section 2")
 	found = S.run_stock_check(name) or []
 	note(not any(x.startswith(ITEM) for x in found), "Quiet when the systems agree for the test item", "; ".join(x for x in found if x.startswith(ITEM)))
 	se = frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt", "company": conn.company, "posting_date": nowdate(),
@@ -226,8 +239,10 @@ try:
 	ret.submit()
 	frappe.db.commit()
 	made.append(("Delivery Note", ret.name))
-	credit = wait_until(lambda: frappe.db.get_value("Sales Invoice", {"is_return": 1, "return_against": si.name}, ["name", "docstatus"], as_dict=True), seconds=20, every=2)
-	note(credit and credit.docstatus == 0, "Submitting the return created a draft Credit Note", credit.name if credit else "")
+	credit = wait_until(lambda: frappe.db.get_value("Sales Invoice", {"name": ["in", [r[0] for r in frappe.db.sql("select parent from `tabSales Invoice Item` where delivery_note=%s", ret.name)] or [""]]}, ["name", "docstatus", "is_return", "return_against"], as_dict=True), seconds=20, every=2)
+	note(credit and credit.docstatus == 0 and credit.is_return, "Submitting the return created a draft Credit Note", credit.name if credit else "")
+	if credit:
+		note(credit.return_against == si.name, "The Credit Note is linked to the invoice it reduces", str(credit.return_against))
 	if not credit:
 		err = frappe.db.get_value("Error Log", {"method": ["like", "Stokka: draft Credit Note%"]}, "error", order_by="creation desc")
 		print("      logged error:", (err or "none")[-700:])
@@ -252,6 +267,11 @@ finally:
 		except Exception as e:
 			frappe.db.rollback()
 			print(f"  could not cancel {doctype} {docname}: {str(e)[:120]}")
+	try:
+		reconcile("end of run")
+	except Exception as e:
+		frappe.db.rollback()
+		print("  could not level the test stock:", str(e)[:120])
 	frappe.destroy()
 
 print(f"\nRESULT: {sum(results)}/{len(results)} checks passed" + ("  -  ALL PASSED" if results and all(results) else ""))
