@@ -175,28 +175,32 @@ try:
 		item = conn.stock_items[0].item if conn.stock_items else None
 		if not item:
 			stop("The connection has no items.")
-		customer = frappe.db.get_value("Customer", {"customer_name": "Stokka Test Customer"}, "name")
-		if not customer:
-			group = frappe.db.get_single_value("Selling Settings", "customer_group")
-			if not group or frappe.db.get_value("Customer Group", group, "is_group"):
-				group = frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
-			territory = frappe.db.get_single_value("Selling Settings", "territory")
-			if not territory or frappe.db.get_value("Territory", territory, "is_group"):
-				territory = frappe.db.get_value("Territory", {"is_group": 0}, "name")
-			customer = frappe.get_doc({"doctype": "Customer", "customer_name": "Stokka Test Customer", "customer_group": group, "territory": territory}).insert().name
-		order = frappe.get_doc({
-			"doctype": "Sales Order", "company": conn.company, "customer": customer, "transaction_date": nowdate(),
-			"delivery_date": add_days(nowdate(), 3),
-			"items": [{"item_code": item, "qty": 1, "rate": 1, "warehouse": conn.warehouse, "delivery_date": add_days(nowdate(), 3)}],
-		})
-		order.insert()
-		order.submit()
-		frappe.db.commit()
-		so_name = order.name
-		print(f"Created Sales Order {so_name}")
+		if so_name:
+			print(f"Using existing Sales Order {so_name}")
+		else:
+			customer = frappe.db.get_value("Customer", {"customer_name": "Stokka Test Customer"}, "name")
+			if not customer:
+				group = frappe.db.get_single_value("Selling Settings", "customer_group")
+				if not group or frappe.db.get_value("Customer Group", group, "is_group"):
+					group = frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
+				territory = frappe.db.get_single_value("Selling Settings", "territory")
+				if not territory or frappe.db.get_value("Territory", territory, "is_group"):
+					territory = frappe.db.get_value("Territory", {"is_group": 0}, "name")
+				customer = frappe.get_doc({"doctype": "Customer", "customer_name": "Stokka Test Customer", "customer_group": group, "territory": territory}).insert().name
+			order = frappe.get_doc({
+				"doctype": "Sales Order", "company": conn.company, "customer": customer, "transaction_date": nowdate(),
+				"delivery_date": add_days(nowdate(), 3),
+				"items": [{"item_code": item, "qty": 1, "rate": 1, "warehouse": conn.warehouse, "delivery_date": add_days(nowdate(), 3)}],
+			})
+			order.insert()
+			order.submit()
+			frappe.db.commit()
+			so_name = order.name
+			print(f"Created Sales Order {so_name}")
 		from erpnext.erpnext_integrations.stokka import send_order
 
 		sent = None
+		last = ""
 		# automatic sending may already have queued it; send_order is safe to repeat
 		for _ in range(2):
 			try:
