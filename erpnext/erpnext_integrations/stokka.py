@@ -578,4 +578,4 @@ def finish_pairing(code: str = "", state: str = ""):
 	doc.enabled = 1
 	doc.save()
 	frappe.local.response["type"] = "redirect"
-	frappe.local.response["location"] = f"/app/stokka-connection/{doc.name}"
+	frappe.local.response["location"] = f"/desk/stokka-connection/{doc.name}"
