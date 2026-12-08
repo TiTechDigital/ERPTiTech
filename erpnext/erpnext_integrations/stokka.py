@@ -957,7 +957,20 @@ def on_delivery_note_submit(doc, method=None):
 		from erpnext.stock.doctype.delivery_note.mapper import make_sales_invoice
 
 		credit = make_sales_invoice(doc.name)
+		original = frappe.db.get_value("Sales Invoice Item", {"delivery_note": doc.return_against, "docstatus": 1}, "parent")
+		if original:
+			source = frappe.get_doc("Sales Invoice", original)
+			if not credit.get("taxes"):
+				for t in source.get("taxes"):
+					credit.append("taxes", {k: t.get(k) for k in ("charge_type", "account_head", "description", "rate", "row_id", "cost_center", "included_in_print_rate") if t.get(k) not in (None, "")})
+			first = (source.get("payment_schedule") or [None])[0]
+			if first:
+				for row in credit.get("payment_schedule") or []:
+					row.mode_of_payment = first.get("mode_of_payment")
+					if first.get("mode_of_payment_code"):
+						row.mode_of_payment_code = first.get("mode_of_payment_code")
 		credit.insert()
 		doc.add_comment("Info", _("Draft Credit Note {0} created. Review it, then submit.").format(credit.name))
 	except Exception:
+		frappe.log_error(title="Stokka: draft Credit Note failed for " + doc.name)
 		frappe.logger("stokka").warning("Could not create a draft Credit Note for %s", doc.name)

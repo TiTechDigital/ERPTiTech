@@ -228,6 +228,9 @@ try:
 	made.append(("Delivery Note", ret.name))
 	credit = wait_until(lambda: frappe.db.get_value("Sales Invoice", {"is_return": 1, "return_against": si.name}, ["name", "docstatus"], as_dict=True), seconds=20, every=2)
 	note(credit and credit.docstatus == 0, "Submitting the return created a draft Credit Note", credit.name if credit else "")
+	if not credit:
+		err = frappe.db.get_value("Error Log", {"method": ["like", "Stokka: draft Credit Note%"]}, "error", order_by="creation desc")
+		print("      logged error:", (err or "none")[-700:])
 	if credit:
 		frappe.delete_doc("Sales Invoice", credit.name, force=True)
 		frappe.db.commit()
