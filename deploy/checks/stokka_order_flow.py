@@ -138,7 +138,12 @@ try:
 		if note:
 			dn = frappe.get_doc("Delivery Note", note)
 			order = frappe.get_doc("Sales Order", so)
-			check("Delivery Note is a DRAFT (stock not posted)", dn.docstatus == 0, f"docstatus {dn.docstatus}")
+			auto = frappe.db.get_value("Stokka Connection", order.stokka_connection, "auto_submit_delivery")
+			if auto:
+				print(f"      Automatic submit is ON: Delivery Note docstatus {dn.docstatus}, review note: {first.get('review')}")
+				check("Delivery Note is submitted or left as a reviewed draft", dn.docstatus in (0, 1) and (dn.docstatus == 1 or bool(first.get("review"))))
+			else:
+				check("Delivery Note is a DRAFT (stock not posted)", dn.docstatus == 0, f"docstatus {dn.docstatus}")
 			want = {(r.item_code, float(r.qty), r.warehouse) for r in order.items}
 			got = {(r.item_code, float(r.qty), r.warehouse) for r in dn.items}
 			check("Item, quantity and warehouse match the order", want == got)

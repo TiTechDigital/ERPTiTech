@@ -9,6 +9,7 @@ from collections import Counter
 from decimal import Decimal
 
 import frappe
+import frappe.utils
 import requests
 from frappe import _
 from frappe.utils import now_datetime
@@ -299,7 +300,41 @@ def _check_shipment(order, connection):
 	note.remarks = _("Confirmed shipment from Stokka order {0}.").format(number)
 	note.insert()
 	order.db_set("stokka_delivery_note", note.name)
-	return {"status": "shipped", "delivery_note": note.name}
+	result = {"status": "shipped", "delivery_note": note.name}
+	if connection.auto_submit_delivery:
+		problem = _auto_submit(connection, note)
+		result["auto_submitted"] = not problem
+		if problem:
+			result["review"] = problem
+			order.db_set("stokka_sync_status", ("Draft needs review: " + problem)[:140], update_modified=False)
+	return result
+
+
+def _auto_submit_blocker(connection, note):
+	"""Why this Delivery Note must stay a draft, or None when it is clean to submit."""
+	limit = frappe.utils.flt(connection.auto_submit_max_amount)
+	if limit and frappe.utils.flt(note.base_grand_total) > limit:
+		return _("The value is above the automatic limit.")
+	for line in note.items:
+		available = frappe.db.get_value("Bin", {"item_code": line.item_code, "warehouse": line.warehouse}, "actual_qty") or 0
+		if available < line.stock_qty:
+			return _("Not enough stock in the ERP for {0}.").format(line.item_code)
+	return None
+
+
+def _auto_submit(connection, note):
+	problem = _auto_submit_blocker(connection, note)
+	if problem:
+		return problem
+	frappe.db.savepoint("stokka_auto_submit")
+	try:
+		note.submit()
+	except Exception:
+		frappe.db.rollback(save_point="stokka_auto_submit")
+		frappe.clear_messages()
+		return _("The ERP refused to submit it. Review the draft.")
+	note.add_comment("Info", _("Submitted automatically after Stokka confirmed an exact shipment."))
+	return None
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

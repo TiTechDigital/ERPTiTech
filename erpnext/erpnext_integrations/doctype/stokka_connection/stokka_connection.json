@@ -14,6 +14,8 @@
   "stock_items",
   "auto_send",
   "auto_send_from",
+  "auto_submit_delivery",
+  "auto_submit_max_amount",
   "last_sync",
   "last_error"
  ],
@@ -84,6 +86,21 @@
    "fieldtype": "Datetime",
    "read_only": 1,
    "depends_on": "auto_send"
+  },
+  {
+   "fieldname": "auto_submit_delivery",
+   "label": "Submit Delivery Notes Automatically",
+   "fieldtype": "Check",
+   "default": "0",
+   "description": "After Stokka confirms a shipment that matches the order exactly, the Delivery Note is submitted and stock moves. Anything unusual stays a draft for a person."
+  },
+  {
+   "fieldname": "auto_submit_max_amount",
+   "label": "Largest Delivery Note to Submit Automatically",
+   "fieldtype": "Currency",
+   "default": "5000",
+   "depends_on": "auto_submit_delivery",
+   "description": "Larger Delivery Notes stay drafts. Enter 0 for no limit."
   },
   {
    "fieldname": "last_sync",
