@@ -4,6 +4,7 @@ from uuid import UUID
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import now_datetime
 
 
 class StokkaConnection(Document):
@@ -21,3 +22,9 @@ class StokkaConnection(Document):
 		items = [row.item for row in self.stock_items]
 		if len(items) != len(set(items)) or len(items) > 500:
 			frappe.throw(_("List each item once, with at most 500 items per connection."))
+		before = self.get_doc_before_save()
+		if not self.auto_send:
+			self.auto_send_from = None
+		elif not self.auto_send_from or not (before and before.auto_send):
+			# Orders that already existed when sending was turned on are never sent by surprise.
+			self.auto_send_from = now_datetime()

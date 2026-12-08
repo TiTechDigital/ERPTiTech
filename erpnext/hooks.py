@@ -475,6 +475,9 @@ doc_events = {
 	"Contact Us Settings": {
 		"on_update": "erpnext.crm.utils.disable_opportunity_creation_on_contact_us_disabled",
 	},
+	"Sales Order": {
+		"on_submit": "erpnext.erpnext_integrations.stokka.on_sales_order_submit",
+	},
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",

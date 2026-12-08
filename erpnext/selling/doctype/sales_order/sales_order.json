@@ -193,6 +193,8 @@
   "stokka_sync_status",
   "stokka_order_id",
   "stokka_delivery_note",
+  "stokka_send_error",
+  "stokka_send_attempts",
   "connections_tab"
  ],
  "fields": [
@@ -1881,6 +1883,24 @@
    "label": "Stokka Delivery Note",
    "no_copy": 1,
    "options": "Delivery Note",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stokka_send_error",
+   "fieldtype": "Small Text",
+   "label": "Stokka Send Problem",
+   "depends_on": "stokka_send_error",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stokka_send_attempts",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Stokka Send Attempts",
+   "no_copy": 1,
    "print_hide": 1,
    "read_only": 1
   }

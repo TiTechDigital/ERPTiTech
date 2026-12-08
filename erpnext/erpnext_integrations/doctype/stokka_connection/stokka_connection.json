@@ -12,6 +12,8 @@
   "company",
   "warehouse",
   "stock_items",
+  "auto_send",
+  "auto_send_from",
   "last_sync",
   "last_error"
  ],
@@ -68,6 +70,20 @@
    "label": "Synced Items and Stokka Stock",
    "fieldtype": "Table",
    "options": "Stokka Stock Item"
+  },
+  {
+   "fieldname": "auto_send",
+   "label": "Send Sales Orders Automatically",
+   "fieldtype": "Check",
+   "default": "0",
+   "description": "Submitted Sales Orders for this company and warehouse are sent to Stokka without a click. Only orders submitted after you turn this on are sent."
+  },
+  {
+   "fieldname": "auto_send_from",
+   "label": "Automatic Sending Since",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "depends_on": "auto_send"
   },
   {
    "fieldname": "last_sync",

@@ -23,3 +23,9 @@ Set `SITE` if your site is not `titecherp.localhost`, and `SITE_URL` to the publ
     curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_order_flow.py | sudo docker exec -i -e STEP=send -e SITE_URL=https://13-51-168-179.sslip.io titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
 
     curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_order_flow.py | sudo docker exec -i -e STEP=check -e SO=SAL-ORD-XXXX-00001 titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
+
+4. Automatic sending (creates two real test Sales Orders, turns automatic sending on for the test and restores it):
+
+    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_auto_send_check.py | sudo docker exec -i titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
+
+    Run `stokka_order_flow.py` with `STEP=send` once first: it creates the test customer.

@@ -16,6 +16,11 @@ from frappe.utils import now_datetime
 from erpnext.selling.doctype.sales_order.mapper import make_delivery_note
 
 ORDER_PATH = "/integrations/titecherp/orders"
+MAX_SEND_ATTEMPTS = 5
+
+
+class StokkaUnavailable(frappe.ValidationError):
+	"""Stokka could not be reached or is overloaded. Safe to retry later."""
 
 
 def _connection(name):
@@ -96,7 +101,9 @@ def _stokka(connection, method, path, **kwargs):
 			**kwargs,
 		)
 	except requests.RequestException:
-		frappe.throw(_("Could not reach Stokka. Try again."))
+		frappe.throw(_("Could not reach Stokka. Try again."), StokkaUnavailable)
+	if response.status_code >= 500 or response.status_code == 429:
+		frappe.throw(_("Stokka is unavailable (HTTP {0}). It will be retried.").format(response.status_code), StokkaUnavailable)
 	if not 200 <= response.status_code < 300:
 		frappe.throw(_("Stokka returned HTTP {0}. Check its order and SKU setup.").format(response.status_code))
 	try:
@@ -136,9 +143,110 @@ def send_order(sales_order: str):
 			"stokka_order_number": number,
 			"stokka_order_id": data["id"],
 			"stokka_sync_status": data["status"],
+			"stokka_send_error": None,
+			"stokka_send_attempts": 0,
 		}
 	)
 	return {"number": number}
+
+
+def _auto_connection(order):
+	"""The connection that should send this order by itself, or None. Never raises."""
+	warehouses = {line.warehouse for line in order.items}
+	if len(warehouses) != 1 or None in warehouses:
+		return None
+	name = frappe.db.get_value(
+		"Stokka Connection",
+		{"company": order.company, "warehouse": next(iter(warehouses)), "enabled": 1, "auto_send": 1},
+		"name",
+	)
+	return name
+
+
+def on_sales_order_submit(doc, method=None):
+	# Must never block a Sales Order from being submitted.
+	try:
+		if doc.skip_delivery_note or doc.stokka_order_number or not _auto_connection(doc):
+			return
+		_enqueue_send(doc.name, after_commit=True)
+	except Exception:
+		frappe.logger("stokka").warning("Could not queue automatic Stokka send for %s", doc.name)
+
+
+def _enqueue_send(order, after_commit=False):
+	frappe.enqueue(
+		run_auto_send,
+		queue="long",
+		job_id="stokka-send:" + hashlib.sha256(order.encode()).hexdigest(),
+		deduplicate=True,
+		enqueue_after_commit=after_commit,
+		order_name=order,
+	)
+
+
+def run_auto_send(order_name):
+	frappe.set_user("Administrator")
+	try:
+		order = frappe.get_doc("Sales Order", order_name)
+		if order.docstatus != 1 or order.stokka_order_number:
+			return
+		connection = _connection(_auto_connection(order) or "")
+		catalog = {row.item for row in connection.stock_items}
+		missing = sorted({line.item_code for line in order.items} - catalog)
+		if missing:
+			frappe.throw(_("Add {0} to the Stokka Connection items and sync it, then send again.").format(", ".join(missing)))
+		send_order(order_name)
+		frappe.db.commit()
+	except StokkaUnavailable as error:
+		frappe.db.rollback()
+		_record_send_problem(order_name, str(error), count=False)
+	except Exception as error:
+		frappe.db.rollback()
+		if isinstance(error, frappe.ValidationError):
+			message = str(error)
+		else:
+			message = _("Unexpected error while sending to Stokka. See the error log.")
+			frappe.log_error(title="Stokka automatic send failed")
+		_record_send_problem(order_name, message, count=True)
+	finally:
+		frappe.clear_messages()
+
+
+def _record_send_problem(order_name, message, count):
+	attempts = (frappe.db.get_value("Sales Order", order_name, "stokka_send_attempts") or 0) + (1 if count else 0)
+	if count and attempts >= MAX_SEND_ATTEMPTS:
+		message += " " + _("Stopped retrying. Fix the problem, then use Send to Stokka.")
+	frappe.db.set_value(
+		"Sales Order",
+		order_name,
+		{"stokka_send_error": message[:500], "stokka_send_attempts": attempts},
+		update_modified=False,
+	)
+	frappe.db.commit()
+
+
+def _retry_unsent_orders(connection):
+	if not connection.auto_send or not connection.auto_send_from:
+		return
+	candidates = frappe.get_all(
+		"Sales Order",
+		filters={
+			"docstatus": 1,
+			"status": ["not in", ["Closed", "On Hold", "Cancelled", "Completed"]],
+			"company": connection.company,
+			"skip_delivery_note": 0,
+			"stokka_order_number": ["is", "not set"],
+			"stokka_send_attempts": ["<", MAX_SEND_ATTEMPTS],
+			"modified": [">=", connection.auto_send_from],
+		},
+		order_by="creation asc",
+		limit=50,
+		pluck="name",
+	)
+	for name in candidates:
+		warehouses = set(frappe.get_all("Sales Order Item", filters={"parent": name}, pluck="warehouse"))
+		if warehouses == {connection.warehouse}:
+			_enqueue_send(name)
 
 
 def _shipped_quantities(rows):
@@ -323,6 +431,10 @@ def enqueue_recovery():
 			run_catalog_sync, queue="long", job_id=f"stokka-catalog:{connection}",
 			deduplicate=True, connection_name=connection,
 		)
+		try:
+			_retry_unsent_orders(frappe.get_doc("Stokka Connection", connection))
+		except Exception:
+			frappe.log_error(title="Stokka automatic send retry failed")
 		orders = frappe.get_all(
 			"Sales Order",
 			filters={
@@ -338,3 +450,97 @@ def enqueue_recovery():
 		)
 		for order in orders:
 			_enqueue_shipment(order)
+
+
+# ---------------------------------------------------------------------------------------------------
+# One-click pairing. The browser goes ERP -> Stokka (approve) -> ERP with a one-time code; the ERP
+# server then redeems the code directly with Stokka. The token and signing secret never reach the
+# browser. See docs/stokka-pairing.md for the contract Stokka implements.
+# ---------------------------------------------------------------------------------------------------
+
+PAIR_REDEEM_PATH = "/integrations/titecherp/pair/redeem"
+PAIR_STATE_TTL = 600
+
+
+def _https_origin(url, label):
+	from urllib.parse import urlsplit
+
+	parts = urlsplit(url or "")
+	if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+		frappe.throw(_("{0} must be an https address without credentials, query or fragment.").format(label))
+	return f"https://{parts.netloc}"
+
+
+@frappe.whitelist(methods=["POST"])
+def start_pairing(api_url: str, company: str, warehouse: str, erp_url: str):
+	import secrets
+	from urllib.parse import urlencode
+
+	frappe.only_for("System Manager")
+	api_url = api_url.strip().rstrip("/")
+	web = _https_origin(api_url, _("Stokka API URL"))
+	erp = _https_origin(erp_url, _("This site's address"))
+	row = frappe.db.get_value("Warehouse", warehouse, ["company", "is_group"], as_dict=True)
+	if not row or row.company != company or row.is_group:
+		frappe.throw(_("Select a leaf warehouse that belongs to this company."))
+	state = secrets.token_urlsafe(32)
+	frappe.cache.set_value(
+		"stokka_pairing:" + state,
+		{"user": frappe.session.user, "api_url": api_url, "company": company, "warehouse": warehouse, "erp": erp},
+		expires_in_sec=PAIR_STATE_TTL,
+	)
+	query = urlencode(
+		{
+			"state": state,
+			"return": erp + "/api/method/erpnext.erpnext_integrations.stokka.finish_pairing",
+			"callback": erp + "/api/method/erpnext.erpnext_integrations.stokka.shipment_webhook",
+		}
+	)
+	return {"url": f"{web}/connect/titecherp?{query}"}
+
+
+@frappe.whitelist(methods=["GET"])
+def finish_pairing(code: str = "", state: str = ""):
+	frappe.only_for("System Manager")
+	key = "stokka_pairing:" + state
+	pending = frappe.cache.get_value(key)
+	frappe.cache.delete_value(key)  # a state can be used once
+	if not pending or pending.get("user") != frappe.session.user or not re.fullmatch(r"[A-Za-z0-9_-]{16,200}", code):
+		frappe.throw(_("This connection attempt expired or is invalid. Start again from the Stokka Connection page."))
+	try:
+		response = requests.post(
+			pending["api_url"] + PAIR_REDEEM_PATH,
+			json={"code": code, "callback_origin": pending["erp"]},
+			timeout=15,
+			allow_redirects=False,
+		)
+	except requests.RequestException:
+		frappe.throw(_("Could not reach Stokka. Start again."))
+	if response.status_code != 200:
+		frappe.throw(_("Stokka refused the connection code (HTTP {0}). Start again.").format(response.status_code))
+	try:
+		data = response.json()
+		connection_id = str(data["connectionId"])
+		token = str(data["token"])
+		secret = str(data["webhookSecret"])
+	except (ValueError, KeyError, TypeError):
+		frappe.throw(_("Stokka returned an invalid pairing response."))
+	if not token or not secret:
+		frappe.throw(_("Stokka returned an invalid pairing response."))
+
+	if frappe.db.exists("Stokka Connection", connection_id):
+		doc = frappe.get_doc("Stokka Connection", connection_id)
+		if doc.company != pending["company"] or doc.warehouse != pending["warehouse"]:
+			frappe.throw(_("This Stokka connection is already linked to a different company or warehouse."))
+	else:
+		doc = frappe.new_doc("Stokka Connection")
+		doc.connection_id = connection_id
+		doc.company = pending["company"]
+		doc.warehouse = pending["warehouse"]
+	doc.api_url = pending["api_url"]
+	doc.token = token
+	doc.webhook_secret = secret
+	doc.enabled = 1
+	doc.save()
+	frappe.local.response["type"] = "redirect"
+	frappe.local.response["location"] = f"/app/stokka-connection/{doc.name}"
