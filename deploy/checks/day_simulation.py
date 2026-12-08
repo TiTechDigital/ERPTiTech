@@ -175,7 +175,8 @@ def prepare_italian_invoice(si):
 			or frappe.db.get_value("Sales Taxes and Charges Template", {"company": si.company}, "name"))
 		if tpl:
 			si.taxes_and_charges = tpl
-			si.set_taxes()
+			for t in frappe.get_doc("Sales Taxes and Charges Template", tpl).taxes:
+				si.append("taxes", {k: t.get(k) for k in ("charge_type", "account_head", "description", "rate", "row_id", "cost_center", "included_in_print_rate") if t.get(k) not in (None, "")})
 		if not si.get("taxes"):
 			acc = frappe.db.get_value("Account", {"company": si.company, "account_type": "Tax", "is_group": 0}, "name")
 			si.append("taxes", {"charge_type": "On Net Total", "account_head": acc, "rate": 22, "description": "IVA 22%"})
