@@ -20,6 +20,13 @@ ORDER_PATH = "/integrations/titecherp/orders"
 MAX_SEND_ATTEMPTS = 5
 
 
+class StokkaTokenRejected(frappe.ValidationError):
+	pass
+
+
+TOKEN_REJECTED_NOTE = "Stokka rejected this connection's token. Pair again: Stokka Connection > Connect to Stokka Automatically."
+
+
 class StokkaUnavailable(frappe.ValidationError):
 	"""Stokka could not be reached or is overloaded. Safe to retry later."""
 
@@ -106,7 +113,10 @@ def _stokka(connection, method, path, **kwargs):
 	if response.status_code >= 500 or response.status_code == 429:
 		frappe.throw(_("Stokka is unavailable (HTTP {0}). It will be retried.").format(response.status_code), StokkaUnavailable)
 	if response.status_code in (401, 403):
-		frappe.throw(_("Stokka no longer accepts this connection's token (HTTP {0}). Open the Stokka Connection list and use 'Connect to Stokka Automatically' for this warehouse to pair again.").format(response.status_code))
+		frappe.throw(
+			_("Stokka no longer accepts this connection's token (HTTP {0}). Open the Stokka Connection list and use 'Connect to Stokka Automatically' for this warehouse to pair again.").format(response.status_code),
+			StokkaTokenRejected,
+		)
 	if not 200 <= response.status_code < 300:
 		frappe.throw(_("Stokka returned HTTP {0}. Check its order and SKU setup.").format(response.status_code))
 	try:
@@ -447,12 +457,33 @@ def _sync_catalog(connection):
 	return {"synced": len(payload)}
 
 
+def _report_rejected_token(connection_name):
+	"""Say so on the connection and tell the System Managers once, instead of failing silently every 15 minutes."""
+	already = frappe.db.get_value("Stokka Connection", connection_name, "last_error") == TOKEN_REJECTED_NOTE
+	frappe.db.set_value("Stokka Connection", connection_name, "last_error", TOKEN_REJECTED_NOTE, update_modified=False)
+	if not already:
+		for user in frappe.get_all("Has Role", filters={"role": "System Manager", "parenttype": "User"}, pluck="parent"):
+			if user in ("Administrator", "Guest") or not frappe.db.get_value("User", user, "enabled"):
+				continue
+			frappe.get_doc({
+				"doctype": "Notification Log", "for_user": user, "type": "Alert",
+				"subject": _("Stokka stopped accepting the connection for {0}. Pair it again.").format(
+					frappe.db.get_value("Stokka Connection", connection_name, "warehouse") or connection_name),
+				"document_type": "Stokka Connection", "document_name": connection_name,
+			}).insert(ignore_permissions=True)
+	frappe.db.commit()
+	frappe.logger("stokka").warning("Stokka rejected the token of %s", connection_name)
+
+
 def run_catalog_sync(connection_name):
 	doc = frappe.get_doc("Stokka Connection", connection_name, for_update=True)
 	if not doc.enabled:
 		return
 	try:
 		_sync_catalog(doc)
+	except StokkaTokenRejected:
+		frappe.db.rollback()
+		_report_rejected_token(connection_name)
 	except Exception:
 		frappe.db.rollback()
 		frappe.db.set_value(
@@ -568,7 +599,16 @@ def finish_pairing(code: str = "", state: str = ""):
 	if frappe.db.exists("Stokka Connection", connection_id):
 		doc = frappe.get_doc("Stokka Connection", connection_id)
 		if doc.company != pending["company"] or doc.warehouse != pending["warehouse"]:
-			frappe.throw(_("This Stokka connection is already linked to a different company or warehouse."))
+			# Stokka has already replaced this connection's token, so the new one must be kept or the connection would
+			# be left with a dead token. Keep the connection where it is and say so.
+			doc.api_url = pending["api_url"]
+			doc.token = token
+			doc.webhook_secret = secret
+			doc.last_error = _("Paired again from warehouse {0}. This connection stays on {1}.").format(pending["warehouse"], doc.warehouse)[:140]
+			doc.save()
+			frappe.local.response["type"] = "redirect"
+			frappe.local.response["location"] = f"/desk/stokka-connection/{doc.name}"
+			return
 	else:
 		taken = frappe.db.get_value("Stokka Connection", {"warehouse": pending["warehouse"]}, "name")
 		if taken:
