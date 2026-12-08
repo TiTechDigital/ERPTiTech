@@ -199,13 +199,25 @@ try:
 
 	def goods_in():
 		supplier = ensure_party("Supplier", "SIM Supplier")
+		# Opening balance: the ERP should start the day equal to Stokka, plus what earlier drafts will still take out.
+		onhand0 = {r.item: flt(r.on_hand) for r in frappe.get_all("Stokka Stock Item", filters={"parent": conn.name}, fields=["item", "on_hand"])}
+		drafts = frappe.db.sql(
+			"select i.item_code, sum(i.qty) from `tabDelivery Note Item` i join `tabDelivery Note` d on d.name = i.parent "
+			"where d.docstatus = 0 and d.customer like 'SIM Customer%%' group by i.item_code")
+		draft_qty = {k: flt(v) for k, v in drafts}
+		extra = {}
+		for i in ITEMS:
+			erp0 = flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty"))
+			extra[i] = max(0, onhand0.get(i, 0) + draft_qty.get(i, 0) - erp0)
+		if any(extra.values()):
+			print(f"      Opening balance: the ERP is short of Stokka by {extra}; it is added to the receipt as opening stock.")
 		po = frappe.get_doc({"doctype": "Purchase Order", "company": conn.company, "supplier": supplier, "transaction_date": nowdate(),
 			"schedule_date": nowdate(),
-			"items": [{"item_code": i, "qty": PER_ITEM, "rate": 10, "warehouse": conn.warehouse, "schedule_date": nowdate()} for i in ITEMS]})
+			"items": [{"item_code": i, "qty": PER_ITEM + extra[i], "rate": 10, "warehouse": conn.warehouse, "schedule_date": nowdate()} for i in ITEMS]})
 		po.insert()
 		po.submit()
 		state["created"]["po"].append(po.name)
-		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+		from erpnext.buying.doctype.purchase_order.mapper import make_purchase_receipt
 
 		pr = make_purchase_receipt(po.name)
 		pr.insert()
@@ -214,7 +226,7 @@ try:
 		frappe.db.commit()
 		note(True, "Purchase Order received into the ERP warehouse", f"{po.name} -> {pr.name}")
 		bins = {i: flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty")) for i in ITEMS}
-		note(all(bins[i] >= PER_ITEM for i in ITEMS), "ERP stock rose by the received quantity", str(bins))
+		note(all(bins[i] >= PER_ITEM + extra[i] for i in ITEMS), "ERP stock rose by the received quantity", str(bins))
 	step("goods in (ERP)", goods_in)
 
 	def goods_in_stokka():
@@ -340,15 +352,18 @@ try:
 			bad += 0 if same and dn.docstatus == 0 else 1
 		note(bad == 0, "Every draft matches its order and is still a draft", f"{bad} mismatches")
 		before = {i: flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty")) for i in ITEMS}
-		for dn_name in state.get("dns", {}).values():
+		to_submit = frappe.get_all("Delivery Note", filters={"docstatus": 0, "customer": ["like", "SIM Customer%"]}, pluck="name")
+		older = len(set(to_submit) - set(state.get("dns", {}).values()))
+		if older:
+			print(f"      {older} drafts from an earlier run are submitted too.")
+		shipped_qty = {i: 0.0 for i in ITEMS}
+		for dn_name in to_submit:
 			dn = frappe.get_doc("Delivery Note", dn_name)
+			for r in dn.items:
+				shipped_qty[r.item_code] = shipped_qty.get(r.item_code, 0.0) + flt(r.qty)
 			dn.submit()
 		frappe.db.commit()
 		after = {i: flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty")) for i in ITEMS}
-		shipped_qty = {i: 0.0 for i in ITEMS}
-		for dn_name in state.get("dns", {}).values():
-			for r in frappe.get_doc("Delivery Note", dn_name).items:
-				shipped_qty[r.item_code] += flt(r.qty)
 		note(all(abs(before[i] - after[i] - shipped_qty[i]) < 0.001 for i in ITEMS), "Submitting the notes moved stock by exactly the shipped quantities", str({i: before[i] - after[i] for i in ITEMS}))
 	step("review and submit", review)
 
@@ -380,7 +395,7 @@ try:
 	log("15:00", "Billing")
 
 	def billing():
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
+		from erpnext.stock.doctype.delivery_note.mapper import make_sales_invoice
 
 		made = 0
 		for dn_name in state.get("dns", {}).values():
@@ -421,12 +436,12 @@ try:
 	log("16:00", "Manager views")
 	site = stokka.site["id"]
 	views = ["/sites/{s}/orders?status=open", "/sites/{s}/orders?status=shipped", "/sites/{s}/inventory", "/sites/{s}/ledger?limit=50",
-		"/sites/{s}/pick-tasks", "/sites/{s}/shipments", "/sites/{s}/reports/valuation", "/sites/{s}/reports/movements",
+		"/sites/{s}/pick-tasks", "/sites/{s}/shipments", "/sites/{s}/reports/valuation", "/sites/{s}/reports/movements?from={d}&to={d}&groupBy=reason",
 		"/reports/reconcile", "/sites/{s}/counts", "/sites/{s}/adjustments", "/clients", "/invoices", "/automation/deliveries", "/sites/{s}/dock-appointments"]
 	for path in views:
 		def view(path=path):
-			r = stokka.get(path.format(s=site))
-			note(r.status_code == 200, "Stokka " + path.replace(site, "<site>"), f"HTTP {r.status_code}")
+			r = stokka.get(path.format(s=site, d=nowdate()))
+			note(r.status_code == 200, "Stokka " + path.split("?")[0].replace(site, "<site>"), f"HTTP {r.status_code}")
 		step("view " + path, view)
 
 	def erp_views():
