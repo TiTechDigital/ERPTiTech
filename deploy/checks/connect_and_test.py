@@ -128,6 +128,9 @@ try:
 			for old_name in frappe.get_all("Stokka Connection", filters={"warehouse": warehouse}, pluck="name"):
 				old = frappe.get_doc("Stokka Connection", old_name)
 				if old.get_password("webhook_secret", raise_exception=False):
+					if os.environ.get("REPAIR") and old.enabled:
+						print(f"Connection {old_name} will be paired again in place (new token, same warehouse).")
+						continue
 					stop(f"Connection {old_name} already has a signing secret and uses {warehouse}. Disable or delete it in the ERP first.")
 				frappe.db.set_value("Stokka Connection", old_name, {"enabled": 0, "warehouse": None, "auto_send": 0})
 				frappe.db.commit()
