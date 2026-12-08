@@ -35,7 +35,7 @@ Set `SITE` if your site is not `titecherp.localhost`, and `SITE_URL` to the publ
 `connect_and_test.py` does the whole flow by script. It signs in to Stokka as an admin to approve the pairing
 and to allocate, pick and ship the test order, so it needs that admin's sign-in. Type them into your own
 terminal. They are never written to a file, never printed and never go anywhere except Stokka's own API.
-The Stokka account must not use two-step sign-in (the script stops with a message if it does).
+If the account uses two-step sign-in, also set `STOKKA_MFA_CODE` to the current 6-digit authenticator code (pass it with `-e STOKKA_MFA_CODE` and `--preserve-env`) and run straight away: the code lasts about 30 seconds and can be used once.
 
     read -rp "Stokka company code: " STOKKA_COMPANY_CODE; read -rp "Stokka admin email: " STOKKA_EMAIL; read -rsp "Stokka password: " STOKKA_PASSWORD; echo
     export STOKKA_COMPANY_CODE STOKKA_EMAIL STOKKA_PASSWORD

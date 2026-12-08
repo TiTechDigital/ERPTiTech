@@ -3,6 +3,7 @@ confirm the draft Delivery Note. Run it with deploy/checks/README.md ("All in on
 
 Credentials are read from the environment, never printed and never sent anywhere except Stokka's own API:
   STOKKA_COMPANY_CODE, STOKKA_EMAIL, STOKKA_PASSWORD   (a Stokka admin; needed to pair and to ship)
+  STOKKA_MFA_CODE   current 6-digit authenticator code, only when the account uses two-step sign-in
   SITE_URL     public address of this ERP, e.g. https://13-51-168-179.sslip.io
   API_URL      default https://wms.titechdigital.it/api
   COMPANY, WAREHOUSE   optional; chosen automatically when there is an existing connection
@@ -45,7 +46,12 @@ def stop(message, code=2):
 	sys.exit(code)
 
 
+_session = []
+
+
 def stokka_session():
+	if _session:  # one sign-in per run: an authenticator code can only be used once
+		return _session[0]
 	needed = ["STOKKA_COMPANY_CODE", "STOKKA_EMAIL", "STOKKA_PASSWORD"]
 	if any(not os.environ.get(key) for key in needed):
 		stop("Set " + ", ".join(needed) + " (see deploy/checks/README.md).")
@@ -58,7 +64,15 @@ def stokka_session():
 	if response.status_code != 200:
 		stop(f"Stokka sign-in was refused (HTTP {response.status_code}). Check the company code, email and password.")
 	if response.json().get("mfaRequired"):
-		stop("This Stokka account uses two-step sign-in. Use an admin account without it for the script, or pair in the browser.")
+		code = os.environ.get("STOKKA_MFA_CODE", "").strip()
+		if not code:
+			stop("This account uses two-step sign-in. Set STOKKA_MFA_CODE to the current 6-digit authenticator code and run again right away.")
+		if not code.isdigit() or len(code) != 6:
+			stop("STOKKA_MFA_CODE must be the 6-digit code from your authenticator app (not a recovery code).")
+		verified = session.post(API + "/auth/mfa/verify", json={"code": code}, timeout=30)
+		if verified.status_code != 200:
+			stop(f"The authenticator code was refused (HTTP {verified.status_code}). Codes last about 30 seconds; get a fresh one.")
+	_session.append(session)
 	return session
 
 
