@@ -445,6 +445,11 @@ try:
 			si = make_sales_invoice(dn_name)
 			prepare_italian_invoice(si)
 			si.insert()
+			# The payment schedule only exists after insert (built from the payment terms), so its payment method is set now.
+			for row in si.get("payment_schedule") or []:
+				row.mode_of_payment = "Cash"
+				row.mode_of_payment_code = frappe.db.get_value("Mode of Payment", "Cash", "mode_of_payment_code")
+			si.save()
 			si.submit()
 			state["created"]["si"].append(si.name)
 			made += 1
