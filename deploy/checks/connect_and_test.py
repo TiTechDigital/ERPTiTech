@@ -1,0 +1,247 @@
+"""One script: pair TiTechERP with Stokka, put an item in the catalog, send a test order, ship it in Stokka and
+confirm the draft Delivery Note. Run it with deploy/checks/README.md ("All in one").
+
+Credentials are read from the environment, never printed and never sent anywhere except Stokka's own API:
+  STOKKA_COMPANY_CODE, STOKKA_EMAIL, STOKKA_PASSWORD   (a Stokka admin; needed to pair and to ship)
+  SITE_URL     public address of this ERP, e.g. https://13-51-168-179.sslip.io
+  API_URL      default https://wms.titechdigital.it/api
+  COMPANY, WAREHOUSE   optional; chosen automatically when there is an existing connection
+  STOKKA_SITE  optional name of the Stokka warehouse to ship from (default: the first one)
+  PHASE        all (default) | connect | send | ship
+  SO           the Sales Order for PHASE=ship
+Creates real records. Never submits the Delivery Note. Stock must already be received in Stokka for the shipping part.
+"""
+import hashlib
+import hmac
+import json
+import os
+import sys
+import time
+from urllib.parse import parse_qs, urlsplit
+
+import frappe
+import requests
+from frappe.utils import add_days, nowdate
+
+frappe.init(site=os.environ.get("SITE", "titecherp.localhost"), sites_path=".")
+frappe.connect()
+frappe.set_user("Administrator")
+results = []
+API = os.environ.get("API_URL", "https://wms.titechdigital.it/api").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+PHASE = os.environ.get("PHASE", "all")
+HOOK = "/api/method/erpnext.erpnext_integrations.stokka.shipment_webhook"
+
+
+def check(name, ok, detail=""):
+	results.append(bool(ok))
+	print(("PASS  " if ok else "FAIL  ") + name + (f"  ({detail})" if detail else ""), flush=True)
+	return ok
+
+
+def stop(message, code=2):
+	print("STOP  " + message, flush=True)
+	frappe.db.rollback()
+	sys.exit(code)
+
+
+def stokka_session():
+	needed = ["STOKKA_COMPANY_CODE", "STOKKA_EMAIL", "STOKKA_PASSWORD"]
+	if any(not os.environ.get(key) for key in needed):
+		stop("Set " + ", ".join(needed) + " (see deploy/checks/README.md).")
+	session = requests.Session()
+	response = session.post(
+		API + "/auth/login",
+		json={"tenant": os.environ["STOKKA_COMPANY_CODE"], "email": os.environ["STOKKA_EMAIL"], "password": os.environ["STOKKA_PASSWORD"]},
+		timeout=30,
+	)
+	if response.status_code != 200:
+		stop(f"Stokka sign-in was refused (HTTP {response.status_code}). Check the company code, email and password.")
+	if response.json().get("mfaRequired"):
+		stop("This Stokka account uses two-step sign-in. Use an admin account without it for the script, or pair in the browser.")
+	return session
+
+
+def stokka_site(session):
+	sites = session.get(API + "/sites", timeout=30).json().get("sites", [])
+	wanted = os.environ.get("STOKKA_SITE")
+	site = next((s for s in sites if s["name"] == wanted), None) if wanted else (sites[0] if sites else None)
+	if not site:
+		stop("No Stokka warehouse found for this account.")
+	return site
+
+
+def connection():
+	name = os.environ.get("CONNECTION") or frappe.db.get_value("Stokka Connection", {"enabled": 1}, "name")
+	return frappe.get_doc("Stokka Connection", name) if name else None
+
+
+try:
+	# ---------------------------------------------------------------- 1. connect
+	if PHASE in ("all", "connect"):
+		conn = connection()
+		has_secret = bool(conn and conn.get_password("webhook_secret", raise_exception=False))
+		if conn and has_secret and not os.environ.get("REPAIR"):
+			print(f"Already paired: {conn.name} (set REPAIR=1 to pair again).")
+		else:
+			if not SITE_URL.startswith("https://"):
+				stop("Set SITE_URL to this ERP's public https address.")
+			from erpnext.erpnext_integrations.stokka import finish_pairing, start_pairing
+
+			company = os.environ.get("COMPANY") or (conn.company if conn else frappe.db.get_value("Company", {}, "name"))
+			warehouse = os.environ.get("WAREHOUSE") or (conn.warehouse if conn else None)
+			if not warehouse:
+				warehouse = frappe.db.get_value("Warehouse", {"company": company, "is_group": 0}, "name")
+			print(f"Pairing company {company}, warehouse {warehouse}")
+			start = start_pairing(API, company, warehouse, SITE_URL)
+			query = parse_qs(urlsplit(start["url"]).query)
+			session = stokka_session()
+			site = stokka_site(session)
+			approve = session.post(
+				API + "/integrations/titecherp/pairings",
+				json={
+					"siteId": site["id"],
+					"erpName": urlsplit(SITE_URL).netloc,
+					"returnUrl": query["return"][0],
+					"callbackUrl": query["callback"][0],
+					"state": query["state"][0],
+				},
+				timeout=30,
+			)
+			if not check("Stokka approves the pairing request", approve.status_code == 201, f"HTTP {approve.status_code} {approve.text[:120] if approve.status_code != 201 else ''}"):
+				stop("Pairing was not approved.", 1)
+			back = parse_qs(urlsplit(approve.json()["redirectUrl"]).query)
+			finish_pairing(code=back["code"][0], state=back["state"][0])
+			frappe.db.commit()
+			frappe.local.response.pop("type", None)
+			conn = connection()
+			check("ERP saved an enabled connection with token and signing secret",
+				bool(conn and conn.enabled and conn.get_password("token", raise_exception=False) and conn.get_password("webhook_secret", raise_exception=False)),
+				conn.name if conn else "")
+
+		conn = connection()
+		if conn and not conn.stock_items:
+			item = frappe.db.get_value("Item", {"is_stock_item": 1, "disabled": 0, "has_serial_no": 0, "has_batch_no": 0}, "name")
+			if not item:
+				group = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+				item = frappe.get_doc({"doctype": "Item", "item_code": "STOKKA-TEST-ITEM", "item_name": "Stokka test item",
+					"item_group": group, "stock_uom": "Nos", "is_stock_item": 1}).insert().name
+				print(f"Created test item {item}")
+			conn.append("stock_items", {"item": item})
+			conn.save()
+			frappe.db.commit()
+			conn = connection()
+		from erpnext.erpnext_integrations.stokka import _sync_catalog
+
+		try:
+			synced = _sync_catalog(conn)
+			frappe.db.commit()
+			check("Item list synced to Stokka", synced.get("synced") == len(conn.stock_items), str(synced))
+			for row in frappe.get_all("Stokka Stock Item", filters={"parent": conn.name}, fields=["item", "on_hand", "available"]):
+				print(f"      {row.item}: on hand {row.on_hand}, available {row.available} in Stokka")
+		except Exception as error:
+			frappe.db.rollback()
+			check("Item list synced to Stokka", False, str(error)[:200])
+
+	# ---------------------------------------------------------------- 2. send
+	so_name = os.environ.get("SO")
+	if PHASE in ("all", "send"):
+		conn = connection()
+		if not conn:
+			stop("No enabled Stokka Connection. Run with PHASE=connect first.")
+		item = conn.stock_items[0].item if conn.stock_items else None
+		if not item:
+			stop("The connection has no items.")
+		customer = frappe.db.get_value("Customer", {"customer_name": "Stokka Test Customer"}, "name")
+		if not customer:
+			group = frappe.db.get_single_value("Selling Settings", "customer_group")
+			if not group or frappe.db.get_value("Customer Group", group, "is_group"):
+				group = frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
+			territory = frappe.db.get_single_value("Selling Settings", "territory")
+			if not territory or frappe.db.get_value("Territory", territory, "is_group"):
+				territory = frappe.db.get_value("Territory", {"is_group": 0}, "name")
+			customer = frappe.get_doc({"doctype": "Customer", "customer_name": "Stokka Test Customer", "customer_group": group, "territory": territory}).insert().name
+		order = frappe.get_doc({
+			"doctype": "Sales Order", "company": conn.company, "customer": customer, "transaction_date": nowdate(),
+			"delivery_date": add_days(nowdate(), 3),
+			"items": [{"item_code": item, "qty": 1, "rate": 1, "warehouse": conn.warehouse, "delivery_date": add_days(nowdate(), 3)}],
+		})
+		order.insert()
+		order.submit()
+		frappe.db.commit()
+		so_name = order.name
+		print(f"Created Sales Order {so_name}")
+		from erpnext.erpnext_integrations.stokka import send_order
+
+		sent = None
+		# automatic sending may already have queued it; send_order is safe to repeat
+		for _ in range(2):
+			try:
+				sent = send_order(so_name)
+				frappe.db.commit()
+				break
+			except Exception as error:
+				frappe.db.rollback()
+				frappe.clear_messages()
+				last = str(error)[:200]
+		if not check("Order is accepted by Stokka", bool(sent and sent.get("number", "").startswith("TT-")), (sent or {}).get("number", last)):
+			stop("The order was not sent.", 1)
+		check("Sending again returns the same order", send_order(so_name) == sent)
+		row = frappe.db.get_value("Sales Order", so_name, ["stokka_order_number", "stokka_order_id", "stokka_connection"], as_dict=True)
+		secret = conn.get_password("webhook_secret", raise_exception=False) or ""
+		body = json.dumps({"event": "order.shipped", "order": row.stokka_order_number, "orderId": row.stokka_order_id, "connectionId": row.stokka_connection}).encode()
+		stamp = str(int(time.time()))
+		signature = "sha256=" + hmac.new(secret.encode(), stamp.encode() + b"." + body, hashlib.sha256).hexdigest()
+		reply = requests.post(SITE_URL + HOOK if SITE_URL else frappe.utils.get_url() + HOOK, data=body,
+			headers={"Content-Type": "application/json", "X-Stokka-Timestamp": stamp, "X-Stokka-Signature": signature}, timeout=20)
+		check("Signed webhook is accepted", reply.status_code == 200, f"HTTP {reply.status_code}")
+
+	# ---------------------------------------------------------------- 3. ship in Stokka and confirm
+	if PHASE in ("all", "ship"):
+		if not so_name:
+			stop("Pass SO=<Sales Order> for PHASE=ship.")
+		order = frappe.get_doc("Sales Order", so_name)
+		conn = frappe.get_doc("Stokka Connection", order.stokka_connection)
+		from erpnext.erpnext_integrations.stokka import _sync_catalog, check_shipment
+
+		_sync_catalog(conn)
+		frappe.db.commit()
+		available = frappe.db.get_value("Stokka Stock Item", {"parent": conn.name, "item": order.items[0].item_code}, "available") or 0
+		if available < order.items[0].qty:
+			print(f"WAIT  Stokka has {available} available, the order needs {order.items[0].qty}. Receive stock in Stokka, then run PHASE=ship SO={so_name}.")
+			print("\nRESULT: " + ("PARTIAL - everything up to shipping passed" if results and all(results) else "FAILURES - see FAIL lines above"))
+			sys.exit(3 if all(results) else 1)
+		session = stokka_session()
+		site = stokka_site(session)
+		base = f"{API}/sites/{site['id']}/orders/{order.stokka_order_id}"
+		for action in ("allocate", "pick", "ship"):
+			response = session.post(f"{base}/{action}", timeout=60)
+			if not check(f"Stokka {action}", response.status_code == 200, f"HTTP {response.status_code} {response.text[:150] if response.status_code != 200 else ''}"):
+				break
+		else:
+			note = None
+			for _ in range(12):  # the signed webhook should queue the check; wait up to a minute
+				note = frappe.db.get_value("Sales Order", so_name, "stokka_delivery_note")
+				if note:
+					break
+				time.sleep(5)
+				frappe.db.rollback()
+			check("The shipment message created a Delivery Note by itself", bool(note), note or "not yet")
+			if not note:
+				result = check_shipment(so_name)
+				frappe.db.commit()
+				note = result.get("delivery_note")
+				check("Checking directly finds the shipment and prepares the Delivery Note", bool(note), str(result.get("status")))
+			if note:
+				dn = frappe.get_doc("Delivery Note", note)
+				want = {(r.item_code, float(r.qty), r.warehouse) for r in order.items}
+				got = {(r.item_code, float(r.qty), r.warehouse) for r in dn.items}
+				check("Item, quantity and warehouse match the order", want == got)
+				auto = bool(conn.auto_submit_delivery)
+				check("Delivery Note status is as configured", auto or dn.docstatus == 0, f"docstatus {dn.docstatus}, automatic submit {'on' if auto else 'off'}")
+				print(f"\nNEXT: review Delivery Note {note} in TiTechERP{'' if dn.docstatus else ' and submit it to move stock'}.")
+finally:
+	frappe.destroy()
+
+print("\nRESULT: " + ("ALL PASSED" if results and all(results) else "FAILURES - see FAIL lines above"))
+sys.exit(0 if results and all(results) else 1)
