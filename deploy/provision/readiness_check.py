@@ -51,7 +51,7 @@ if link:
 if c.country == "Italy" and c.meta.has_field("fiscal_regime"):
 	need(bool(c.get("fiscal_regime")), "Fiscal regime set (e.g. RF01 ordinary)", "Company > Fiscal Regime (Italy)")
 	if c.meta.has_field("fiscal_code"):
-		need(bool(c.get("fiscal_code")), "Company fiscal code (codice fiscale) set", "Company > Fiscal Code", "WARN")
+		need(bool(c.get("fiscal_code")), "Company fiscal code (codice fiscale) set (invoices need it with the tax ID)", "Company > Fiscal Code, or set FISCAL_CODE with set_company_identity.py")
 
 # Chart of accounts and defaults
 n_acc = frappe.db.count("Account", {"company": company})
