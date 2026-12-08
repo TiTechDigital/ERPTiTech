@@ -105,6 +105,8 @@ def _stokka(connection, method, path, **kwargs):
 		frappe.throw(_("Could not reach Stokka. Try again."), StokkaUnavailable)
 	if response.status_code >= 500 or response.status_code == 429:
 		frappe.throw(_("Stokka is unavailable (HTTP {0}). It will be retried.").format(response.status_code), StokkaUnavailable)
+	if response.status_code in (401, 403):
+		frappe.throw(_("Stokka no longer accepts this connection's token (HTTP {0}). Open the Stokka Connection list and use 'Connect to Stokka Automatically' for this warehouse to pair again.").format(response.status_code))
 	if not 200 <= response.status_code < 300:
 		frappe.throw(_("Stokka returned HTTP {0}. Check its order and SKU setup.").format(response.status_code))
 	try:

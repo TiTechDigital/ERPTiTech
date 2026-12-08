@@ -19,7 +19,7 @@ for r in rows:
 	print(f"\nConnection {r.name}\n  enabled={r.enabled} warehouse={r.warehouse} api={r.api_url}\n  token_saved={bool(token)} signing_secret_saved={secret} items={len(d.stock_items)}\n  modified={r.modified} last_sync={r.last_sync}\n  last_error={r.last_error}")
 	if token and r.api_url:
 		try:
-			x = requests.post(r.api_url.rstrip("/") + "/integrations/titecherp/catalog", json={"items": []}, headers={"Authorization": f"Bearer {token}"}, timeout=20)
+			x = requests.post(r.api_url.rstrip("/") + "/integrations/titecherp/catalog", json={"items": []}, headers={"Authorization": f"Bearer {token}", "X-TiTechERP-Connection": r.name}, timeout=20)
 			print(f"  Stokka answers an empty catalog sync with HTTP {x.status_code}  ({'token accepted' if x.status_code < 400 else 'token REJECTED' if x.status_code == 401 else x.text[:120]})")
 		except Exception as e:
 			print("  could not reach Stokka:", str(e)[:120])
