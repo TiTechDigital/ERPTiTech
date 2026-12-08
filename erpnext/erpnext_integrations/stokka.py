@@ -518,9 +518,6 @@ def start_pairing(api_url: str, company: str, warehouse: str, erp_url: str):
 	row = frappe.db.get_value("Warehouse", warehouse, ["company", "is_group"], as_dict=True)
 	if not row or row.company != company or row.is_group:
 		frappe.throw(_("Select a leaf warehouse that belongs to this company."))
-	taken = frappe.db.get_value("Stokka Connection", {"warehouse": warehouse}, "name")
-	if taken:
-		frappe.throw(_("Stokka Connection {0} already uses this warehouse. Delete or move it first.").format(taken))
 	state = secrets.token_urlsafe(32)
 	frappe.cache.set_value(
 		"stokka_pairing:" + state,
@@ -571,6 +568,9 @@ def finish_pairing(code: str = "", state: str = ""):
 		if doc.company != pending["company"] or doc.warehouse != pending["warehouse"]:
 			frappe.throw(_("This Stokka connection is already linked to a different company or warehouse."))
 	else:
+		taken = frappe.db.get_value("Stokka Connection", {"warehouse": pending["warehouse"]}, "name")
+		if taken:
+			frappe.throw(_("Stokka Connection {0} already uses this warehouse. Delete or disable it, then connect again.").format(taken))
 		doc = frappe.new_doc("Stokka Connection")
 		doc.connection_id = connection_id
 		doc.company = pending["company"]
