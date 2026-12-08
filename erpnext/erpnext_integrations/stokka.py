@@ -377,7 +377,8 @@ def shipment_webhook():
 	expected = hmac.new((secret or "").encode(), timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
 	if not secret or not hmac.compare_digest(signature, "sha256=" + expected):
 		frappe.throw(_("Invalid Stokka shipment signature."), frappe.PermissionError)
-	if event.get("event") != "order.shipped":
+	kind = event.get("event")
+	if kind not in ("order.shipped", "order.returned"):
 		frappe.throw(_("Unsupported Stokka event."))
 	order = frappe.db.get_value(
 		"Sales Order",
@@ -391,6 +392,13 @@ def shipment_webhook():
 	)
 	if not order:
 		frappe.throw(_("The Stokka order has not been linked to a submitted Sales Order."))
+	if kind == "order.returned":
+		returned = _validated_return(event)
+		frappe.enqueue(
+			run_return_import, queue="long", job_id="stokka-return:" + hashlib.sha256(returned["return_id"].encode()).hexdigest(),
+			deduplicate=True, order_name=order, **returned,
+		)
+		return {"queued": True}
 	_enqueue_shipment(order)
 	return {"queued": True}
 
@@ -457,20 +465,26 @@ def _sync_catalog(connection):
 	return {"synced": len(payload)}
 
 
+def _notify_system_managers(connection_name, subject):
+	for user in frappe.get_all("Has Role", filters={"role": "System Manager", "parenttype": "User"}, pluck="parent"):
+		if user in ("Administrator", "Guest") or not frappe.db.get_value("User", user, "enabled"):
+			continue
+		frappe.get_doc({
+			"doctype": "Notification Log", "for_user": user, "type": "Alert", "subject": subject[:140],
+			"document_type": "Stokka Connection", "document_name": connection_name,
+		}).insert(ignore_permissions=True)
+
+
 def _report_rejected_token(connection_name):
 	"""Say so on the connection and tell the System Managers once, instead of failing silently every 15 minutes."""
 	already = frappe.db.get_value("Stokka Connection", connection_name, "last_error") == TOKEN_REJECTED_NOTE
 	frappe.db.set_value("Stokka Connection", connection_name, "last_error", TOKEN_REJECTED_NOTE, update_modified=False)
 	if not already:
-		for user in frappe.get_all("Has Role", filters={"role": "System Manager", "parenttype": "User"}, pluck="parent"):
-			if user in ("Administrator", "Guest") or not frappe.db.get_value("User", user, "enabled"):
-				continue
-			frappe.get_doc({
-				"doctype": "Notification Log", "for_user": user, "type": "Alert",
-				"subject": _("Stokka stopped accepting the connection for {0}. Pair it again.").format(
-					frappe.db.get_value("Stokka Connection", connection_name, "warehouse") or connection_name),
-				"document_type": "Stokka Connection", "document_name": connection_name,
-			}).insert(ignore_permissions=True)
+		_notify_system_managers(
+			connection_name,
+			_("Stokka stopped accepting the connection for {0}. Pair it again.").format(
+				frappe.db.get_value("Stokka Connection", connection_name, "warehouse") or connection_name),
+		)
 	frappe.db.commit()
 	frappe.logger("stokka").warning("Stokka rejected the token of %s", connection_name)
 
@@ -503,6 +517,10 @@ def enqueue_recovery():
 			_retry_unsent_orders(frappe.get_doc("Stokka Connection", connection))
 		except Exception:
 			frappe.log_error(title="Stokka automatic send retry failed")
+		try:
+			_retry_unsent_receipts(frappe.get_doc("Stokka Connection", connection))
+		except Exception:
+			frappe.log_error(title="Stokka goods-in retry failed")
 		orders = frappe.get_all(
 			"Sales Order",
 			filters={
@@ -551,15 +569,21 @@ def start_pairing(api_url: str, company: str, warehouse: str, erp_url: str):
 	row = frappe.db.get_value("Warehouse", warehouse, ["company", "is_group"], as_dict=True)
 	if not row or row.company != company or row.is_group:
 		frappe.throw(_("Select a leaf warehouse that belongs to this company."))
+	# Stokka keeps one connection per (Stokka warehouse, ERP name). Naming the ERP warehouse in it gives every ERP warehouse its own
+	# connection, so pairing one can never replace another's token. A warehouse that already has a connection keeps the name it was
+	# paired under (older connections have none), so pairing it again renews that same connection.
+	existing = frappe.db.get_value("Stokka Connection", {"company": company, "warehouse": warehouse}, ["name", "pairing_label"], as_dict=True)
+	label = (existing.pairing_label or "") if existing else warehouse
 	state = secrets.token_urlsafe(32)
 	frappe.cache.set_value(
 		"stokka_pairing:" + state,
-		{"user": frappe.session.user, "api_url": api_url, "company": company, "warehouse": warehouse, "erp": erp},
+		{"user": frappe.session.user, "api_url": api_url, "company": company, "warehouse": warehouse, "erp": erp, "label": label},
 		expires_in_sec=PAIR_STATE_TTL,
 	)
 	query = urlencode(
 		{
 			"state": state,
+			**({"label": label} if label else {}),
 			"return": erp + "/api/method/erpnext.erpnext_integrations.stokka.finish_pairing",
 			"callback": erp + "/api/method/erpnext.erpnext_integrations.stokka.shipment_webhook",
 		}
@@ -617,6 +641,7 @@ def finish_pairing(code: str = "", state: str = ""):
 		doc.connection_id = connection_id
 		doc.company = pending["company"]
 		doc.warehouse = pending["warehouse"]
+		doc.pairing_label = pending.get("label") or ""
 	doc.api_url = pending["api_url"]
 	doc.token = token
 	doc.webhook_secret = secret
@@ -624,3 +649,315 @@ def finish_pairing(code: str = "", state: str = ""):
 	doc.save()
 	frappe.local.response["type"] = "redirect"
 	frappe.local.response["location"] = f"/desk/stokka-connection/{doc.name}"
+
+
+# ---------------------------------------------------------------------------------------------------
+# Goods in. A submitted Purchase Receipt is sent to Stokka as one received inbound order, so both systems
+# agree on stock. Same pattern as orders: never blocks the document, retried by the recovery job.
+# ---------------------------------------------------------------------------------------------------
+
+RECEIPT_PATH = "/integrations/titecherp/receipts"
+
+
+def _receipt_number(connection, name):
+	return "TR-" + hashlib.sha256(f"{connection.name}\0{name}".encode()).hexdigest()[:32]
+
+
+def _receipt_connection(receipt):
+	"""The connection that should receive this Purchase Receipt by itself, or None. Never raises."""
+	for warehouse in sorted({line.warehouse for line in receipt.items if line.warehouse}):
+		name = frappe.db.get_value(
+			"Stokka Connection", {"company": receipt.company, "warehouse": warehouse, "enabled": 1, "auto_receive": 1}, "name"
+		)
+		if name:
+			return name
+	return None
+
+
+def _receipt_lines(receipt, connection):
+	totals = {}
+	for line in receipt.items:
+		if line.warehouse != connection.warehouse:
+			continue
+		qty = frappe.utils.flt(line.stock_qty)
+		if qty != int(qty) or qty <= 0:
+			frappe.throw(_("Stokka receives whole units only. Check the quantity of {0}.").format(line.item_code))
+		totals[line.item_code] = totals.get(line.item_code, 0) + int(qty)
+	if not totals:
+		frappe.throw(_("This receipt has no goods for the Stokka warehouse."))
+	missing = sorted(set(totals) - {row.item for row in connection.stock_items})
+	if missing:
+		frappe.throw(_("Add {0} to the Stokka Connection items and sync it, then send again.").format(", ".join(missing)))
+	return [{"sku": item, "quantity": qty} for item, qty in sorted(totals.items())]  # the SKU in Stokka is the item code
+
+
+def _send_receipt(receipt, connection):
+	number = _receipt_number(connection, receipt.name)
+	data = _stokka(
+		connection, "POST", RECEIPT_PATH,
+		json={"number": number, "supplier": (receipt.supplier or "")[:120], "poNumber": receipt.name[:40], "lines": _receipt_lines(receipt, connection)},
+	)
+	if data.get("number") != number or data.get("status") != "received":
+		frappe.throw(_("Stokka returned an unexpected answer for the receipt."))
+	receipt.db_set(
+		{"stokka_receipt_number": number, "stokka_receipt_error": None, "stokka_receipt_attempts": 0}, update_modified=False
+	)
+	return {"number": number}
+
+
+@frappe.whitelist(methods=["POST"])
+def send_receipt(purchase_receipt: str):
+	receipt = frappe.get_doc("Purchase Receipt", purchase_receipt, for_update=True, check_permission="write")
+	if receipt.docstatus != 1 or receipt.is_return:
+		frappe.throw(_("Select a submitted Purchase Receipt that is not a return."))
+	if receipt.stokka_receipt_number:
+		return {"number": receipt.stokka_receipt_number}
+	name = _receipt_connection(receipt) or frappe.db.get_value(
+		"Stokka Connection", {"company": receipt.company, "warehouse": ["in", [line.warehouse for line in receipt.items]], "enabled": 1}, "name"
+	)
+	if not name:
+		frappe.throw(_("Configure a Stokka Connection for the company and warehouse on this receipt."))
+	return _send_receipt(receipt, _connection(name))
+
+
+def on_purchase_receipt_submit(doc, method=None):
+	# Must never block a Purchase Receipt from being submitted.
+	try:
+		if doc.is_return or doc.stokka_receipt_number or not _receipt_connection(doc):
+			return
+		frappe.enqueue(
+			run_auto_receipt, queue="long", job_id="stokka-receipt:" + hashlib.sha256(doc.name.encode()).hexdigest(),
+			deduplicate=True, enqueue_after_commit=True, receipt_name=doc.name,
+		)
+	except Exception:
+		frappe.logger("stokka").warning("Could not queue the Stokka goods-in for %s", doc.name)
+
+
+def on_purchase_receipt_cancel(doc, method=None):
+	if doc.stokka_receipt_number:
+		frappe.throw(_(
+			"These goods are already received in Stokka ({0}). Cancelling here would leave the two stock levels different. "
+			"Correct the stock in Stokka first, then ask your administrator."
+		).format(doc.stokka_receipt_number))
+
+
+def run_auto_receipt(receipt_name):
+	frappe.set_user("Administrator")
+	try:
+		receipt = frappe.get_doc("Purchase Receipt", receipt_name)
+		if receipt.docstatus != 1 or receipt.stokka_receipt_number:
+			return
+		_send_receipt(receipt, _connection(_receipt_connection(receipt) or ""))
+		frappe.db.commit()
+	except StokkaUnavailable as error:
+		frappe.db.rollback()
+		_record_receipt_problem(receipt_name, str(error), count=False)
+	except Exception as error:
+		frappe.db.rollback()
+		if isinstance(error, frappe.ValidationError):
+			message = str(error)
+		else:
+			message = _("Unexpected error while sending to Stokka. See the error log.")
+			frappe.log_error(title="Stokka goods-in failed")
+		_record_receipt_problem(receipt_name, message, count=True)
+	finally:
+		frappe.clear_messages()
+
+
+def _record_receipt_problem(name, message, count):
+	attempts = (frappe.db.get_value("Purchase Receipt", name, "stokka_receipt_attempts") or 0) + (1 if count else 0)
+	if count and attempts >= MAX_SEND_ATTEMPTS:
+		message += " " + _("Stopped retrying. Fix the problem, then use Send Receipt to Stokka.")
+	frappe.db.set_value(
+		"Purchase Receipt", name, {"stokka_receipt_error": message[:500], "stokka_receipt_attempts": attempts}, update_modified=False
+	)
+	frappe.db.commit()
+
+
+def _retry_unsent_receipts(connection):
+	if not connection.auto_receive or not connection.auto_receive_from:
+		return
+	for name in frappe.get_all(
+		"Purchase Receipt",
+		filters={
+			"docstatus": 1, "is_return": 0, "company": connection.company, "stokka_receipt_number": ["is", "not set"],
+			"stokka_receipt_attempts": ["<", MAX_SEND_ATTEMPTS], "modified": [">=", connection.auto_receive_from],
+		},
+		order_by="creation asc", limit=50, pluck="name",
+	):
+		if connection.warehouse in set(frappe.get_all("Purchase Receipt Item", filters={"parent": name}, pluck="warehouse")):
+			frappe.enqueue(
+				run_auto_receipt, queue="long", job_id="stokka-receipt:" + hashlib.sha256(name.encode()).hexdigest(),
+				deduplicate=True, receipt_name=name,
+			)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Nightly stock comparison. ERP stock should equal Stokka stock, after allowing for the two things that are
+# legitimately in transit: shipments Stokka has made whose Delivery Note is still a draft, and receipts not sent yet.
+# ---------------------------------------------------------------------------------------------------
+
+
+def _stock_differences(connection):
+	pending_out = {}
+	for row in frappe.db.sql(
+		"""select dni.item_code, sum(dni.stock_qty) from `tabDelivery Note Item` dni join `tabDelivery Note` dn on dn.name = dni.parent
+		join `tabSales Order` so on so.name = dni.against_sales_order
+		where dn.docstatus = 0 and dn.is_return = 0 and dni.warehouse = %s and so.stokka_connection = %s group by dni.item_code""",
+		(connection.warehouse, connection.name),
+	):
+		pending_out[row[0]] = frappe.utils.flt(row[1])
+	unsent_in = {}
+	if connection.auto_receive and connection.auto_receive_from:
+		for row in frappe.db.sql(
+			"""select pri.item_code, sum(pri.stock_qty) from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent
+			where pr.docstatus = 1 and pr.is_return = 0 and ifnull(pr.stokka_receipt_number, '') = '' and pri.warehouse = %s
+			and pr.modified >= %s group by pri.item_code""",
+			(connection.warehouse, connection.auto_receive_from),
+		):
+			unsent_in[row[0]] = frappe.utils.flt(row[1])
+	found = []
+	for row in connection.stock_items:
+		erp = frappe.utils.flt(frappe.db.get_value("Bin", {"item_code": row.item, "warehouse": connection.warehouse}, "actual_qty"))
+		expected = erp - pending_out.get(row.item, 0) - unsent_in.get(row.item, 0)
+		difference = frappe.utils.flt(row.on_hand) - expected
+		if abs(difference) > 0.0001:
+			found.append(f"{row.item}: ERP {erp:g}, Stokka {frappe.utils.flt(row.on_hand):g} (difference {difference:+g})")
+	return found
+
+
+def run_stock_check(connection_name):
+	frappe.set_user("Administrator")
+	try:
+		connection = frappe.get_doc("Stokka Connection", connection_name)
+		if not connection.enabled or not connection.stock_items:
+			return None
+		_sync_catalog(connection)  # fresh Stokka numbers first
+		connection.reload()
+		found = _stock_differences(connection)
+		text = "\n".join(found)
+		changed = text != (connection.stock_mismatch or "")
+		frappe.db.set_value(
+			"Stokka Connection", connection_name, {"stock_mismatch": text[:5000] or None, "stock_checked_at": now_datetime()}, update_modified=False
+		)
+		if found and changed:
+			_notify_system_managers(
+				connection_name,
+				_("Stock differs between the ERP and Stokka for {0} item(s) in {1}. Open the connection to see which.").format(len(found), connection.warehouse),
+			)
+		frappe.db.commit()
+		return found
+	except StokkaTokenRejected:
+		frappe.db.rollback()
+		_report_rejected_token(connection_name)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Stokka stock comparison failed")
+	finally:
+		frappe.clear_messages()
+
+
+@frappe.whitelist(methods=["POST"])
+def check_stock(connection: str):
+	frappe.has_permission("Stokka Connection", "write", connection, throw=True)
+	found = run_stock_check(_connection(connection).name)
+	return {"differences": found or []}
+
+
+def enqueue_stock_check():
+	for name in frappe.get_all("Stokka Connection", filters={"enabled": 1}, pluck="name"):
+		frappe.enqueue(
+			run_stock_check, queue="long", job_id=f"stokka-stock-check:{name}", deduplicate=True, connection_name=name
+		)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Returns. The goods arrive at the warehouse, where Stokka books them and reports them. The ERP then creates a
+# DRAFT return Delivery Note against the original one; when a person submits it, a draft Credit Note follows
+# if the original delivery had been invoiced. Each Stokka return creates exactly one note.
+# ---------------------------------------------------------------------------------------------------
+
+
+def _validated_return(event):
+	try:
+		returned = {
+			"return_id": str(event["returnId"]), "sku": str(event["sku"]), "quantity": event["quantity"],
+			"disposition": str(event["disposition"]),
+		}
+	except (KeyError, TypeError):
+		frappe.throw(_("Invalid Stokka return event."))
+	if (
+		not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", returned["return_id"])
+		or not 0 < len(returned["sku"]) <= 140
+		or type(returned["quantity"]) is not int
+		or not 0 < returned["quantity"] <= 1_000_000
+		or returned["disposition"] not in {"restock", "damaged", "quarantine"}
+	):
+		frappe.throw(_("Invalid Stokka return event."))
+	return returned
+
+
+def run_return_import(order_name, return_id, sku, quantity, disposition):
+	frappe.set_user("Administrator")
+	try:
+		_import_return(order_name, return_id, sku, quantity, disposition)
+		frappe.db.commit()
+	except Exception as error:
+		frappe.db.rollback()
+		message = str(error) if isinstance(error, frappe.ValidationError) else _("Unexpected error while importing the return. See the error log.")
+		if not isinstance(error, frappe.ValidationError):
+			frappe.log_error(title="Stokka return import failed")
+		frappe.db.set_value("Sales Order", order_name, "stokka_sync_status", (_("Return needs review: ") + message)[:140], update_modified=False)
+		frappe.db.commit()
+	finally:
+		frappe.clear_messages()
+
+
+def _import_return(order_name, return_id, sku, quantity, disposition):
+	from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+	if frappe.db.exists("Delivery Note", {"stokka_return_id": return_id}):
+		return  # already imported
+	order = frappe.get_doc("Sales Order", order_name)
+	connection = frappe.get_doc("Stokka Connection", order.stokka_connection)
+	item_code = sku if sku in {row.item for row in connection.stock_items} else None  # the SKU in Stokka is the item code
+	if not item_code or not order.stokka_delivery_note:
+		frappe.throw(_("The return does not match a delivered item of this order."))
+	original = frappe.get_doc("Delivery Note", order.stokka_delivery_note)
+	if original.docstatus != 1:
+		frappe.throw(_("Submit the Delivery Note {0} first, then ask Stokka to report the return again.").format(original.name))
+	note = make_return_doc("Delivery Note", original.name)
+	lines = [row for row in note.items if row.item_code == item_code]
+	if not lines:
+		frappe.throw(_("The return does not match a delivered item of this order."))
+	sent = sum(frappe.utils.flt(row.qty) for row in original.items if row.item_code == item_code)
+	back = -sum(frappe.utils.flt(row.qty) for row in frappe.get_all(
+		"Delivery Note Item", filters={"item_code": item_code, "docstatus": ["<", 2], "parent": ["in", frappe.get_all(
+			"Delivery Note", filters={"return_against": original.name, "docstatus": ["<", 2]}, pluck="name") or [""]]},
+		fields=["qty"]))
+	if quantity > sent + back:
+		frappe.throw(_("More was returned than was delivered for {0}.").format(item_code))
+	row = lines[0]
+	row.qty = -quantity
+	note.items = [row]
+	for idx, line in enumerate(note.items, 1):
+		line.idx = idx
+	note.stokka_return_id = return_id
+	note.remarks = _("Return reported by Stokka for order {0}: {1} x {2}, disposition {3}.").format(order.name, quantity, item_code, disposition)
+	note.insert()
+
+
+def on_delivery_note_submit(doc, method=None):
+	"""A submitted return that came from Stokka gets a draft Credit Note, if the original delivery was invoiced. Never blocks."""
+	try:
+		if not (doc.is_return and doc.stokka_return_id and doc.return_against):
+			return
+		if not frappe.db.exists("Sales Invoice Item", {"delivery_note": doc.return_against, "docstatus": 1}):
+			return
+		from erpnext.stock.doctype.delivery_note.mapper import make_sales_invoice
+
+		credit = make_sales_invoice(doc.name)
+		credit.insert()
+		doc.add_comment("Info", _("Draft Credit Note {0} created. Review it, then submit.").format(credit.name))
+	except Exception:
+		frappe.logger("stokka").warning("Could not create a draft Credit Note for %s", doc.name)

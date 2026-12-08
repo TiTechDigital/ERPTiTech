@@ -40,6 +40,17 @@ frappe.ui.form.on("Stokka Connection", {
 				await frm.reload_doc();
 				frappe.show_alert(__("Stokka stock levels updated"));
 			});
+			frm.add_custom_button(__("Compare Stock Now"), async () => {
+				const result = await frappe.xcall("erpnext.erpnext_integrations.stokka.check_stock", {
+					connection: frm.doc.name,
+				});
+				await frm.reload_doc();
+				frappe.show_alert(
+					result.differences.length
+						? __("{0} item(s) differ. See Stock Differences.", [result.differences.length])
+						: __("ERP and Stokka stock agree")
+				);
+			});
 		}
 	},
 });

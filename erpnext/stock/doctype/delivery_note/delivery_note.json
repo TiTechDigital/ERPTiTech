@@ -177,7 +177,8 @@
   "column_break5",
   "excise_page",
   "instructions",
-  "connections_tab"
+  "connections_tab",
+  "stokka_return_id"
  ],
  "fields": [
   {
@@ -1511,6 +1512,16 @@
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
+  },
+  {
+   "fieldname": "stokka_return_id",
+   "label": "Stokka Return Reference",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 1,
+   "description": "Set when this return was reported by Stokka. Each Stokka return creates exactly one note."
   }
  ],
  "icon": "truck",

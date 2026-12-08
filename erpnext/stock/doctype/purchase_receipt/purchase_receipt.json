@@ -159,7 +159,11 @@
   "range",
   "amended_from",
   "other_details",
-  "connections_tab"
+  "connections_tab",
+  "stokka_section",
+  "stokka_receipt_number",
+  "stokka_receipt_error",
+  "stokka_receipt_attempts"
  ],
  "fields": [
   {
@@ -1300,6 +1304,36 @@
   {
    "fieldname": "column_break_ugyv",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stokka_section",
+   "fieldtype": "Section Break",
+   "label": "Stokka WMS",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "stokka_receipt_number",
+   "label": "Stokka Receipt Number",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stokka_receipt_error",
+   "label": "Stokka Send Problem",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stokka_receipt_attempts",
+   "label": "Stokka Send Attempts",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
   }
  ],
  "grid_page_length": 50,

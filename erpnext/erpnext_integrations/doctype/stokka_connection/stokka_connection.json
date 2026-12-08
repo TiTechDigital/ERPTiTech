@@ -14,10 +14,15 @@
   "stock_items",
   "auto_send",
   "auto_send_from",
+  "auto_receive",
+  "auto_receive_from",
   "auto_submit_delivery",
   "auto_submit_max_amount",
   "last_sync",
-  "last_error"
+  "last_error",
+  "pairing_label",
+  "stock_checked_at",
+  "stock_mismatch"
  ],
  "fields": [
   {
@@ -113,6 +118,43 @@
    "label": "Last Catalog Error",
    "fieldtype": "Data",
    "read_only": 1
+  },
+  {
+   "fieldname": "auto_receive",
+   "label": "Send Goods Received Automatically",
+   "fieldtype": "Check",
+   "default": "0",
+   "description": "Submitted Purchase Receipts into this warehouse are sent to Stokka, so its stock agrees with the ERP. Only receipts submitted after you turn this on are sent."
+  },
+  {
+   "fieldname": "auto_receive_from",
+   "label": "Automatic Receiving Since",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "depends_on": "auto_receive"
+  },
+  {
+   "fieldname": "pairing_label",
+   "label": "Pairing Label",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "stock_checked_at",
+   "label": "Stock Compared At",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "stock_mismatch",
+   "label": "Stock Differences",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Items where the ERP and Stokka disagree after allowing for shipments and receipts still in transit. Checked every night."
   }
  ],
  "autoname": "field:connection_id",

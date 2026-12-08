@@ -478,6 +478,13 @@ doc_events = {
 	"Sales Order": {
 		"on_submit": "erpnext.erpnext_integrations.stokka.on_sales_order_submit",
 	},
+	"Purchase Receipt": {
+		"on_submit": "erpnext.erpnext_integrations.stokka.on_purchase_receipt_submit",
+		"on_cancel": "erpnext.erpnext_integrations.stokka.on_purchase_receipt_cancel",
+	},
+	"Delivery Note": {
+		"on_submit": "erpnext.erpnext_integrations.stokka.on_delivery_note_submit",
+	},
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
@@ -585,6 +592,7 @@ scheduler_events = {
 	],
 	"daily": [
 		"erpnext.erpnext_integrations.enable_banking.send_consent_expiry_reminders",
+		"erpnext.erpnext_integrations.stokka.enqueue_stock_check",
 	],
 	"daily_long": [],
 	"daily_maintenance": [

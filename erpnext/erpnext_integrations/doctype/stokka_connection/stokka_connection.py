@@ -28,3 +28,8 @@ class StokkaConnection(Document):
 		elif not self.auto_send_from or not (before and before.auto_send):
 			# Orders that already existed when sending was turned on are never sent by surprise.
 			self.auto_send_from = now_datetime()
+		if not self.auto_receive:
+			self.auto_receive_from = None
+		elif not self.auto_receive_from or not (before and before.auto_receive):
+			# Receipts that already existed when receiving was turned on are never sent by surprise.
+			self.auto_receive_from = now_datetime()
