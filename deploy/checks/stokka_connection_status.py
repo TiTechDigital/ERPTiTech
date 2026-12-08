@@ -20,7 +20,7 @@ for r in rows:
 	if token and r.api_url:
 		try:
 			x = requests.post(r.api_url.rstrip("/") + "/integrations/titecherp/catalog", json={"items": []}, headers={"Authorization": f"Bearer {token}", "X-TiTechERP-Connection": r.name}, timeout=20)
-			print(f"  Stokka answers an empty catalog sync with HTTP {x.status_code}  ({'token accepted' if x.status_code < 400 else 'token REJECTED' if x.status_code == 401 else x.text[:120]})")
+			print(f"  Stokka answers an empty catalog sync with HTTP {x.status_code}  ({'TOKEN REJECTED: pair again' if x.status_code in (401, 403) else 'token accepted' + (' (400 is expected: the test list is empty on purpose)' if x.status_code == 400 else '') if x.status_code < 500 else 'Stokka error ' + x.text[:80]})")
 		except Exception as e:
 			print("  could not reach Stokka:", str(e)[:120])
 frappe.destroy()
