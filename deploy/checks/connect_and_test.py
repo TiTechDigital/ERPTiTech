@@ -106,6 +106,15 @@ try:
 			warehouse = os.environ.get("WAREHOUSE") or (conn.warehouse if conn else None)
 			if not warehouse:
 				warehouse = frappe.db.get_value("Warehouse", {"company": company, "is_group": 0}, "name")
+			# A connection that never got its signing secret still owns the warehouse (one connection per warehouse).
+			# Park it: disabled, warehouse cleared, history kept. One that has a secret is never touched.
+			for old_name in frappe.get_all("Stokka Connection", filters={"warehouse": warehouse}, pluck="name"):
+				old = frappe.get_doc("Stokka Connection", old_name)
+				if old.get_password("webhook_secret", raise_exception=False):
+					stop(f"Connection {old_name} already has a signing secret and uses {warehouse}. Disable or delete it in the ERP first.")
+				frappe.db.set_value("Stokka Connection", old_name, {"enabled": 0, "warehouse": None, "auto_send": 0})
+				frappe.db.commit()
+				print(f"Parked the unfinished connection {old_name} (disabled, warehouse cleared). Delete it in the ERP when you like.")
 			print(f"Pairing company {company}, warehouse {warehouse}")
 			start = start_pairing(API, company, warehouse, SITE_URL)
 			query = parse_qs(urlsplit(start["url"]).query)
