@@ -24,7 +24,9 @@ done
 sudo chown -R "$(id -u):$(id -g)" "$DEST"
 [ -s "$DEST/$STAMP-database.sql.gz" ] || fail "database dump missing or empty"
 gzip -t "$DEST/$STAMP-database.sql.gz" || fail "database dump is corrupt"
-zcat "$DEST/$STAMP-database.sql.gz" | head -c 2000000 | grep -q "CREATE TABLE" || fail "database dump has no tables"
+# (count instead of grep -q: an early-exit grep makes the pipe fail under pipefail even when the dump is fine)
+TABLES=$(zcat "$DEST/$STAMP-database.sql.gz" | head -c 2000000 | grep -c "CREATE TABLE" || true)
+[ "${TABLES:-0}" -gt 0 ] || fail "database dump has no tables"
 
 echo "3/4 Uploading to s3://$BUCKET/$PREFIX/$(basename "$DEST")/ (encrypted at rest)"
 aws s3 cp "$DEST" "s3://$BUCKET/$PREFIX/$(basename "$DEST")/" --recursive --sse AES256 --only-show-errors
