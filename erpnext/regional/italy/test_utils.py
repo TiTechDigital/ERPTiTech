@@ -8,8 +8,10 @@ import frappe
 
 from erpnext.regional.italy.utils import (
 	append_row_as_charges,
+	get_causale_parts,
 	get_conditions,
 	get_e_invoice_attachments,
+	get_recipient,
 	get_unamended_name,
 	set_payment_schedule_swift_number,
 	update_summary_details,
@@ -122,3 +124,18 @@ class TestItalyUtils(ERPNextTestSuite):
 		).insert(ignore_permissions=True)
 
 		self.assertEqual([attachment.name for attachment in get_e_invoice_attachments(invoice)], [file.name])
+
+	def test_get_recipient(self):
+		it = frappe._dict(country_code="IT")
+		de = frappe._dict(country_code="DE")
+		self.assertEqual(get_recipient(frappe._dict(recipient_code=" abcdefg "), it), ("ABCDEFG", None))
+		self.assertEqual(get_recipient(frappe._dict(pec="a@pec.it"), it), ("0000000", "a@pec.it"))
+		self.assertEqual(get_recipient(frappe._dict(), it), ("0000000", None))
+		self.assertEqual(get_recipient(frappe._dict(recipient_code="ABCDEFG"), de), ("XXXXXXX", None))
+		with self.assertRaises(frappe.ValidationError):
+			get_recipient(frappe._dict(name="PA", is_public_administration=1), it)
+
+	def test_get_causale_parts(self):
+		self.assertEqual(get_causale_parts(frappe._dict()), ["VENDITA"])
+		self.assertEqual(get_causale_parts(frappe._dict(remarks="No Remarks")), ["VENDITA"])
+		self.assertEqual(get_causale_parts(frappe._dict(remarks="a" * 450)), ["a" * 200, "a" * 200, "a" * 50])

@@ -79,6 +79,9 @@ def prepare_invoice(invoice, progressive_number):
 	else:
 		invoice.transmission_format_code = "FPR12"
 
+	invoice.recipient_code, invoice.recipient_pec = get_recipient(invoice.customer_data, customer_address)
+	invoice.causale_parts = get_causale_parts(invoice)
+
 	invoice.e_invoice_items = [item for item in invoice.items]
 	tax_data = get_invoice_summary(invoice.e_invoice_items, invoice.taxes, invoice.item_wise_tax_details)
 	invoice.tax_data = tax_data
@@ -102,6 +105,35 @@ def prepare_invoice(invoice, progressive_number):
 	invoice.customer_po_data = customer_po_data
 
 	return invoice
+
+
+def get_recipient(customer, address):
+	"""Where the SDI delivers the invoice: the 7-character code, or a PEC address when the customer has no code.
+
+	A public administration always has its 6-character code. A private Italian customer without one is reached at
+	"0000000" (the invoice stays in their SDI area, or goes to the PEC when there is one). A customer outside Italy is "XXXXXXX"."""
+	code = (customer.get("recipient_code") or "").strip().upper()
+	pec = (customer.get("pec") or "").strip()
+	country = (address.get("country_code") or "").upper()
+
+	if country and country != "IT":
+		return "XXXXXXX", None
+	if code:
+		return code, None
+	if customer.get("is_public_administration"):
+		frappe.throw(
+			_("Please set the Recipient Code of the public administration '{0}'").format(customer.name),
+			title=_("E-Invoicing Information Missing"),
+		)
+	return "0000000", pec or None
+
+
+def get_causale_parts(invoice, size=200):
+	"""The invoice reason, cut into the 200-character pieces the schema allows (it accepts several)."""
+	text = " ".join((invoice.get("remarks") or "").split())
+	if not text or text.lower() == "no remarks":
+		return ["VENDITA"]
+	return [text[i : i + size] for i in range(0, len(text), size)][:20]
 
 
 def get_conditions(filters):
@@ -356,8 +388,6 @@ def prepare_and_attach_invoice(doc, replace=False):
 		context={"doc": invoice, "item_meta": item_meta},
 		is_path=True,
 	)
-
-	invoice_xml = invoice_xml.replace("&", "&amp;")
 
 	xml_filename = progressive_name + ".xml"
 

@@ -1,3 +1,4 @@
+{%- autoescape true -%}
 {%- macro format_float(value, precision=2) -%}
 {%- if frappe.utils.cint(precision) == 3 %}
 {{ "%.3f" % value|abs }}
@@ -53,13 +54,16 @@
       </IdTrasmittente>
       <ProgressivoInvio>{{ doc.progressive_number }}</ProgressivoInvio>
       <FormatoTrasmissione>{{ doc.transmission_format_code }}</FormatoTrasmissione>
-      <CodiceDestinatario>{{ doc.customer_data.recipient_code }}</CodiceDestinatario>
+      <CodiceDestinatario>{{ doc.recipient_code }}</CodiceDestinatario>
       {% if doc.company_data.phone or doc.company_data.email -%}
       <ContattiTrasmittente>
         {% if doc.company_data.phone -%}<Telefono>{{ doc.company_data.phone }}</Telefono>{%- endif %}
         {% if doc.company_data.email -%}<Email>{{ doc.company_data.email }}</Email>{%- endif %}
       </ContattiTrasmittente>
       {% endif -%}
+      {%- if doc.recipient_pec %}
+      <PECDestinatario>{{ doc.recipient_pec }}</PECDestinatario>
+      {%- endif %}
     </DatiTrasmissione>
     <CedentePrestatore>
       <DatiAnagrafici>
@@ -149,7 +153,9 @@
           </ScontoMaggiorazione>
         {%- endif %}
         <ImportoTotaleDocumento>{{ format_float(doc.rounded_total or doc.grand_total) }}</ImportoTotaleDocumento>
-        <Causale>VENDITA</Causale>
+        {%- for part in doc.causale_parts %}
+        <Causale>{{ part }}</Causale>
+        {%- endfor %}
       </DatiGeneraliDocumento>
       {%- for po_no, po_date in doc.customer_po_data.items() %}
         <DatiOrdineAcquisto>
@@ -209,8 +215,8 @@
         {%- endif %}
         <ImponibileImporto>{{ format_float(data.taxable_amount, item_meta.get_field("tax_amount").precision) }}</ImponibileImporto>
         <Imposta>{{ format_float(data.tax_amount, item_meta.get_field("tax_amount").precision) }}</Imposta>
-        {%- if data.vat_collectability %}
-          <EsigibilitaIVA>{{ doc.vat_collectability.split("-")[0] }}</EsigibilitaIVA>
+        {%- if doc.vat_collectability %}
+        <EsigibilitaIVA>{{ doc.vat_collectability.split("-")[0] }}</EsigibilitaIVA>
         {%- endif %}
         {%- if data.tax_exemption_law %}
         <RiferimentoNormativo>{{ data.tax_exemption_law }}</RiferimentoNormativo>
@@ -220,7 +226,7 @@
     </DatiBeniServizi>
     {%- if doc.payment_schedule %}
     <DatiPagamento>
-      {%- if payment_schedule|length > 1 %}
+      {%- if doc.payment_schedule|length > 1 %}
       <CondizioniPagamento>TP01</CondizioniPagamento>
       {%- else %}
       <CondizioniPagamento>TP02</CondizioniPagamento>
@@ -247,3 +253,4 @@
     {%- endif %}
   </FatturaElettronicaBody>
 </p:FatturaElettronica>
+{%- endautoescape -%}
