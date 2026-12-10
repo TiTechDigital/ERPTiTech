@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Il prezzo e' basso e bloccato per 3 anni, quindi non e' quello il problema. Ma non vedo un solo cliente 3PL che lo usa, e io non compro da chi non mi da referenze. Per un paio di errori al mese non rischio il magazzino su uno sconosciuto.",
+  "objection": "Chi altro lo usa? Non vedo nessun altro operatore 3PL, nessuna referenza e nessuna visita da fare. Se la migrazione dei miei 500 codici va male, resto con il magazzino fermo.",
+  "would_change_my_mind": "Due o tre operatori 3PL simili a me, nel Nord-Ovest, che mi parlano al telefono, e la possibilita' di vedere il sistema in funzione da uno di loro prima di caricare i miei dati.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 120,
+  "price_too_expensive": 250
+}

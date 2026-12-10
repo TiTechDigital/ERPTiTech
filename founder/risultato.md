@@ -28,3 +28,14 @@ Offerta 5, Monopolio 4, Prodotto 6. Era 3,3 con "chiunque". Dettagli: `board.md`
 3. Scrivere una garanzia: esportazione dei dati sempre possibile, prezzo bloccato per 3 anni, continuità se il fondatore non c'è.
 4. Confermare per iscritto che DDT e fattura elettronica sono a norma (oggi non verificato: task #10 ancora aperto).
 5. Misurare le ore reali per cliente e rifare `/founder-cfo`.
+
+---
+# Aggiornamento: secondo panel con pitch "da vendita" (stessi 20 compratori, stesso seed)
+Pitch (`pitch2.md`): prova gratuita sui dati del cliente, migrazione inclusa, nessun costo di avvio, paga solo se convince, 79 EUR/mese per azienda con prezzo bloccato 3 anni, export dati, assistenza diretta telefono ed email. Nessun cliente di riferimento inventato, nessuna promessa non verificata (fattura elettronica non dichiarata a norma).
+
+- **Risultato: 6 comprano, 14 passano (30%)**, contro 0 su 20 del primo test. Limite: compratori simulati, di solito più gentili del vero; il 30% è un limite alto, non una previsione.
+- Chi compra: soprattutto chi aveva già avuto preventivi WMS cari o vaghi (3 su 3), gli innovatori (2 su 2), responsabili di magazzino (43%) e 3PL (33%). I distributori con un gestionale già in uso comprano poco (14%).
+- Chi non compra: abitudine (7: Excel/gestionale, paura di fermare il lavoro), fiducia (6: fornitore piccolo, preferiscono un nome grande), 1 non ne ha bisogno.
+- Anche chi compra chiede: referenze, chiarezza su fattura elettronica e DDT, costo dei palmari, che i vecchi telefoni leggano i codici, e come riavere i dati se il fornitore chiude.
+- Prezzo (`pricing-curve2.md`): range accettabile circa 26-150 EUR/mese, punto neutro circa 60; mediane 25 / 50 / 110 / 180. 79 EUR resta dentro.
+- Conclusione: il modo di presentare conta molto (0% → 30%), ma la fiducia resta il tema. Servono 3 piloti reali con referenza, la conferma scritta su fattura elettronica/DDT e il prezzo dei palmari chiaro.
