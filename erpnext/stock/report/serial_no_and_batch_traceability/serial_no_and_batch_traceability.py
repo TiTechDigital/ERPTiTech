@@ -15,8 +15,12 @@ from erpnext.stock.report.utils import prepare_serial_batch_report
 
 
 def execute(filters: dict | None = None):
-	report = ReportData(filters)
-	report.validate_filters()
+	report = ReportData(frappe._dict(filters or {}))
+	if not report.has_required_filters():
+		# Opening the report shows no filters yet: say what to pick instead of raising,
+		# so an empty first view is not recorded as an error.
+		columns, data = prepare_serial_batch_report(report.get_columns(), [])
+		return columns, data, _("Select an Item Code, Batch or Serial No. to see its traceability.")
 	data = report.get_data()
 	has_serial_no, has_batch_no = check_has_serial_no_in_data(data)
 	columns = report.get_columns(has_serial_no, has_batch_no)
@@ -48,8 +52,11 @@ class ReportData:
 		self.forward_trace_path = set()
 		self.backward_trace_path = set()
 
+	def has_required_filters(self):
+		return bool(self.filters.item_code or self.filters.batches or self.filters.serial_nos)
+
 	def validate_filters(self):
-		if not self.filters.item_code and not self.filters.batches and not self.filters.serial_nos:
+		if not self.has_required_filters():
 			frappe.throw(
 				_("Please select at least one filter: Item Code, Batch, or Serial No."),
 				title=_("Missing Filters"),

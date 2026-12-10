@@ -39,6 +39,22 @@ class TestSerialNoAndBatchTraceability(ERPNextTestSuite):
 		)
 		return frappe.db.get_value("Serial and Batch Entry", {"parent": bundle}, "serial_no")
 
+	def test_opening_without_filters_asks_for_one_and_logs_no_error(self):
+		errors = frappe.db.count("Error Log")
+		columns, data, message = execute(frappe._dict({"company": "_Test Company"}))
+		self.assertTrue(columns)
+		self.assertEqual(data, [])
+		self.assertIn("Item Code", message)
+		columns, data, message = execute(None)
+		self.assertEqual(data, [])
+		self.assertEqual(frappe.db.count("Error Log"), errors)
+		# Code calling the report class directly still gets the validation error.
+		from erpnext.stock.report.serial_no_and_batch_traceability.serial_no_and_batch_traceability import (
+			ReportData,
+		)
+
+		self.assertRaises(frappe.ValidationError, ReportData(frappe._dict()).validate_filters)
+
 	def test_serial_movements_traced(self):
 		"""Backward trace should surface the receipt voucher the serial came in through."""
 		receipt = make_stock_entry(

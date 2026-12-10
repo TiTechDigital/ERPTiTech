@@ -47372,6 +47372,10 @@ msgstr "Selezionare almeno un valore attributo."
 msgid "Please select at least one filter: Item Code, Batch, or Serial No."
 msgstr "Selezioni almeno un filtro: Codice articolo, Lotto o Numero di serie."
 
+#: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:23
+msgid "Select an Item Code, Batch or Serial No. to see its traceability."
+msgstr "Scegli un codice articolo, un lotto o un numero di serie per vederne la tracciabilità."
+
 #: erpnext/selling/doctype/sales_order/sales_order.js:1372
 msgid "Please select at least one item to continue"
 msgstr "Selezionare almeno un articolo per continuare"
