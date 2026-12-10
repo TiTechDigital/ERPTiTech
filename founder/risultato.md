@@ -39,3 +39,11 @@ Pitch (`pitch2.md`): prova gratuita sui dati del cliente, migrazione inclusa, ne
 - Anche chi compra chiede: referenze, chiarezza su fattura elettronica e DDT, costo dei palmari, che i vecchi telefoni leggano i codici, e come riavere i dati se il fornitore chiude.
 - Prezzo (`pricing-curve2.md`): range accettabile circa 26-150 EUR/mese, punto neutro circa 60; mediane 25 / 50 / 110 / 180. 79 EUR resta dentro.
 - Conclusione: il modo di presentare conta molto (0% → 30%), ma la fiducia resta il tema. Servono 3 piloti reali con referenza, la conferma scritta su fattura elettronica/DDT e il prezzo dei palmari chiaro.
+
+---
+# Terzo test: pitch con Stokka Connection e le cose uniche (`pitch3.md`, stessi 20 compratori)
+- Risultato: **4 comprano, 16 passano (20%)**, contro 6 su 20 del pitch senza Connection e 0 su 20 del primo. Con 20 compratori simulati la differenza tra 6 e 4 e' rumore: aggiungere funzioni non ha alzato la quota di chi compra.
+- Comprano gli stessi del test precedente meno due (restano Ava, Selin, Priya, Isla): chi aveva preventivi cari e chi vuole la prova gratuita.
+- Cio' che frena non e' la mancanza di funzioni: sono fiducia (fornitore di una sola persona, nessuna referenza), abitudine (Excel/gestionale) e paura della migrazione.
+- Nuovo dato utile: **Stokka Connection funziona solo con TiTechERP.** Chi ha TeamSystem o Zucchetti (es. P009, P015, P002) non ci vede un vantaggio e chiede un collegamento con il proprio gestionale. Per loro Connection e' irrilevante o e' un punto debole.
+- Conclusione: le cose uniche vanno usate come prove di serieta' (copertura completa, palmare offline, sicurezza documentata), ma non sostituiscono referenze, garanzia sui dati e conferma scritta su fattura elettronica e DDT.

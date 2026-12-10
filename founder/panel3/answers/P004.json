@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech e nell'offerta non c'e' nessun cliente che lo usa gia'. Io non compro software per il magazzino senza parlare con altri 3PL che ci lavorano e senza vedere un'installazione. Due errori al mese mi costano, ma non abbastanza da fare da cavia.",
+  "objection": "Dove sono i clienti che lo usano? Prezzo bloccato 3 anni va bene, ma e se tra un anno sono una software house di Novara che non c'e' piu', o il prezzo dopo i 3 anni sale? Con 500 codici e i miei clienti sopra, non voglio migrare per niente.",
+  "would_change_my_mind": "Il nome di due o tre operatori 3PL simili a me che lo usano da almeno un anno, con cui parlare al telefono, piu' una visita a un magazzino dove gira. A quel punto accetterei la prova gratuita in parallelo.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 120,
+  "price_too_expensive": 220
+}
