@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech Digital e io preferisco un fornitore grande e conosciuto per ordini, fatture e magazzino. Poi non decido io da solo: dovrei convincere il titolare a cambiare sistema per un'azienda piccola di Novara.",
+  "objection": "Se TiTech chiude o cambia strada, mi ritrovo senza magazzino e senza ERP insieme. Non conosco nessuno che li usi e i miei operatori con il palmare vecchio devono continuare a lavorare.",
+  "would_change_my_mind": "Una referenza di un magazzino simile al mio che lo usa da almeno un anno, e la conferma che funziona con i miei palmari o telefoni attuali.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 220
+}

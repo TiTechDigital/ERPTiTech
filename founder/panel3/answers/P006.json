@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech e qui non vedo nemmeno un cliente che lo usa. Io compro solo da chi mi fa parlare con altri magazzini e mi fa vedere una visita, e di fatturazione elettronica e adempimenti italiani non si parla.",
+  "objection": "Nessuna referenza: chi lo usa gia' in un magazzino come il mio? E non e' chiaro se fatturazione elettronica e adempimenti italiani sono a posto.",
+  "would_change_my_mind": "Due o tre clienti reali, magazzini simili al mio nel Nord-Ovest, che posso chiamare o andare a visitare, e una risposta scritta sulla fatturazione elettronica. A quel punto la prova gratuita sui miei dati la farei.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 120,
+  "price_too_expensive": 200
+}

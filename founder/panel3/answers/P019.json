@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech e non vedo nessun cliente come me che lo usa. Il mio magazzino e' piccolo e con Excel ci vado avanti, per due inventari l'anno non cambio tutto il sistema.",
+  "objection": "Chi lo usa gia'? Senza referenze di altri distributori e senza poter visitare qualcuno che ci lavora, non mi fido a mettere il magazzino in mano a una software house che non conosco.",
+  "would_change_my_mind": "Parlare al telefono con due o tre distributori del Nord-Ovest che lo usano da almeno un anno, e vedere il magazzino di uno di loro funzionare.",
+  "price_too_cheap": 25,
+  "price_cheap": 45,
+  "price_expensive": 100,
+  "price_too_expensive": 160
+}

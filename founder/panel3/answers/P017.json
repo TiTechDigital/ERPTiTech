@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Il prezzo e' onesto e finalmente chiaro, ma il mio magazzino e' piccolo e con Excel ci lavoro da anni. Non ho tempo di far girare due sistemi in parallelo per un problema che non sento urgente.",
+  "objection": "Cambiare metodo di lavoro con tutta la squadra per qualcosa che oggi mi funziona abbastanza, e non so se il palmare e il software reggono davvero il mio giro di picking.",
+  "would_change_my_mind": "Un errore di inventario o di spedizione costoso con Excel, oppure vedere il mio magazzino gia' caricato e funzionante senza che io debba fare nulla, con un referente italiano che mi segue a voce.",
+  "price_too_cheap": 20,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 160
+}

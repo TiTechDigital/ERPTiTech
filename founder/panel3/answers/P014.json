@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Ho gia' il mio gestionale e non ho voglia di rifare i dati e rimettere in piedi il magazzino. Il mio magazzino e' piccolo, mi basta Excel finche' non mi da' problemi veri.",
+  "objection": "La migrazione: ho paura di fermare il lavoro e di perdere dati e storico dal gestionale che uso adesso. E poi un altro abbonamento da seguire.",
+  "would_change_my_mind": "Vedere funzionare il sistema sui miei dati, collegato al mio gestionale attuale senza rifare nulla, con un cliente 3PL simile a me che mi dice che ha funzionato.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 160
+}

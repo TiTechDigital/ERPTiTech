@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Finalmente un prezzo che si legge: 79 euro al mese contro i preventivi enormi o vaghi che ho avuto. E la prova gratuita sui miei dati, in parallelo all'Excel, mi fa rischiare poco, quindi la provo.",
+  "objection": "Non capisco se la fatturazione elettronica e gli adempimenti italiani sono a posto. Parlano di fatturazione dei servizi per il conto terzi, ma non dicono se emette fatture elettroniche valide o se serve il gestionale a 149 euro.",
+  "would_change_my_mind": "Vedere scritto chiaramente che la fatturazione elettronica italiana funziona anche nel piano da 79 euro, senza TiTechERP, e magari parlare con un altro 3PL che lo usa.",
+  "price_too_cheap": 25,
+  "price_cheap": 60,
+  "price_expensive": 150,
+  "price_too_expensive": 300
+}

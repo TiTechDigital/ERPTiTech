@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Il mio magazzino e' piccolo e con Excel ci sto in piedi da anni. Un paio di errori al mese mi costano meno di cambiare tutto il modo di lavorare, e un canone fisso in piu' lo guardo male.",
+  "objection": "Per un paio di errori di spedizione al mese non mi sembra il caso di pagare un canone e rifare le procedure: Excel mi costa zero. Dovrei anche comprare i palmari.",
+  "would_change_my_mind": "Vedere in prova gratuita sui miei dati che gli errori di spedizione scendono quasi a zero, con un canone sotto i 50 euro al mese e palmari compresi o a costo minimo.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 70,
+  "price_too_expensive": 110
+}

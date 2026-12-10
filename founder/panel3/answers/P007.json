@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Con Excel e carta il lavoro va avanti, e un paio di errori al mese li gestisco. Cambiare sistema vuol dire fermare il magazzino, e non ho tempo per una migrazione adesso.",
+  "objection": "Siete in una sola persona: se ti ammali o sparisci, io cosa faccio? Il mio magazzino dipende da voi e non ho un piano B.",
+  "would_change_my_mind": "Un cliente del mio settore, vicino a me, che lo usa da almeno un anno e mi dice che l'assistenza risponde davvero. Poi la garanzia scritta che posso esportare tutti i dati e che c'e' qualcuno che subentra se TiTech chiude.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 120,
+  "price_too_expensive": 200
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Con Excel e carta il lavoro lo faccio da anni e funziona abbastanza. Cambiare vuol dire fermare il magazzino e imparare tutto da capo, e a 59 anni non ho voglia di farlo per un software che non ho visto usare da gente come me.",
+  "objection": "Non ho visto altri clienti come me che lo usano. Se qualcosa si blocca a meta' lavoro, chi mi garantisce che il magazzino non si ferma?",
+  "would_change_my_mind": "Vedere un magazzino come il mio, qui in zona, che lo usa da un anno e mi dice che l'inventario e' diventato piu' veloce, e qualcuno che viene da me a fare la prova in parallelo senza che io perda giornate.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 90,
+  "price_too_expensive": 130
+}

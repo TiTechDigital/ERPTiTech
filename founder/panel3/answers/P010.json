@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Con Excel e carta il lavoro va avanti, e cambiare vuol dire fermare i miei operatori. Poi siete in pochi: se chi scrive il codice si ammala o sparisce, io resto col magazzino in mano a niente.",
+  "objection": "Siete in una sola persona: se ti ammali o sparisci, io cosa faccio? Con il magazzino fermo perdo clienti, e i miei operatori con i palmari vecchi dovrebbero imparare tutto da capo.",
+  "would_change_my_mind": "Un altro magazzino come il mio che lo usa da anni e mi dice che funziona, piu' un impegno scritto che se sparite posso portarmi via i dati e il sistema continua a girare.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 100,
+  "price_too_expensive": 160
+}
