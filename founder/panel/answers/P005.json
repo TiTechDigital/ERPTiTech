@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech Digital e non hanno nemmeno un cliente di riferimento. Il magazzino è il cuore dell'azienda e non mi metto in mano a un fornitore appena nato, preferisco uno grande e conosciuto.",
+  "objection": "Nessun cliente di riferimento: se sono tra i primi, i problemi li scopro io. E se il fornitore sparisce o l'assistenza solo via email non risponde, resto con il magazzino fermo.",
+  "would_change_my_mind": "Due o tre aziende simili alla mia, che posso chiamare, che lo usano da mesi, più assistenza telefonica e un periodo di prova con i miei dati senza pagare i 600 euro di avvio.",
+  "price_too_cheap": 30,
+  "price_cheap": 70,
+  "price_expensive": 150,
+  "price_too_expensive": 250
+}

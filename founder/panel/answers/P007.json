@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Con Excel e carta ci lavoro da anni e funziona abbastanza: due errori di spedizione al mese li gestisco. Cambiare vuol dire fermare il magazzino per migrare 500 codici, e non lo faccio per un fornitore senza clienti.",
+  "objection": "Siete in una sola persona e non avete clienti di riferimento: se ti ammali o sparisci, io con il magazzino fermo cosa faccio?",
+  "would_change_my_mind": "Due o tre distributori come me, nel Nord-Ovest, che lo usano da almeno un anno e mi dicono di chiamarli, piu' un contratto che mi garantisce l'export dei dati se sparite e una prova in parallelo con Excel senza fermare il lavoro.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 120,
+  "price_too_expensive": 200
+}

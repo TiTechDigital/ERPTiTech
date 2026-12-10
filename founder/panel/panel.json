@@ -1,0 +1,94 @@
+{
+ "n": 20,
+ "seed": 44306,
+ "customer": {
+  "business": "Stokka WMS + TiTechERP (TiTech Digital, Novara)",
+  "target": "Titolari e responsabili di magazzino di piccole aziende di logistica e distribuzione nel Nord-Ovest Italia (5-30 addetti) che oggi gestiscono il magazzino con Excel, carta o un gestionale generico",
+  "where": "Nord-Ovest Italia (Novara, Piemonte e Lombardia)",
+  "age": [
+   30,
+   62
+  ],
+  "segments": [
+   {
+    "name": "Titolare di piccolo operatore 3PL (conto terzi)",
+    "share": 0.3,
+    "income": [
+     45000,
+     120000
+    ]
+   },
+   {
+    "name": "Titolare di distributore o grossista con magazzino",
+    "share": 0.35,
+    "income": [
+     50000,
+     130000
+    ]
+   },
+   {
+    "name": "Responsabile di magazzino di PMI o e-commerce con magazzino",
+    "share": 0.35,
+    "income": [
+     30000,
+     55000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Usa Excel e carta, non vuole cambiare",
+    "share": 0.2,
+    "how": "Il metodo attuale funziona abbastanza; cambiare significa fermare il lavoro."
+   },
+   {
+    "name": "Ha gia' un gestionale e teme la migrazione",
+    "share": 0.2,
+    "how": "Ha TeamSystem, Zucchetti, Danea o simili e non vuole rifare i dati."
+   },
+   {
+    "name": "Cerca un WMS ma i preventivi sono troppo alti",
+    "share": 0.15,
+    "how": "Ha chiesto preventivi a fornitori italiani e li ha trovati cari o vaghi."
+   },
+   {
+    "name": "Si fida solo di chi ha referenze",
+    "share": 0.15,
+    "how": "Chiede sempre altri clienti e visite prima di comprare."
+   },
+   {
+    "name": "Compra in base al prezzo",
+    "share": 0.1,
+    "how": "Confronta il canone mensile e va dal piu' economico."
+   },
+   {
+    "name": "Vuole tutto in uno (ERP + magazzino)",
+    "share": 0.1,
+    "how": "Preferisce un unico fornitore per ordini, fatture e magazzino."
+   },
+   {
+    "name": "Innovatore del suo settore",
+    "share": 0.1,
+    "how": "Prova volentieri strumenti nuovi se vede un vantaggio chiaro."
+   }
+  ],
+  "objections": [
+   "Siete in una sola persona: se ti ammali o sparisci, io cosa faccio?",
+   "Non ho visto altri clienti come me che lo usano",
+   "Migrare i dati dal mio gestionale attuale mi spaventa",
+   "Il mio magazzino e' piccolo, mi basta Excel",
+   "Il palmare offline funziona davvero in un magazzino con poco segnale?",
+   "Non e' chiaro se la fatturazione elettronica e gli adempimenti italiani sono a posto",
+   "Preferisco un fornitore grande e conosciuto",
+   "E se il prezzo sale tra un anno?"
+  ],
+  "habits": [
+   "gestisci gli ordini in uscita con un foglio Excel condiviso",
+   "hai un magazzino con piu' di 500 codici articolo e un paio di errori di spedizione al mese",
+   "hai chiesto un preventivo WMS a un fornitore italiano e hai ricevuto cifre molto diverse",
+   "i tuoi operatori usano il telefono o un palmare vecchio per la lettura dei codici a barre",
+   "devi fare inventario due volte l'anno e ti costa giorni di lavoro"
+  ]
+ },
+ "pitch": "Stokka WMS, software di magazzino in cloud per piccole aziende di logistica e distribuzione, di TiTech Digital (Novara).\nPalmare che funziona anche senza rete, etichette, DDT e packing list, piu' magazzini e piu' aziende in un solo accesso, pagina di tracking per i tuoi clienti.\n79 euro al mese per azienda, fino a 10 utenti, nessun costo per utente. Con l'ERP collegato (vendite, acquisti, contabilita' Italia): 149 euro al mese.\nAvvio una tantum 600 euro: migrazione dei dati e formazione. Palmari non inclusi. Assistenza via email e demo gratuita.\nNon ci sono ancora clienti di riferimento: sei tra i primi."
+}

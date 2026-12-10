@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Io compro solo da chi mi porta altri clienti da chiamare e magazzini da visitare, e qui non c'e' nessuno: sarei tra i primi. Non cambio il magazzino su una promessa.",
+  "objection": "Nessun cliente di riferimento, e non e' chiaro se fatturazione elettronica e adempimenti italiani sono a posto. Se sbaglia un DDT o la fattura, il problema e' mio.",
+  "would_change_my_mind": "Due o tre clienti reali, simili a noi, che posso chiamare, piu' una visita a un magazzino che lo usa e conferma per iscritto che DDT e fatturazione elettronica sono in regola.",
+  "price_too_cheap": 20,
+  "price_cheap": 50,
+  "price_expensive": 120,
+  "price_too_expensive": 220
+}

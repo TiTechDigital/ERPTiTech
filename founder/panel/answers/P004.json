@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Io compro solo da chi mi fa vedere altri clienti e mi porta a vedere il software in un magazzino vero. Qui non ci sono referenze, sarei un cavia, e io ho 500 codici e i clienti dei miei clienti che dipendono da me.",
+  "objection": "Nessun cliente di riferimento: se sbaglia la migrazione o il palmare non regge, a rimetterci sono io. E se il prezzo sale tra un anno, quando ho gia' migrato tutto?",
+  "would_change_my_mind": "Due o tre 3PL simili al mio che lo usano da almeno sei mesi e mi lasciano visitare e parlare con loro, piu' il prezzo bloccato per iscritto per 3 anni.",
+  "price_too_cheap": 25,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 220
+}
