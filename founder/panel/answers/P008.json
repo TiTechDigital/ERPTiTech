@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Con Excel e carta ci lavoro da anni e funziona abbastanza. Cambiare significa fermare il magazzino, e a 59 anni non ho voglia di rimettermi a imparare tutto.",
+  "objection": "Non ho visto altri clienti come me che lo usano. Siete nuovi, senza referenze, e io dovrei rischiare il lavoro del magazzino su di voi, oltre a pagare 600 euro di avvio e i palmari a parte.",
+  "would_change_my_mind": "Vedere un magazzino come il mio, qui in zona, che lo usa da mesi, e una prova gratuita in cui un loro tecnico carica i miei dati e faccio un inventario senza fermare il lavoro.",
+  "price_too_cheap": 20,
+  "price_cheap": 45,
+  "price_expensive": 90,
+  "price_too_expensive": 140
+}

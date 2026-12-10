@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "79 euro al mese e' un buon prezzo, ma non ci sono clienti di riferimento e dovrei affidare a loro i miei dati e i miei clienti. Il mio gestionale attuale funziona, e non mi muovo per una cosa mai provata da nessuno.",
+  "objection": "Migrare i dati dal mio gestionale attuale mi spaventa, e se si blocca il magazzino ci rimetto io coi miei clienti. Senza nessuno che lo usi gia', e con assistenza solo via email, non mi fido.",
+  "would_change_my_mind": "Due o tre 3PL come me che lo usano gia' e mi danno il loro numero, una prova gratuita con i miei dati veri, e migrazione senza i 600 euro o pagata solo a cose fatte.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 110,
+  "price_too_expensive": 170
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech e non hanno nessun cliente di riferimento, e io preferisco un fornitore grande che mi dia ordini, fatture e magazzino insieme. Mi affiderei a loro per il magazzino solo dopo averli visti lavorare da qualcun altro.",
+  "objection": "Se il fornitore e' nuovo e sparisce o sbaglia, il mio magazzino si ferma e io pago 600 euro di avvio piu' il canone senza nessuno che mi dica che funziona. Assistenza solo via email non mi basta quando i miei operatori sono fermi.",
+  "would_change_my_mind": "Un cliente simile a me (logistica Nord-Ovest) che mi dica che lo usa da mesi, una prova gratuita sui miei dati con il palmare che ho gia', e assistenza telefonica.",
+  "price_too_cheap": 25,
+  "price_cheap": 60,
+  "price_expensive": 120,
+  "price_too_expensive": 200
+}

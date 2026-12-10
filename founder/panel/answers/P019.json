@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non compro software di magazzino da uno che non ha nemmeno un cliente di riferimento. Il mio magazzino e' piccolo, l'inventario due volte l'anno mi costa giorni ma mi basta Excel, e non rischio la mia operativita' su un fornitore appena nato.",
+  "objection": "Nessun cliente di riferimento: non posso chiedere a nessuno come funziona davvero, ne' andare a vedere un magazzino che lo usa. Sono io il collaudatore, e in piu' 600 euro di avvio piu' i palmari a parte.",
+  "would_change_my_mind": "Due o tre clienti reali nel Nord-Ovest, con magazzini simili al mio, che posso chiamare e andare a visitare, piu' un periodo di prova con i miei dati senza pagare l'avvio.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 149
+}

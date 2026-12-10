@@ -1,0 +1,142 @@
+{
+ "business": "Stokka WMS + TiTechERP (TiTech Digital, Novara)",
+ "seed": 44306,
+ "dealt": 20,
+ "answered": 20,
+ "skipped": [],
+ "buys": 0,
+ "passes": 20,
+ "buy_rate": 0.0,
+ "by_segment": [
+  [
+   "Responsabile di magazzino di PMI o e-commerce con magazzino",
+   7,
+   0.0
+  ],
+  [
+   "Titolare di distributore o grossista con magazzino",
+   7,
+   0.0
+  ],
+  [
+   "Titolare di piccolo operatore 3PL (conto terzi)",
+   6,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Vuole tutto in uno (ERP + magazzino)",
+   2,
+   0.0
+  ],
+  [
+   "Ha gia' un gestionale e teme la migrazione",
+   4,
+   0.0
+  ],
+  [
+   "Cerca un WMS ma i preventivi sono troppo alti",
+   3,
+   0.0
+  ],
+  [
+   "Si fida solo di chi ha referenze",
+   3,
+   0.0
+  ],
+  [
+   "Usa Excel e carta, non vuole cambiare",
+   4,
+   0.0
+  ],
+  [
+   "Compra in base al prezzo",
+   2,
+   0.0
+  ],
+  [
+   "Innovatore del suo settore",
+   2,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "under $45,000",
+   6,
+   0.0
+  ],
+  [
+   "$96,000 and up",
+   7,
+   0.0
+  ],
+  [
+   "$45,000 to $96,000",
+   7,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "trust",
+   12,
+   [
+    "Non conosco TiTech e non hanno nessun cliente di riferimento, e io preferisco un fornitore grande che mi dia ordini, fatture e magazzino insieme. Mi affiderei a loro per il magazzino solo dopo averli visti lavorare da qualcun altro.",
+    "Il prezzo e' finalmente onesto rispetto ai preventivi che ho avuto, ma non ha nessun cliente di riferimento e io non metto il mio magazzino in mano a uno che non ha ancora clienti. Guardo la demo, ma non firmo adesso."
+   ],
+   [
+    "P001",
+    "P003"
+   ]
+  ],
+  [
+   "habit",
+   7,
+   [
+    "Ho gia' il gestionale e il foglio Excel per le uscite funziona, anche se non e' bello. Rifare i dati e cambiare abitudini al mio magazzino per un fornitore senza referenze non vale il rischio.",
+    "Con Excel e carta ci lavoro da anni e funziona abbastanza: due errori di spedizione al mese li gestisco. Cambiare vuol dire fermare il magazzino per migrare 500 codici, e non lo faccio per un fornitore senza clienti."
+   ],
+   [
+    "P002",
+    "P007"
+   ]
+  ],
+  [
+   "need",
+   1,
+   [
+    "Ho 500 codici e un paio di errori al mese, con Excel ci vivo. Pagare 79 euro al mese piu' 600 di avvio per due errori di spedizione non mi torna."
+   ],
+   [
+    "P011"
+   ]
+  ]
+ ],
+ "why_yes": [],
+ "flip": [
+  "Un cliente simile a me (logistica Nord-Ovest) che mi dica che lo usa da mesi, una prova gratuita sui miei dati con il palmare che ho gia', e assistenza telefonica.",
+  "Un cliente reale nel mio settore che mi dica che funziona, un'integrazione dimostrata con il mio gestionale attuale senza rifare i dati, e una garanzia scritta di continuita' del servizio con esportazione dei dati.",
+  "Un'azienda come la mia, un 3PL in zona, che lo usa gia' e mi dice che funziona; la conferma scritta che DDT e fatturazione elettronica sono conformi; un mese di prova o di recesso senza rischiare i 600 euro.",
+  "Due o tre 3PL simili al mio che lo usano da almeno sei mesi e mi lasciano visitare e parlare con loro, piu' il prezzo bloccato per iscritto per 3 anni.",
+  "Due o tre aziende simili alla mia, che posso chiamare, che lo usano da mesi, più assistenza telefonica e un periodo di prova con i miei dati senza pagare i 600 euro di avvio.",
+  "Due o tre clienti reali, simili a noi, che posso chiamare, piu' una visita a un magazzino che lo usa e conferma per iscritto che DDT e fatturazione elettronica sono in regola.",
+  "Due o tre distributori come me, nel Nord-Ovest, che lo usano da almeno un anno e mi dicono di chiamarli, piu' un contratto che mi garantisce l'export dei dati se sparite e una prova in parallelo con Excel senza fermare il lavoro.",
+  "Vedere un magazzino come il mio, qui in zona, che lo usa da mesi, e una prova gratuita in cui un loro tecnico carica i miei dati e faccio un inventario senza fermare il lavoro.",
+  "Un cliente simile a me, con il mio stesso gestionale, che mi dica al telefono che la migrazione e' andata bene, piu' un impegno scritto sull'assistenza e sull'esportazione dei miei dati se sparite.",
+  "Parlare con un altro magazziniere simile a me che lo usa da almeno un anno, piu' un periodo di prova in cui lavoro in parallelo con Excel senza pagare l'avvio, e un contratto che mi garantisca i miei dati se sparite.",
+  "Un prezzo sotto i 40 euro al mese senza costo di avvio e una prova gratuita di qualche mese sui miei dati, oppure un cliente simile a me che mi dica quanti errori ha evitato.",
+  "Una prova gratuita sui miei dati o un cliente simile a me che mi dica che funziona, piu' la conferma scritta che DDT e fatturazione elettronica italiana sono a norma.",
+  "Due o tre 3PL come me che lo usano gia' e mi danno il loro numero, una prova gratuita con i miei dati veri, e migrazione senza i 600 euro o pagata solo a cose fatte.",
+  "Vedere un 3PL come il mio che lo usa da almeno sei mesi e mi dice che la migrazione e' stata indolore, piu' una prova gratuita con i miei dati veri e il collegamento al mio gestionale attuale.",
+  "Vedere almeno due o tre aziende come la mia che lo usano da mesi, e un'importazione dei dati dal mio gestionale fatta da voi in prova, senza costi, prima di pagare.",
+  "Parlare con almeno un magazzino simile al mio che lo usa gia' da mesi, e una migrazione di prova sui miei dati con assistenza telefonica durante il passaggio.",
+  "Parlare con almeno un magazzino reale che lo usa, una demo sui miei dati con prova gratuita di un mese e la migrazione da Excel inclusa nel prezzo.",
+  "Una prova gratuita sul mio magazzino con un inventario vero, o due-tre aziende simili alla mia che lo usano e mi parlano di persona, più il costo chiaro dei palmari compatibili.",
+  "Due o tre clienti reali nel Nord-Ovest, con magazzini simili al mio, che posso chiamare e andare a visitare, piu' un periodo di prova con i miei dati senza pagare l'avvio.",
+  "Un altro operatore 3PL come me che lo usa da mesi e mi dice che la migrazione e' andata senza fermare il lavoro, piu' un periodo di prova in parallelo con Excel senza pagare l'avvio da 600 euro."
+ ],
+ "purchases_first_month_per_buyer": null,
+ "price_answers": 20
+}

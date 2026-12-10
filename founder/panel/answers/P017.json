@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "79 euro al mese e' molto meno dei preventivi che ho avuto, ma non c'e' nessun cliente di riferimento e io non rischio il magazzino su un software che nessuno ha ancora usato. Oggi con Excel ci arrivo, quindi non ho fretta di cambiare.",
+  "objection": "Nessun cliente di riferimento: se qualcosa si blocca a meta' picking, chi mi risponde? Solo email non mi basta. In piu' ci sono 600 euro di avvio e i palmari da comprare a parte, quindi il costo vero e' piu' alto di 79.",
+  "would_change_my_mind": "Parlare con almeno un magazzino reale che lo usa, una demo sui miei dati con prova gratuita di un mese e la migrazione da Excel inclusa nel prezzo.",
+  "price_too_cheap": 15,
+  "price_cheap": 40,
+  "price_expensive": 100,
+  "price_too_expensive": 180
+}
