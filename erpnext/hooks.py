@@ -76,6 +76,7 @@ doctype_js = {
 		"public/js/party_items.js",
 	],
 	"Sales Order": "public/js/sales_order_proforma.js",
+	"Sales Invoice": "public/js/einvoice_sales_invoice.js",
 	"Communication": "public/js/communication.js",
 	"Event": "public/js/event.js",
 	"Newsletter": "public/js/newsletter.js",
@@ -489,6 +490,10 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
+			"erpnext.erpnext_integrations.einvoice.frappe_glue.on_sales_invoice_submit",
+		],
+		"before_cancel": [
+			"erpnext.erpnext_integrations.einvoice.frappe_glue.on_sales_invoice_before_cancel",
 		],
 		"on_cancel": [
 			"erpnext.regional.italy.utils.sales_invoice_on_cancel",
@@ -566,6 +571,7 @@ scheduler_events = {
 		"0/15 * * * *": [
 			"erpnext.erpnext_integrations.enable_banking.enqueue_scheduled_syncs",
 			"erpnext.erpnext_integrations.stokka.enqueue_recovery",
+			"erpnext.erpnext_integrations.einvoice.frappe_glue.sync_pending",
 			"erpnext.manufacturing.doctype.bom_update_log.bom_update_log.resume_bom_cost_update_jobs",
 			"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.run_parallel_reposting",
 		],

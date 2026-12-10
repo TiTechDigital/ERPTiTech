@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "creation": "2026-12-10 22:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "provider",
+  "column_break_1",
+  "environment",
+  "confirm_production",
+  "section_connection",
+  "token",
+  "column_break_2",
+  "base_url",
+  "section_behaviour",
+  "auto_send"
+ ],
+ "icon": "fa fa-file-text-o",
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-10 22:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "ERPNext Integrations",
+ "name": "E-Invoice Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "fields": [
+  {
+   "default": "0",
+   "description": "Switch on to send the XML of each Italian Sales Invoice to the Sistema di Interscambio through the provider.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "default": "OpenAPI Invoice",
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "OpenAPI Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Sandbox",
+   "description": "Sandbox sends nothing to the Agenzia delle Entrate. Production sends real invoices.",
+   "fieldname": "environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "Sandbox\nProduction"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.environment=='Production'",
+   "description": "I understand that in Production every invoice is sent for real to the Agenzia delle Entrate and cannot be cancelled afterwards, only corrected with a credit note.",
+   "fieldname": "confirm_production",
+   "fieldtype": "Check",
+   "label": "Confirm Production"
+  },
+  {
+   "fieldname": "section_connection",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "description": "Create a token for the same environment in the provider console. It is stored encrypted and is never shown or logged.",
+   "fieldname": "token",
+   "fieldtype": "Password",
+   "label": "Token"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leave empty to use the standard address of the chosen environment.",
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Custom Address"
+  },
+  {
+   "fieldname": "section_behaviour",
+   "fieldtype": "Section Break",
+   "label": "Behaviour"
+  },
+  {
+   "default": "0",
+   "description": "Send each Italian Sales Invoice when it is submitted. If off, use the Send to SdI button on the invoice.",
+   "fieldname": "auto_send",
+   "fieldtype": "Check",
+   "label": "Send Automatically on Submit"
+  }
+ ]
+}

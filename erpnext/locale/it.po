@@ -81207,3 +81207,119 @@ msgstr "Dettagli"
 
 msgid "All guides"
 msgstr "Tutte le guide"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "E-Invoice Settings"
+msgstr "Impostazioni fattura elettronica"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "E-Invoice"
+msgstr "Fattura elettronica"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "E-Invoice Delivery (SdI)"
+msgstr "Consegna fattura elettronica (SdI)"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Send to SdI"
+msgstr "Invia all'SdI"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Send to SdI Again"
+msgstr "Reinvia all'SdI"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Refresh Delivery Status"
+msgstr "Aggiorna stato di consegna"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Delivery Status"
+msgstr "Stato di consegna"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Delivery Environment"
+msgstr "Ambiente di consegna"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Delivery Message"
+msgstr "Messaggio di consegna"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Provider Invoice ID"
+msgstr "ID fattura presso l'intermediario"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Sent On"
+msgstr "Inviata il"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Test Connection"
+msgstr "Prova la connessione"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Connection OK"
+msgstr "Connessione riuscita"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Confirm Production"
+msgstr "Conferma produzione"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Custom Address"
+msgstr "Indirizzo personalizzato"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Send Automatically on Submit"
+msgstr "Invia automaticamente alla conferma"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "E-Invoice Already Sent"
+msgstr "Fattura elettronica già inviata"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Enter the provider token before enabling e-invoicing."
+msgstr "Inserisci il token dell'intermediario prima di attivare la fattura elettronica."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Tick Confirm Production to send real invoices."
+msgstr "Spunta Conferma produzione per inviare fatture vere."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "The custom address must start with https://"
+msgstr "L'indirizzo personalizzato deve iniziare con https://"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "E-invoicing is not enabled. Open E-Invoice Settings."
+msgstr "La fattura elettronica non è attiva. Apri Impostazioni fattura elettronica."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Submit the invoice before sending it."
+msgstr "Conferma la fattura prima di inviarla."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Only invoices of Italian companies are sent to the SdI."
+msgstr "All'SdI si inviano solo le fatture di aziende italiane."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "This invoice was already sent ({0})."
+msgstr "Questa fattura è già stata inviata ({0})."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "The provider is not reachable now, try again later. ({0})"
+msgstr "L'intermediario non è raggiungibile ora, riprova più tardi. ({0})"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "The provider rejected the token. Check E-Invoice Settings."
+msgstr "L'intermediario ha rifiutato il token. Controlla le Impostazioni fattura elettronica."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "The invoice was not accepted: {0}"
+msgstr "La fattura non è stata accettata: {0}"
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "This invoice has not been sent yet."
+msgstr "Questa fattura non è ancora stata inviata."
+
+#: erpnext/erpnext_integrations/einvoice (TiTech)
+msgid "Sent to the provider"
+msgstr "Inviata all'intermediario"
