@@ -81084,3 +81084,107 @@ msgstr "{ref_doctype} {ref_name} lo stato è {status}."
 msgid "{} invoices"
 msgstr "{} fatture"
 
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Simple Mode"
+msgstr "Modalità semplice"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Open the full TiTechERP"
+msgstr "Apri il TiTechERP completo"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Everyday tasks in one place. Nothing is removed: the full TiTechERP is one click away."
+msgstr "Le attività di ogni giorno in un unico posto. Non è stato tolto niente: il TiTechERP completo è a un clic."
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Money"
+msgstr "Soldi"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "New sales invoice"
+msgstr "Nuova fattura di vendita"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "New quotation"
+msgstr "Nuovo preventivo"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "New purchase invoice"
+msgstr "Nuova fattura d'acquisto"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Record a payment or receipt"
+msgstr "Registra un pagamento o un incasso"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "What I owe, what's late, what's selling"
+msgstr "Cosa devo, cosa è in ritardo, cosa si vende"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Items"
+msgstr "Articoli"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Stock levels"
+msgstr "Giacenze di magazzino"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Small business? Try the simple screen"
+msgstr "Piccola attività? Prova la schermata semplice"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Fewer menus, only the everyday tasks. Everything stays here, nothing is removed."
+msgstr "Meno menu, solo le attività di ogni giorno. Tutto resta qui, non viene tolto niente."
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Open Simple Mode"
+msgstr "Apri la modalità semplice"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "No, thanks"
+msgstr "No, grazie"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Business Answers"
+msgstr "Risposte in parole semplici"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Ask in plain words, e.g. what do I owe?"
+msgstr "Scrivi in parole semplici, ad esempio: cosa devo pagare?"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Ask"
+msgstr "Chiedi"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Total"
+msgstr "Totale"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Max days late"
+msgstr "Giorni di ritardo (max)"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Days late"
+msgstr "Giorni di ritardo"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Documents"
+msgstr "Documenti"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "Share"
+msgstr "Quota"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "vs previous period"
+msgstr "rispetto al periodo precedente"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "new"
+msgstr "nuovo"
+
+#: erpnext/setup/page/simple_home + business_answers (TiTech)
+msgid "days"
+msgstr "giorni"

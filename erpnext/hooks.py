@@ -22,14 +22,6 @@ add_to_apps_screen = [
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 1,
 	},
-	{
-		"name": "stokka_connection",
-		"logo": "/assets/erpnext/images/stokka.svg",
-		"title": "Stokka Connection",
-		"route": "/desk/stokka-connection",
-		"has_permission": "erpnext.check_app_permission",
-		"sequence_id": 2,
-	},
 ]
 
 # Modules that are only accessible via code and not via the UI. These modules are not shown in the sidebar or in the modules list.

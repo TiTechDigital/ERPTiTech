@@ -18,6 +18,7 @@ import "./templates/item_selector.html";
 import "./utils/item_selector";
 import "./titecherp_branding";
 import "./sidebar_banners";
+import "./simple_mode_banner";
 import "./templates/item_quick_entry.html";
 import "./utils/contact_address_quick_entry";
 import "./utils/customer_quick_entry";
