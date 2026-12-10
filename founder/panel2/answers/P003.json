@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "79 euro al mese e' molto meno dei preventivi che mi hanno dato, e la prova gratuita sui miei dati con migrazione inclusa mi toglie il rischio. Parto in parallelo all'Excel e decido dopo.",
+  "objection": "Non e' chiaro se fatturazione elettronica e adempimenti italiani sono a posto, e i palmari non sono inclusi: quanto mi costano davvero?",
+  "would_change_my_mind": "",
+  "price_too_cheap": 25,
+  "price_cheap": 60,
+  "price_expensive": 150,
+  "price_too_expensive": 300
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Con Excel e carta il lavoro va avanti, e cambiare vuol dire fermare i ragazzi per settimane. Il prezzo non e' il problema, e' il casino del passaggio.",
+  "objection": "Migrare i dati dal mio gestionale attuale mi spaventa: se qualcosa va storto mentre sono in parallelo mi fermo con i clienti che aspettano la merce.",
+  "would_change_my_mind": "Vedere un 3PL come me, qui vicino, che lo usa da un anno e mi dice che la migrazione e' stata indolore e che i miei operatori col loro telefono ci lavorano subito.",
+  "price_too_cheap": 20,
+  "price_cheap": 45,
+  "price_expensive": 90,
+  "price_too_expensive": 150
+}

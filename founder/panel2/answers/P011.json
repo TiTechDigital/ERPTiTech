@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Il mio magazzino e' piccolo e con Excel ci arrivo. Due errori di spedizione al mese non mi fanno spendere quasi 1.000 euro l'anno per un software.",
+  "objection": "Ho 500 codici e un paio di errori al mese: non vale 79 euro al mese piu' il tempo mio e dei ragazzi per cambiare abitudini. I palmari poi non sono inclusi e sono un altro costo.",
+  "would_change_my_mind": "Una prova che mi fa vedere i soldi che perdo oggi in errori di spedizione, e un prezzo sotto i 40 euro al mese tutto compreso, palmare incluso.",
+  "price_too_cheap": 15,
+  "price_cheap": 30,
+  "price_expensive": 60,
+  "price_too_expensive": 100
+}

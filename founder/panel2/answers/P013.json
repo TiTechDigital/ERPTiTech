@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "79 euro al mese fissi per 10 utenti, bloccati per 3 anni, e' piu' economico di quello che mi aspettavo, e la prova gratuita con migrazione fatta da loro toglie la parte che mi spaventa. Lo provo in parallelo, tanto non rischio niente.",
+  "objection": "Migrare i dati dal mio gestionale attuale mi spaventa, e non sono sicura che i miei operatori con i telefoni vecchi lavorino bene con il palmare anche senza rete.",
+  "would_change_my_mind": "Se in prova i miei dati arrivassero sbagliati o incompleti, o se i telefoni che usiamo gia' non leggessero bene i codici a barre, lascerei perdere.",
+  "price_too_cheap": 25,
+  "price_cheap": 50,
+  "price_expensive": 110,
+  "price_too_expensive": 160
+}

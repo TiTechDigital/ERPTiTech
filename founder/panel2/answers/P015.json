@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Il prezzo non mi spaventa, ma il magazzino e' il mio lavoro e non lo affido a un fornitore che mi sembra una persona sola. Ho gia' il mio gestionale e non ho voglia di rifare i dati, anche se dite che ci pensate voi.",
+  "objection": "Siete in una sola persona: se ti ammali o sparisci, io cosa faccio con i miei clienti e i miei operatori fermi? E poi il mio gestionale TeamSystem/Zucchetti lo devo comunque tenere, quindi mi ritrovo due sistemi.",
+  "would_change_my_mind": "Una garanzia scritta di continuita' (un secondo referente o un accordo con un'altra societa' che subentra, dati sempre esportabili) e un collega 3PL come me che lo usa da mesi e mi dice che funziona con i palmari vecchi dei miei operatori.",
+  "price_too_cheap": 25,
+  "price_cheap": 60,
+  "price_expensive": 150,
+  "price_too_expensive": 300
+}

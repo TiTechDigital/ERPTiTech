@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Ho gia' chiesto preventivi e mi hanno dato cifre assurde o vaghe; 79 euro al mese con prezzo chiaro e prova gratuita sui miei dati e' tutta un'altra cosa. Provo in parallelo a Excel e vedo se regge.",
+  "objection": "Il mio magazzino e' piccolo e con Excel ci sono sempre andato avanti: se poi i miei ragazzi non lo usano o il palmare costa un botto (non incluso), ho perso tempo. E TiTech e' un fornitore piccolo, chi mi dice che c'e' ancora tra tre anni?",
+  "would_change_my_mind": "Sapere subito quanto costano i palmari compatibili e vedere un cliente reale simile a me che lo usa.",
+  "price_too_cheap": 25,
+  "price_cheap": 59,
+  "price_expensive": 130,
+  "price_too_expensive": 220
+}

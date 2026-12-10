@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Non conosco TiTech Digital e io preferisco un fornitore grande e conosciuto per ordini, fatture e magazzino insieme. La prova gratuita e' interessante, ma cambiare sistema in una settimana normale non e' una priorita'.",
+  "objection": "E' un fornitore piccolo: se chiude o l'assistenza sparisce, io resto con il magazzino fermo e i dati da riportare altrove. Poi l'ERP e' un pezzo a parte e i palmari non sono inclusi.",
+  "would_change_my_mind": "Referenze di aziende simili alla mia che lo usano da anni, e un unico contratto che includa ERP e palmari compatibili con quelli che ho gia'.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 120,
+  "price_too_expensive": 200
+}

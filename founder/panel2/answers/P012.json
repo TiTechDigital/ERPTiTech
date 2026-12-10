@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "Dopo i preventivi WMS tutti diversi, 79 euro fissi per 3 anni e la prova gratuita sui miei dati mi fanno provare volentieri. Non rischio nulla e pago solo se funziona.",
+  "objection": "Non e' chiaro se la fatturazione elettronica e gli adempimenti italiani sono a posto, e se il palmare offline regge davvero in magazzino.",
+  "would_change_my_mind": "Una conferma scritta che DDT e fatturazione elettronica sono conformi, e un referente in Italia con clienti simili a me che posso chiamare.",
+  "price_too_cheap": 25,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 199
+}

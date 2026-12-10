@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "I have been burned by quotes that are too high or vague, and here the price is clear and the migration is done by them. Since I can try it on my own data next to my Excel and pay only if it works, I will give it a go.",
+  "objection": "Moving my data from my current setup scares me. If they load it wrong or the handheld fails in the warehouse, my outgoing orders stop.",
+  "would_change_my_mind": "If during the trial the data came in wrong, or nobody answered the phone when I had a problem, I would stop and go back to Excel.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 120,
+  "price_too_expensive": 200
+}
