@@ -1,0 +1,52 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_content %}
+{% include "erpnext/www/docs/_style.html" %}
+<div class="tt-docs tt-docs--index">
+	<header class="tt-docs__head">
+		<h1>{{ title }}</h1>
+		<p class="tt-docs__lead">{% if is_it %}Guide scritte da noi per usare TiTechERP: cosa fa ogni parte, come si usa e a cosa fare attenzione.{% else %}Guides we wrote for using TiTechERP: what each part does, how to use it and what to watch for.{% endif %}</p>
+		<p class="tt-docs__tools">
+			<input type="search" id="tt-search" class="form-control" placeholder="{% if is_it %}Cerca una guida…{% else %}Search the guides…{% endif %}" aria-label="{% if is_it %}Cerca una guida{% else %}Search the guides{% endif %}" autocomplete="off">
+			<a href="?lang={{ other_lang }}" class="tt-docs__lang" hreflang="{{ other_lang }}">{% if is_it %}English{% else %}Italiano{% endif %}</a>
+		</p>
+	</header>
+	<p id="tt-empty" class="text-muted" hidden>{% if is_it %}Nessuna guida corrisponde. Prova con un'altra parola o scrivici dal supporto.{% else %}No guide matches. Try another word or write to support.{% endif %}</p>
+	{% for area_id, area_name, pages in areas %}
+	<section class="tt-docs__area" data-area>
+		<h2>{{ area_name }}</h2>
+		<ul class="tt-docs__cards">
+			{% for p in pages %}
+			<li data-text="{{ (p.title[lang] ~ ' ' ~ p.summary[lang] ~ ' ' ~ p.old|join(' '))|lower|e }}">
+				<a href="/docs/{{ p.slug }}{{ suffix }}">
+					<strong>{{ p.title[lang] }}</strong>
+					<span>{{ p.summary[lang] }}</span>
+				</a>
+			</li>
+			{% endfor %}
+		</ul>
+	</section>
+	{% endfor %}
+	<p class="tt-docs__foot text-muted">{% if is_it %}Non trovi quello che cerchi? <a href="/support">Scrivi al supporto</a>.{% else %}Can't find what you need? <a href="/support">Write to support</a>.{% endif %}</p>
+</div>
+<script>
+(function () {
+	var box = document.getElementById("tt-search");
+	if (!box) return;
+	box.addEventListener("input", function () {
+		var q = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+		document.querySelectorAll("[data-area]").forEach(function (area) {
+			var any = 0;
+			area.querySelectorAll("li[data-text]").forEach(function (li) {
+				var ok = q.every(function (w) { return li.getAttribute("data-text").indexOf(w) > -1; });
+				li.hidden = !ok; if (ok) any++;
+			});
+			area.hidden = !any; shown += any;
+		});
+		document.getElementById("tt-empty").hidden = shown > 0;
+	});
+})();
+</script>
+{% endblock %}

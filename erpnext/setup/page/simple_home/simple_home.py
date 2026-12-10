@@ -8,26 +8,39 @@ permesso. I numeri in alto vengono dal pannello "Business Answers" se la persona
 
 import frappe
 
-# (gruppo, [(etichetta, tipo di rotta, DocType/pagina/report, permesso richiesto)])
-# tipi: "new" = nuovo documento, "list" = elenco, "report" = rapporto, "page" = pagina
+# (gruppo, [(etichetta, tipo di rotta, DocType/pagina/report/indirizzo, icona)])
+# tipi: "new" = nuovo documento, "list" = elenco, "report" = rapporto, "page" = pagina, "url" = indirizzo interno
 SHORTCUTS = (
-	("Sell", (
-		("New sales invoice", "new", "Sales Invoice"),
-		("New quotation", "new", "Quotation"),
-		("Customers", "list", "Customer"),
-	)),
-	("Buy", (
-		("New purchase invoice", "new", "Purchase Invoice"),
-		("Suppliers", "list", "Supplier"),
-	)),
-	("Money", (
-		("Record a payment or receipt", "new", "Payment Entry"),
-		("What I owe, what's late, what's selling", "page", "business-answers"),
-	)),
-	("Stock", (
-		("Items", "list", "Item"),
-		("Stock levels", "report", "Stock Balance"),
-	)),
+	(
+		"Sales",
+		(
+			("New sales invoice", "new", "Sales Invoice", "file-plus"),
+			("New quotation", "new", "Quotation", "message"),
+			("Customers", "list", "Customer", "users"),
+		),
+	),
+	(
+		"Purchases",
+		(
+			("New purchase invoice", "new", "Purchase Invoice", "file-plus"),
+			("Suppliers", "list", "Supplier", "truck"),
+		),
+	),
+	(
+		"Money",
+		(
+			("Record a payment or receipt", "new", "Payment Entry", "wallet"),
+			("What I owe, what's late, what's selling", "page", "business-answers", "chart"),
+		),
+	),
+	(
+		"Stock",
+		(
+			("Items", "list", "Item", "package"),
+			("Stock levels", "report", "Stock Balance", "layers"),
+		),
+	),
+	("Help", (("Guides and help", "url", "/docs", "book"),)),
 )
 
 
@@ -37,16 +50,20 @@ def get_shortcuts():
 	out = []
 	for group, items in SHORTCUTS:
 		rows = []
-		for label, kind, target in items:
-			if kind == "page":
+		for label, kind, target, icon in items:
+			if kind == "url":
+				pass
+			elif kind == "page":
 				if not frappe.db.exists("Page", target) or not _can_open_page(target):
 					continue
 			elif kind == "report":
-				if not frappe.db.exists("Report", target) or not frappe.has_permission("Report", "read", target):
+				if not frappe.db.exists("Report", target) or not frappe.has_permission(
+					"Report", "read", target
+				):
 					continue
 			elif not frappe.has_permission(target, "create" if kind == "new" else "read"):
 				continue
-			rows.append({"label": label, "kind": kind, "target": target})
+			rows.append({"label": label, "kind": kind, "target": target, "icon": icon})
 		if rows:
 			out.append({"group": group, "items": rows})
 	return out

@@ -170,6 +170,7 @@ website_context = {
 
 # nosemgrep
 website_route_rules = [
+	{"from_route": "/docs/<slug>", "to_route": "docs/page"},
 	{"from_route": "/orders", "to_route": "Sales Order"},
 	{
 		"from_route": "/orders/<path:name>",

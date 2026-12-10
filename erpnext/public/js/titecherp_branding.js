@@ -7,7 +7,7 @@ const upstreamHelpRoutes = new Set([
 ]);
 
 const helpItems = [
-	{ item_label: "TiTechERP Documentation", route: "/titecherp-guide" },
+	{ item_label: "TiTechERP Documentation", route: "/docs" },
 	{ item_label: "TiTechERP Support", route: "/support" },
 ];
 const navbarSettings = frappe.boot.navbar_settings;

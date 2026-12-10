@@ -81192,3 +81192,18 @@ msgstr "nuovo"
 #: erpnext/setup/page/simple_home + business_answers (TiTech)
 msgid "days"
 msgstr "giorni"
+
+#: erpnext/setup/page/simple_home + docs (TiTech)
+msgid "Help"
+msgstr "Aiuto"
+
+#: erpnext/setup/page/simple_home + docs (TiTech)
+msgid "Guides and help"
+msgstr "Guide e aiuto"
+
+#: erpnext/setup/page/simple_home (TiTech)
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "All guides"
+msgstr "Tutte le guide"

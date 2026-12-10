@@ -1,0 +1,50 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ title }} · TiTechERP<script>
+(function () {
+	var m = document.querySelector(".tt-docs__menu");
+	if (m && window.matchMedia("(max-width: 860px)").matches) m.removeAttribute("open");
+})();
+</script>
+{% endblock %}
+
+{% block page_content %}
+{% include "erpnext/www/docs/_style.html" %}
+<div class="tt-docs tt-docs--page">
+	<nav class="tt-docs__side" aria-label="{% if is_it %}Guide{% else %}Guides{% endif %}">
+		<details class="tt-docs__menu" open>
+			<summary>{% if is_it %}Tutte le guide{% else %}All guides{% endif %}</summary>
+			<a class="tt-docs__all" href="/docs{{ suffix }}">{% if is_it %}← Indice{% else %}← Index{% endif %}</a>
+			{% for area_id, area_name, pages in areas %}
+			<p class="tt-docs__area-name">{{ area_name }}</p>
+			<ul>
+				{% for p in pages %}
+				<li><a href="/docs/{{ p.slug }}{{ suffix }}" {% if p.slug == page.slug %}aria-current="page"{% endif %}>{{ p.title[lang] }}</a></li>
+				{% endfor %}
+			</ul>
+			{% endfor %}
+		</details>
+	</nav>
+	<article class="tt-docs__body">
+		<p class="tt-docs__crumbs"><a href="/docs{{ suffix }}">{% if is_it %}Documentazione{% else %}Documentation{% endif %}</a>
+			<span aria-hidden="true">/</span>
+			{% for area_id, area_name, pages in areas %}{% if area_id == page.area %}{{ area_name }}{% endif %}{% endfor %}
+			<a class="tt-docs__lang" href="?lang={{ other_lang }}" hreflang="{{ other_lang }}">{% if is_it %}English{% else %}Italiano{% endif %}</a>
+		</p>
+		<h1>{{ title }}</h1>
+		<p class="tt-docs__lead">{{ page.summary[lang] }}</p>
+		<div class="tt-docs__content">{{ body_html }}</div>
+		<nav class="tt-docs__pager" aria-label="{% if is_it %}Altre guide{% else %}More guides{% endif %}">
+			{% if prev_page %}<a class="prev" href="/docs/{{ prev_page.slug }}{{ suffix }}"><small>{% if is_it %}Precedente{% else %}Previous{% endif %}</small>{{ prev_page.title[lang] }}</a>{% else %}<span></span>{% endif %}
+			{% if next_page %}<a class="next" href="/docs/{{ next_page.slug }}{{ suffix }}"><small>{% if is_it %}Successiva{% else %}Next{% endif %}</small>{{ next_page.title[lang] }}</a>{% endif %}
+		</nav>
+		<p class="tt-docs__foot text-muted">{% if is_it %}Qualcosa non è chiaro o non torna? <a href="/support">Scrivi al supporto</a>.{% else %}Something unclear or wrong? <a href="/support">Write to support</a>.{% endif %}</p>
+	</article>
+</div>
+<script>
+(function () {
+	var m = document.querySelector(".tt-docs__menu");
+	if (m && window.matchMedia("(max-width: 860px)").matches) m.removeAttribute("open");
+})();
+</script>
+{% endblock %}
