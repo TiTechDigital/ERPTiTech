@@ -73,6 +73,31 @@ class TestShipped(unittest.TestCase):
 		self.assertTrue(set(engine.WIZARD_INDUSTRY) <= offered, set(engine.WIZARD_INDUSTRY) - offered)
 
 
+class TestItalianCodes(unittest.TestCase):
+	def test_every_mode_of_payment_has_a_valid_sdi_code(self):
+		valid = set(engine.italian_payment_codes())
+		for t in engine.available():
+			for r in engine.load(t)["records"]:
+				if r["doctype"] == "Mode of Payment":
+					code = r["italy"]["mode_of_payment_code"]
+					self.assertIn(code, valid, f"{t}: {r['fields']['mode_of_payment']}")
+	def test_codes_make_sense(self):
+		want = {"Bank transfer": "MP05", "Cash payment": "MP01", "Ri.Ba. (bank collection)": "MP12", "Bank cheque": "MP02", "SEPA direct debit": "MP19", "Debit or credit card": "MP08"}
+		for r in engine.load("wholesale")["records"]:
+			if r["doctype"] == "Mode of Payment":
+				self.assertTrue(r["italy"]["mode_of_payment_code"].startswith(want[r["fields"]["mode_of_payment"]["en"]]))
+	def test_validator_rejects_bad_italian_data(self):
+		t = copy.deepcopy(engine.load("wholesale"))
+		m = next(r for r in t["records"] if r["doctype"] == "Mode of Payment")
+		m["italy"]["mode_of_payment_code"] = "MP99-Inventato"
+		self.assertIn("non e' un codice valido", " | ".join(engine.validate(t)))
+		m["italy"] = {"altro_campo": "x"}
+		self.assertIn("non previsto", " | ".join(engine.validate(t)))
+	def test_plan_carries_italian_fields(self):
+		plan = engine.plan(engine.load("retail"), "it", lambda *a: False)
+		self.assertTrue(all(rec["italy"] for _, dt, _, rec in plan if dt == "Mode of Payment"))
+
+
 class TestValidatorCatchesMistakes(unittest.TestCase):
 	"""Il validatore deve davvero scoprire gli errori: si introducono apposta."""
 
@@ -183,6 +208,19 @@ class TestPlanning(unittest.TestCase):
 		# valore gia' uguale a quello del modello: nessuna modifica
 		same = lambda dt, f: tpl["settings"][dt][f] if f in tpl["settings"].get(dt, {}) else defaults(dt, f)
 		self.assertEqual(engine.plan_settings(tpl, "it", same, defaults), [])
+
+	def test_first_run_applies_everything_even_over_wizard_values(self):
+		tpl = engine.load("wholesale")
+		defaults = lambda dt, f: None
+		# stato dopo il wizard reale (FIFO, "No" scritti dal wizard): al primo avvio il modello li cambia
+		after_wizard = lambda dt, f: {"valuation_method": "FIFO", "so_required": "No", "dn_required": "No"}.get(f)
+		got = {(c[0], c[1]): c[2] for c in engine.plan_settings(tpl, "it", after_wizard, defaults, fresh=True)}
+		self.assertEqual(got[("Stock Settings", "valuation_method")], "Moving Average")
+		self.assertEqual(got[("Selling Settings", "so_required")], "Yes")
+		# su un sito in uso gli stessi valori NON si toccano (non si distingue la scelta dal default del wizard)
+		kept = [c[1] for c in engine.plan_settings(tpl, "it", after_wizard, defaults)]
+		self.assertNotIn("valuation_method", kept)
+		self.assertNotIn("so_required", kept)
 
 	def test_language_pick(self):
 		self.assertEqual(engine.pick_language("it"), "it")

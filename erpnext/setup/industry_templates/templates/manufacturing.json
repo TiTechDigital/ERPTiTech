@@ -317,6 +317,9 @@
     },
     "type": "Bank",
     "enabled": 1
+   },
+   "italy": {
+    "mode_of_payment_code": "MP05-Bonifico"
    }
   },
   {
@@ -328,6 +331,9 @@
     },
     "type": "Cash",
     "enabled": 1
+   },
+   "italy": {
+    "mode_of_payment_code": "MP01-Contanti"
    }
   },
   {
@@ -339,6 +345,9 @@
     },
     "type": "Bank",
     "enabled": 1
+   },
+   "italy": {
+    "mode_of_payment_code": "MP08-Carta di pagamento"
    }
   },
   {
@@ -350,6 +359,9 @@
     },
     "type": "Bank",
     "enabled": 1
+   },
+   "italy": {
+    "mode_of_payment_code": "MP12-RIBA"
    }
   },
   {
@@ -361,6 +373,9 @@
     },
     "type": "Bank",
     "enabled": 1
+   },
+   "italy": {
+    "mode_of_payment_code": "MP02-Assegno"
    }
   },
   {
@@ -372,6 +387,9 @@
     },
     "type": "Bank",
     "enabled": 1
+   },
+   "italy": {
+    "mode_of_payment_code": "MP19-SEPA Direct Debit"
    }
   },
   {

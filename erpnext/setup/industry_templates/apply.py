@@ -16,7 +16,7 @@ def _doc_name(doctype, name, abbr):
 	return f"{name} - {abbr}" if doctype == "Warehouse" else name
 
 
-def apply_template(template_id: str, company: str, language: str | None = None) -> dict:
+def apply_template(template_id: str, company: str, language: str | None = None, fresh: bool = False) -> dict:
 	"""Ritorna {'created': [...], 'skipped': [...], 'failed': [(doctype, nome, errore)], 'settings': [...]}."""
 	template = engine.load(template_id)
 	errors = engine.validate(template)
@@ -39,6 +39,10 @@ def apply_template(template_id: str, company: str, language: str | None = None) 
 			values.setdefault("parent_warehouse", root_wh)
 		if dt == "Price List":
 			values["currency"] = currency
+		meta = frappe.get_meta(dt)
+		for fname, value in (rec.get("italy") or {}).items():
+			if meta.has_field(fname):  # campo personalizzato dei siti italiani: altrove non esiste
+				values[fname] = value
 		if dt == "Operation":
 			values["__newname"] = name
 		for table, rows in rec["children"].items():
@@ -55,6 +59,7 @@ def apply_template(template_id: str, company: str, language: str | None = None) 
 		template, lang,
 		current=lambda dt, f: frappe.db.get_single_value(dt, f),
 		defaults=lambda dt, f: engine.meta(dt)["fields"][f].get("default"),
+		fresh=fresh,
 	)
 	for dt, field, value in changes:
 		frappe.db.set_single_value(dt, field, value)
@@ -85,6 +90,6 @@ def setup_wizard_stage(args):  # nosemgrep
 		template_id = engine.template_for_industry((args or {}).get("persona_industry")) or (args or {}).get("industry_template")
 		if not template_id or template_id not in engine.available():
 			return
-		apply_template(template_id, args.get("company_name"), args.get("language"))
+		apply_template(template_id, args.get("company_name"), args.get("language"), fresh=True)
 	except Exception:
 		frappe.log_error(title="Industry template could not be applied")

@@ -160,6 +160,21 @@ def _names(template, lang):
 	return known
 
 
+def italian_payment_codes():
+	"""Codici SDI dei metodi di pagamento, letti da regional/italy/__init__.py (unica fonte)."""
+	import ast
+
+	with open(os.path.join(APP_ROOT, "regional", "italy", "__init__.py"), encoding="utf-8") as fh:
+		for node in ast.parse(fh.read()).body:
+			if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "mode_of_payment_codes":
+				return ast.literal_eval(node.value)
+	raise TemplateError("mode_of_payment_codes non trovato in regional/italy")
+
+
+# campi presenti solo sui siti italiani (campi personalizzati): DocType -> campo -> funzione che elenca i valori ammessi
+ITALY_FIELDS = {"Mode of Payment": {"mode_of_payment_code": italian_payment_codes}}
+
+
 def validate(template) -> list:
 	"""Elenco di errori (vuoto = modello valido). Controlla entrambe le lingue."""
 	errs = []
@@ -185,6 +200,12 @@ def validate(template) -> list:
 			except TemplateError as e:
 				errs.append(f"{where}: {e}")
 				continue
+			for fname, value in (rec.get("italy") or {}).items():
+				allowed = ITALY_FIELDS.get(dt, {}).get(fname)
+				if allowed is None:
+					errs.append(f"{where}: campo italiano '{fname}' non previsto")
+				elif value not in allowed():
+					errs.append(f"{where}: {fname}={value!r} non e' un codice valido")
 			fields = resolve(rec.get("fields", {}), lang)
 			nf = NAME_FIELD[dt]
 			name = fields.get(nf)
@@ -263,7 +284,7 @@ def _template_rules(template, lang):
 
 def ordered_records(template, lang):
 	"""Record risolti nella lingua, ordinati per dipendenza di DocType (stabile all'interno)."""
-	recs = [dict(doctype=r["doctype"], fields=resolve(r.get("fields", {}), lang), children=resolve(r.get("children", {}), lang)) for r in template["records"]]
+	recs = [dict(doctype=r["doctype"], fields=resolve(r.get("fields", {}), lang), children=resolve(r.get("children", {}), lang), italy=dict(r.get("italy", {}))) for r in template["records"]]
 	return sorted(recs, key=lambda r: ORDER.index(r["doctype"]))
 
 
@@ -276,14 +297,17 @@ def plan(template, lang, exists):
 	return out
 
 
-def plan_settings(template, lang, current, defaults):
-	"""Impostazioni da applicare: solo dove il valore attuale e' ancora quello predefinito (non si sovrascrive la scelta di una persona).
+def plan_settings(template, lang, current, defaults, fresh=False):
+	"""Impostazioni da applicare. Su un sito in uso: solo dove il valore e' ancora quello predefinito del sistema
+	(non si sovrascrive la scelta di una persona). Con `fresh=True` (wizard di primo avvio) si applica tutto: il wizard
+	scrive di suo alcuni valori (FIFO, ordine cliente "No") che non sono una scelta; provato su un sito reale.
 	`current(doctype, field)`, `defaults(doctype, field)`."""
 	changes = []
 	for dt, values in template.get("settings", {}).items():
 		for fname, value in resolve(values, lang).items():
 			cur, dflt = current(dt, fname), defaults(dt, fname)
-			if cur in (None, "") or str(cur) == str(dflt if dflt is not None else ""):
+			untouched = cur in (None, "") or str(cur) == str(dflt if dflt is not None else "")
+			if fresh or untouched:
 				if str(cur) != str(value):
 					changes.append((dt, fname, value))
 	return changes

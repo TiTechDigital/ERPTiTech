@@ -294,6 +294,176 @@ class TestBuildRows(unittest.TestCase):
 		self.assertEqual({i["name"] for i in v["items"]}, {"Art A", "Solo nome"})
 
 
+class TestHoldAdvancesLedger(unittest.TestCase):
+	def test_held_invoices_are_not_late_or_due(self):
+		rows = [dict(row("S", "H1", "2026-11-01", "100"), on_hold=True), dict(row("S", "H2", "2026-11-01", "50"), on_hold=True, release_date="2026-12-01"),
+			dict(row("S", "H3", "2026-11-01", "10"), on_hold=True, release_date="2026-12-31"), row("S", "N1", "2026-12-01", "7")]
+		p = a.position(rows, TODAY)
+		# H2: sblocco gia' passato -> non e' piu' bloccata; H1 e H3 lo sono
+		self.assertEqual((p["held_total"], p["held_docs"]), (Dec("110"), 2))
+		self.assertEqual(p["overdue_total"], Dec("57"))        # H2 (50) + N1 (7)
+		self.assertEqual(p["total"], Dec("167"))
+		self.assertEqual(p["not_due_total"], Dec("0"))
+		self.assertEqual(p["parties"][0]["overdue"], Dec("57"))
+		self.assertEqual(p["worst"]["voucher"], "H2")
+		line = a.answer_owe(rows, TODAY, "it", "€")["lines"]
+		self.assertTrue(any("bloccati" in l and "110,00 €" in l for l in line))
+
+	def test_hold_flags_travel_from_invoices(self):
+		inv = [{"name": "I1", "supplier": "S", "due_date": "2026-11-01", "outstanding_amount": "5", "conversion_rate": 1, "on_hold": 1, "release_date": None}]
+		self.assertEqual(a.position(a.build_open_rows(inv, [], "supplier"), TODAY)["held_total"], Dec("5"))
+
+	def test_advances_separate_from_credit_notes(self):
+		rows = PAY + a.build_advance_rows([{"name": "PE1", "supplier": "Verdi", "unallocated_amount": "120", "exchange_rate": "0.5"}, {"name": "PE2", "supplier": "X", "unallocated_amount": "0"}], "supplier")
+		p = a.position(rows, TODAY)
+		self.assertEqual((p["advances_total"], p["credits_total"]), (Dec("60.00"), Dec("250.00")))
+		self.assertEqual(p["total"], Dec("4500.50"))
+		self.assertEqual(p["net_by_party"]["Verdi"], Dec("940.00"))      # 300+700-60
+		self.assertTrue(any("anticipi" in l for l in a.answer_owe(rows, TODAY, "it")["lines"]))
+
+	def test_ledger_gap(self):
+		p = a.position(PAY, TODAY)
+		gl = {"Rossi Srl": Dec("1500.50"), "Bianchi SpA": Dec("2000"), "Verdi": Dec("1000"), "Neri": Dec("-250"), "Solo mastro": Dec("40")}
+		gaps = a.gap_with_ledger(p, gl)
+		self.assertEqual([(g["party"], g["difference"]) for g in gaps], [("Solo mastro", Dec("40.00"))])   # Verdi: 1000 = 300+700
+		line = a.answer_owe(PAY, TODAY, "it", "€", gl=gl)["lines"][-1]
+		self.assertIn("libro mastro", line)
+		self.assertIn("Solo mastro 40,00 €", line)
+		self.assertFalse(any("libro mastro" in l for l in a.answer_owe(PAY, TODAY, "it", gl={"Rossi Srl": Dec("1500.50"), "Bianchi SpA": Dec("2000"), "Verdi": Dec("1000"), "Neri": Dec("-250")})["lines"]))
+		self.assertEqual(a.gap_with_ledger(p, {})[0]["difference"], Dec("-2000.00"))  # senza mastro: tutte le fatture "non tornano"
+
+	def test_gl_balances_sign(self):
+		entries = [{"party": "C", "debit": "100", "credit": "0"}, {"party": "C", "debit": "0", "credit": "30"}, {"party": None, "debit": "5", "credit": "0"}]
+		self.assertEqual(a.gl_balances(entries, 1), {"C": Dec("70.00")})
+		self.assertEqual(a.gl_balances(entries, -1), {"C": Dec("-70.00")})
+
+
+class TestPeriodsEntitiesTypos(unittest.TestCase):
+	def test_periods(self):
+		d = date
+		cases = {
+			"vendite di novembre": (d(2026, 11, 1), d(2026, 11, 30)), "in marzo": (d(2026, 3, 1), d(2026, 3, 31)), "a dicembre": (d(2026, 12, 1), d(2026, 12, 31)),
+			"novembre 2025": (d(2025, 11, 1), d(2025, 11, 30)), "sales in february": (d(2026, 2, 1), d(2026, 2, 28)),
+			"ieri": (d(2026, 12, 9), d(2026, 12, 9)), "oggi": (TODAY, TODAY), "last 7 days": (d(2026, 12, 4), TODAY), "ultimi 30 giorni": (d(2026, 11, 11), TODAY),
+			"ultime 2 settimane": (d(2026, 11, 27), TODAY), "questa settimana": (d(2026, 12, 7), TODAY), "settimana scorsa": (d(2026, 11, 30), d(2026, 12, 6)),
+			"questo mese": (d(2026, 12, 1), TODAY), "mese scorso": (d(2026, 11, 1), d(2026, 11, 30)), "last month": (d(2026, 11, 1), d(2026, 11, 30)),
+			"quest'anno": (d(2026, 1, 1), TODAY), "this year": (d(2026, 1, 1), TODAY), "anno scorso": (d(2025, 1, 1), d(2025, 12, 31)),
+			"trimestre scorso": (d(2026, 7, 1), d(2026, 9, 30)), "this quarter": (d(2026, 10, 1), TODAY),
+		}
+		for q, want in cases.items():
+			with self.subTest(q):
+				self.assertEqual(a.parse_period(q, TODAY), want)
+		self.assertIsNone(a.parse_period("cosa devo pagare", TODAY))
+		self.assertIsNone(a.parse_period("ultimi 0 giorni", TODAY))
+
+	def test_future_month_means_last_year(self):
+		self.assertEqual(a.parse_period("vendite a gennaio", date(2026, 2, 1))[0], date(2026, 1, 1))
+		self.assertEqual(a.parse_period("vendite a dicembre", date(2026, 2, 1))[0], date(2025, 12, 1))   # dicembre non e' ancora arrivato
+		self.assertEqual(a.parse_period("febbraio 2024", TODAY), (date(2024, 2, 1), date(2024, 2, 29)))  # bisestile
+
+	def test_entities(self):
+		names = ["Rossi Srl", "Bianchi SpA", "Rossi Mario"]
+		self.assertEqual(a.find_entities("quanto devo a Bianchi?", names), ["Bianchi SpA"])
+		self.assertEqual(a.find_entities("quanto devo a Rossi Srl", names), ["Rossi Srl"])
+		self.assertEqual(a.find_entities("quanto devo a Rossi", names), [])           # ambiguo: due Rossi
+		self.assertEqual(a.find_entities("quanto devo a srl", names), [])             # parola generica
+		self.assertEqual(a.find_entities("cosa devo pagare", names), [])
+		self.assertEqual(a.find_entities("ROSSI MARIO??", names), ["Rossi Mario"])
+
+	def test_generic_words_never_identify_someone(self):
+		# "Cliente B" non esiste fra i nomi visibili: non si deve rispondere con "Cliente A"
+		self.assertEqual(a.find_entities("cosa mi deve Cliente B", ["Cliente A"]), [])
+		self.assertEqual(a.find_entities("cosa mi deve Cliente A", ["Cliente A"]), ["Cliente A"])   # nome intero: si
+		self.assertEqual(a.find_entities("vendite articolo", ["Articolo A"]), [])
+		self.assertEqual(a.find_entities("quanto devo ai fornitori", ["Fornitori Riuniti Srl"]), [])
+		self.assertEqual(a.find_entities("quanto devo a Riuniti", ["Fornitori Riuniti Srl"]), ["Fornitori Riuniti Srl"])
+
+	def test_typos(self):
+		for q, want in {"cosa devo pagre ai fornitoi": "owe", "chi e in ritrado": "late", "cosa si vendiet di piu": "selling", "cosa e in ritrdo": "late", "i clinti mi devono": "owed"}.items():
+			with self.subTest(q):
+				self.assertEqual(a.classify(q)[:1], [want])
+		self.assertEqual(a.classify("meteo domani a roma"), [])
+
+	def test_typo_fix_does_not_break_correct_words(self):
+		self.assertEqual(a._fix_typos("scade questa settimana"), "scade questa settimana")
+		self.assertEqual(a._fix_typos("rossi bianchi verdi"), "rossi bianchi verdi")
+
+
+class TestAskWithContext(unittest.TestCase):
+	DATA = {"payables": PAY, "receivables": REC, "sales": SALES}
+	NAMES = {"suppliers": ["Rossi Srl", "Bianchi SpA", "Verdi", "Neri"], "customers": ["Cliente A", "Cliente B", "C1", "C3"], "items": ["Articolo A", "Articolo D"]}
+
+	def ask(self, q, lang="it", **kw):
+		return a.ask(q, self.DATA, TODAY, lang, "€", (START, END), self.NAMES, **kw)
+
+	def test_how_much_do_i_owe_a_supplier(self):
+		r = self.ask("quanto devo a Rossi Srl?")
+		self.assertEqual(r["answers"][0]["id"], "party_owe")
+		self.assertEqual(r["answers"][0]["lines"][0], "A Rossi Srl devi 1.500,50 €.")
+		self.assertIn("1.500,50 € sono già scaduti (2 documenti).", r["answers"][0]["lines"])
+		self.assertIn("scaduti da 39 giorni", " ".join(r["answers"][0]["lines"]))
+		self.assertEqual(len(r["answers"]), 1)
+
+	def test_supplier_with_upcoming_due_date(self):
+		r = self.ask("cosa devo a Bianchi")
+		self.assertEqual(r["answers"][0]["lines"][-1], "Prossima scadenza: 2.000,00 € il 15/12/2026.")
+
+	def test_customer_owes(self):
+		r = self.ask("cosa mi deve Cliente B?")
+		self.assertEqual(r["answers"][0]["id"], "party_owed")
+		self.assertEqual(r["answers"][0]["lines"][0], "Cliente B ti deve 900,00 €.")
+
+	def test_party_with_nothing(self):
+		self.assertEqual(self.ask("quanto devo a Neri")["answers"][0]["lines"], ["Non devi niente a Neri."])
+
+	def test_sales_of_item_in_named_period(self):
+		r = self.ask("quanto ho venduto di Articolo A a novembre", )
+		ans = r["answers"][0]
+		self.assertEqual(ans["id"], "sales_item")
+		self.assertEqual(ans["lines"][0], "Periodo: dal 01/11/2026 al 30/11/2026.")
+		self.assertIn("hai venduto 100,00 € (2 pezzi)", ans["lines"][1])
+		self.assertEqual(r["period"], ["2026-11-01", "2026-11-30"])
+
+	def test_sales_to_customer_and_general_with_period(self):
+		self.assertEqual(self.ask("vendite a C3 questo mese")["answers"][0]["id"], "sales_customer")
+		g = self.ask("cosa si vende ultimi 30 giorni")["answers"][0]
+		self.assertEqual(g["id"], "selling")
+		self.assertTrue(g["lines"][0].startswith("Nel periodo hai venduto"))
+
+	def test_item_without_sales_in_period(self):
+		self.assertEqual(self.ask("vendite Articolo D a ottobre")["answers"][0]["lines"][1], "Di Articolo D non hai venduto niente nel periodo.")
+
+	def test_period_overrides_default_for_dashboard_style_question(self):
+		r = self.ask("cosa si vende a novembre")
+		self.assertEqual(r["period"], ["2026-11-01", "2026-11-30"])
+		self.assertIn("480,00 €", r["answers"][0]["lines"][0])
+
+	def test_english(self):
+		r = self.ask("how much do I owe Rossi Srl", "en")
+		self.assertEqual(r["answers"][0]["lines"][0], "You owe Rossi Srl 1,500.50 €.")
+
+	def test_still_general_questions_and_unknown(self):
+		self.assertEqual(self.ask("cosa devo pagare")["answers"][0]["id"], "owe")
+		self.assertFalse(self.ask("che tempo fa")["understood"])
+		self.assertFalse(self.ask("")["understood"])
+		self.assertFalse(a.ask(None, {}, TODAY)["understood"])
+
+	def test_late_on_one_side_only(self):
+		r = self.ask("quali fornitori sono in ritardo?")
+		self.assertEqual([x["id"] for x in r["answers"]], ["late_owe"])
+		self.assertEqual(r["answers"][0]["lines"][0], "Da pagare in ritardo: 1.800,50 € a 2 fornitori.")
+		r = self.ask("clienti in ritardo")
+		self.assertEqual(r["answers"][0]["id"], "late_owed")
+		self.assertEqual(r["answers"][0]["lines"][0], "Da incassare in ritardo: 1.000,00 € da 2 clienti.")
+		r = a.ask("clienti in ritardo", {"receivables": []}, TODAY, "it")
+		self.assertEqual(r["answers"][0]["lines"], ["Nessun incasso è in ritardo."])
+		self.assertEqual(self.ask("cosa è in ritardo")["answers"][0]["id"], "late")   # senza parte: tutte e due
+
+	def test_ledger_passed_through(self):
+		r = self.ask("cosa devo pagare", gl={"payables": {"Rossi Srl": Dec("1500.50"), "Bianchi SpA": Dec("2000"), "Verdi": Dec("1000"), "Neri": Dec("-250"), "Fantasma": Dec("10")}})
+		self.assertTrue(any("libro mastro" in l for l in r["answers"][0]["lines"]))
+
+
 class TestDashboard(unittest.TestCase):
 	def test_all_cards(self):
 		d = a.dashboard({"payables": PAY, "receivables": REC, "sales": SALES}, TODAY, START, END, "it", "€")
