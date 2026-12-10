@@ -334,10 +334,6 @@ frappe.help.help_links["Form/Request for Quotation"] = [
 		label: "Request for Quotation",
 		url: docsUrl + "user/manual/en/request-for-quotation",
 	},
-	{
-		label: "RFQ Video",
-		url: docsUrl + "user/videos/learn/request-for-quotation.html",
-	},
 ];
 
 frappe.help.help_links["Form/Supplier Quotation"] = [
