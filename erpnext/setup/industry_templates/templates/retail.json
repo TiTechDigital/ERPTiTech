@@ -1,0 +1,362 @@
+{
+ "id": "retail",
+ "version": 1,
+ "title": {
+  "it": "Negozio al dettaglio",
+  "en": "Retail shop"
+ },
+ "description": {
+  "it": "Per negozi con cassa: listino pubblico e fidelity, taglie e colori, magazzino di negozio e retro, pagamenti con carta e contanti, senza ordini obbligatori.",
+  "en": "For shops with a till: public and loyalty price lists, sizes and colours, shop-floor and back-room warehouses, card and cash payments, no mandatory orders."
+ },
+ "settings": {
+  "Stock Settings": {
+   "valuation_method": "Moving Average",
+   "allow_negative_stock": 0,
+   "auto_insert_price_list_rate_if_missing": 1,
+   "show_barcode_field": 1
+  },
+  "Selling Settings": {
+   "so_required": "No",
+   "dn_required": "No"
+  },
+  "Accounts Settings": {
+   "check_supplier_invoice_uniqueness": 1
+  }
+ },
+ "records": [
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Articoli in vendita",
+     "en": "Items for sale"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Accessori",
+     "en": "Accessories"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Articoli da regalo",
+     "en": "Gift items"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Materiale di consumo del negozio",
+     "en": "Shop supplies"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Clienti fidelity",
+     "en": "Loyalty customers"
+    }
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Aziende",
+     "en": "Businesses"
+    }
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino pubblico",
+     "en": "Public price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino fidelity",
+     "en": "Loyalty price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Pezzo",
+     "en": "Piece"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Confezione",
+     "en": "Pack"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "Item Attribute",
+   "fields": {
+    "attribute_name": {
+     "it": "Taglia",
+     "en": "Size"
+    }
+   },
+   "children": {
+    "item_attribute_values": [
+     {
+      "attribute_value": {
+       "it": "Piccola",
+       "en": "Small"
+      },
+      "abbr": "S"
+     },
+     {
+      "attribute_value": {
+       "it": "Media",
+       "en": "Medium"
+      },
+      "abbr": "M"
+     },
+     {
+      "attribute_value": {
+       "it": "Grande",
+       "en": "Large"
+      },
+      "abbr": "L"
+     },
+     {
+      "attribute_value": {
+       "it": "Extra large",
+       "en": "Extra large"
+      },
+      "abbr": "XL"
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Item Attribute",
+   "fields": {
+    "attribute_name": {
+     "it": "Colore",
+     "en": "Colour"
+    }
+   },
+   "children": {
+    "item_attribute_values": [
+     {
+      "attribute_value": {
+       "it": "Nero",
+       "en": "Black"
+      },
+      "abbr": "NER"
+     },
+     {
+      "attribute_value": {
+       "it": "Bianco",
+       "en": "White"
+      },
+      "abbr": "BIA"
+     },
+     {
+      "attribute_value": {
+       "it": "Blu",
+       "en": "Blue"
+      },
+      "abbr": "BLU"
+     },
+     {
+      "attribute_value": {
+       "it": "Rosso",
+       "en": "Red"
+      },
+      "abbr": "ROS"
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Negozio",
+     "en": "Shop floor"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Magazzino retro",
+     "en": "Back room"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Resi e cambi",
+     "en": "Returns and exchanges"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Bonifico bancario",
+     "en": "Bank transfer"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Contanti",
+     "en": "Cash payment"
+    },
+    "type": "Cash",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Carta di credito o debito",
+     "en": "Debit or credit card"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Ri.Ba.",
+     "en": "Ri.Ba. (bank collection)"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Assegno bancario",
+     "en": "Bank cheque"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Addebito diretto SEPA",
+     "en": "SEPA direct debit"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 0
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "Pagamento alla conferma",
+       "en": "Payment on confirmation"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 0
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Terms and Conditions",
+   "fields": {
+    "title": {
+     "it": "Condizioni generali di vendita (esempio)",
+     "en": "General terms of sale (sample)"
+    },
+    "selling": 1,
+    "buying": 0,
+    "terms": {
+     "it": "<p><i>Testo di esempio: da far verificare al proprio consulente prima dell'uso.</i></p><ol><li>Offerta valida 30 giorni dalla data di emissione.</li><li>Pagamento secondo i termini indicati in fattura.</li><li>I tempi di consegna sono indicativi.</li><li>Eventuali contestazioni vanno comunicate per iscritto entro 8 giorni dal ricevimento.</li></ol>",
+     "en": "<p><i>Sample text: have it reviewed by your adviser before use.</i></p><ol><li>Offer valid for 30 days from issue date.</li><li>Payment according to the terms shown on the invoice.</li><li>Delivery times are indicative.</li><li>Any complaint must be notified in writing within 8 days of receipt.</li></ol>"
+    }
+   }
+  }
+ ]
+}

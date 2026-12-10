@@ -1,0 +1,575 @@
+{
+ "id": "manufacturing",
+ "version": 1,
+ "title": {
+  "it": "Produzione",
+  "en": "Manufacturing"
+ },
+ "description": {
+  "it": "Per chi produce: magazzini per materie prime, semilavorati, prodotti finiti e scarti, gruppi di articoli per distinta base, reparti e lavorazioni di base, consumo materiali da distinta base.",
+  "en": "For manufacturers: warehouses for raw materials, work in progress, finished goods and scrap, item groups for bills of materials, basic workstations and operations, material consumption from the bill of materials."
+ },
+ "settings": {
+  "Stock Settings": {
+   "valuation_method": "Moving Average",
+   "allow_negative_stock": 0,
+   "enable_stock_reservation": 1
+  },
+  "Manufacturing Settings": {
+   "backflush_raw_materials_based_on": "BOM",
+   "enable_operations_and_job_cards": 1,
+   "update_bom_costs_automatically": 1
+  },
+  "Buying Settings": {
+   "backflush_raw_materials_of_subcontract_based_on": "BOM",
+   "po_required": "Yes"
+  },
+  "Accounts Settings": {
+   "check_supplier_invoice_uniqueness": 1
+  }
+ },
+ "records": [
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Materie prime",
+     "en": "Raw materials"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Semilavorati",
+     "en": "Semi-finished goods"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Prodotti finiti",
+     "en": "Finished goods"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Componenti acquistati",
+     "en": "Purchased components"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Imballaggi",
+     "en": "Packaging"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Materiali di consumo",
+     "en": "Consumables"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Lavorazioni esterne",
+     "en": "Outsourced processing"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Clienti industriali",
+     "en": "Industrial customers"
+    }
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Rivenditori",
+     "en": "Resellers"
+    }
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino prodotti finiti",
+     "en": "Finished goods price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Pezzo",
+     "en": "Piece"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Confezione",
+     "en": "Pack"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Rotolo",
+     "en": "Roll"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Lastra",
+     "en": "Sheet"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Materie prime",
+     "en": "Raw materials"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Lavorazione in corso",
+     "en": "Work in progress"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Prodotti finiti",
+     "en": "Finished goods"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Scarti",
+     "en": "Scrap"
+    },
+    "is_rejected_warehouse": 1
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Conto lavoro",
+     "en": "Subcontracting"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Workstation",
+   "fields": {
+    "workstation_name": {
+     "it": "Reparto taglio",
+     "en": "Cutting area"
+    },
+    "production_capacity": 1
+   }
+  },
+  {
+   "doctype": "Workstation",
+   "fields": {
+    "workstation_name": {
+     "it": "Reparto assemblaggio",
+     "en": "Assembly area"
+    },
+    "production_capacity": 1
+   }
+  },
+  {
+   "doctype": "Workstation",
+   "fields": {
+    "workstation_name": {
+     "it": "Reparto collaudo e imballaggio",
+     "en": "Testing and packing area"
+    },
+    "production_capacity": 1
+   }
+  },
+  {
+   "doctype": "Operation",
+   "fields": {
+    "name": {
+     "it": "Taglio",
+     "en": "Cutting"
+    },
+    "workstation": {
+     "it": "Reparto taglio",
+     "en": "Cutting area"
+    }
+   }
+  },
+  {
+   "doctype": "Operation",
+   "fields": {
+    "name": {
+     "it": "Assemblaggio",
+     "en": "Assembly"
+    },
+    "workstation": {
+     "it": "Reparto assemblaggio",
+     "en": "Assembly area"
+    }
+   }
+  },
+  {
+   "doctype": "Operation",
+   "fields": {
+    "name": {
+     "it": "Collaudo",
+     "en": "Testing"
+    },
+    "workstation": {
+     "it": "Reparto collaudo e imballaggio",
+     "en": "Testing and packing area"
+    }
+   }
+  },
+  {
+   "doctype": "Operation",
+   "fields": {
+    "name": {
+     "it": "Imballaggio",
+     "en": "Packing"
+    },
+    "workstation": {
+     "it": "Reparto collaudo e imballaggio",
+     "en": "Testing and packing area"
+    }
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Bonifico bancario",
+     "en": "Bank transfer"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Contanti",
+     "en": "Cash payment"
+    },
+    "type": "Cash",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Carta di credito o debito",
+     "en": "Debit or credit card"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Ri.Ba.",
+     "en": "Ri.Ba. (bank collection)"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Assegno bancario",
+     "en": "Bank cheque"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Addebito diretto SEPA",
+     "en": "SEPA direct debit"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 0
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "30 giorni data fattura",
+     "en": "30 days from invoice date"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 30
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "60 giorni data fattura",
+     "en": "60 days from invoice date"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 60
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "90 giorni data fattura",
+     "en": "90 days from invoice date"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 90
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "30 giorni fine mese",
+     "en": "30 days end of month"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after the end of the invoice month",
+    "credit_days": 30
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "60 giorni fine mese",
+     "en": "60 days end of month"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after the end of the invoice month",
+    "credit_days": 60
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "Pagamento alla conferma",
+       "en": "Payment on confirmation"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 0
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "30 giorni data fattura",
+     "en": "30 days from invoice date"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "30 giorni data fattura",
+       "en": "30 days from invoice date"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 30
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "60 giorni data fattura",
+     "en": "60 days from invoice date"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "60 giorni data fattura",
+       "en": "60 days from invoice date"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 60
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "30 giorni fine mese",
+     "en": "30 days end of month"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "30 giorni fine mese",
+       "en": "30 days end of month"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after the end of the invoice month",
+      "credit_days": 30
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "60 giorni fine mese",
+     "en": "60 days end of month"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "60 giorni fine mese",
+       "en": "60 days end of month"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after the end of the invoice month",
+      "credit_days": 60
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Terms and Conditions",
+   "fields": {
+    "title": {
+     "it": "Condizioni generali di vendita (esempio)",
+     "en": "General terms of sale (sample)"
+    },
+    "selling": 1,
+    "buying": 0,
+    "terms": {
+     "it": "<p><i>Testo di esempio: da far verificare al proprio consulente prima dell'uso.</i></p><ol><li>Offerta valida 30 giorni dalla data di emissione.</li><li>Pagamento secondo i termini indicati in fattura.</li><li>I tempi di consegna sono indicativi.</li><li>Eventuali contestazioni vanno comunicate per iscritto entro 8 giorni dal ricevimento.</li></ol>",
+     "en": "<p><i>Sample text: have it reviewed by your adviser before use.</i></p><ol><li>Offer valid for 30 days from issue date.</li><li>Payment according to the terms shown on the invoice.</li><li>Delivery times are indicative.</li><li>Any complaint must be notified in writing within 8 days of receipt.</li></ol>"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "id": "ecommerce",
+ "version": 1,
+ "title": {
+  "it": "Commercio elettronico",
+  "en": "E-commerce"
+ },
+ "description": {
+  "it": "Per chi vende online: listini web e marketplace, magazzino dedicato e resi, pagamenti con carta, PayPal e contrassegno, prenotazione automatica delle scorte per non vendere due volte lo stesso pezzo.",
+  "en": "For online sellers: web and marketplace price lists, dedicated and returns warehouses, card, PayPal and cash-on-delivery payments, automatic stock reservation so the same item is not sold twice."
+ },
+ "settings": {
+  "Stock Settings": {
+   "valuation_method": "Moving Average",
+   "allow_negative_stock": 0,
+   "enable_stock_reservation": 1,
+   "auto_reserve_stock": 1,
+   "auto_insert_price_list_rate_if_missing": 1
+  },
+  "Selling Settings": {
+   "so_required": "Yes",
+   "dn_required": "Yes"
+  },
+  "Accounts Settings": {
+   "check_supplier_invoice_uniqueness": 1
+  }
+ },
+ "records": [
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Catalogo online",
+     "en": "Online catalogue"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Imballaggi e spedizioni",
+     "en": "Packaging and shipping"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Clienti web",
+     "en": "Web customers"
+    }
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Clienti marketplace",
+     "en": "Marketplace customers"
+    }
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino web",
+     "en": "Web price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino marketplace",
+     "en": "Marketplace price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Pezzo",
+     "en": "Piece"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Confezione",
+     "en": "Pack"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Magazzino e-commerce",
+     "en": "E-commerce warehouse"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Resi e-commerce",
+     "en": "E-commerce returns"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Carta online",
+     "en": "Online card"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "PayPal",
+     "en": "PayPal"
+    },
+    "type": "General",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Contrassegno",
+     "en": "Cash on delivery"
+    },
+    "type": "Cash",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Bonifico bancario",
+     "en": "Bank transfer"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 0
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "Pagamento alla conferma",
+       "en": "Payment on confirmation"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 0
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Terms and Conditions",
+   "fields": {
+    "title": {
+     "it": "Condizioni generali di vendita (esempio)",
+     "en": "General terms of sale (sample)"
+    },
+    "selling": 1,
+    "buying": 0,
+    "terms": {
+     "it": "<p><i>Testo di esempio: da far verificare al proprio consulente prima dell'uso.</i></p><ol><li>Offerta valida 30 giorni dalla data di emissione.</li><li>Pagamento secondo i termini indicati in fattura.</li><li>I tempi di consegna sono indicativi.</li><li>Eventuali contestazioni vanno comunicate per iscritto entro 8 giorni dal ricevimento.</li></ol>",
+     "en": "<p><i>Sample text: have it reviewed by your adviser before use.</i></p><ol><li>Offer valid for 30 days from issue date.</li><li>Payment according to the terms shown on the invoice.</li><li>Delivery times are indicative.</li><li>Any complaint must be notified in writing within 8 days of receipt.</li></ol>"
+    }
+   }
+  }
+ ]
+}

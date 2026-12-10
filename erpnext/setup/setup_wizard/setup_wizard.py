@@ -33,6 +33,17 @@ def get_setup_stages(args=None):  # nosemgrep
 			],
 		},
 		{
+			"status": _("Applying your industry template"),
+			"fail_msg": _("We couldn't apply the industry template"),
+			"tasks": [
+				{
+					"fn": stage_industry_template,
+					"args": args,
+					"fail_msg": _("We couldn't apply the industry template"),
+				}
+			],
+		},
+		{
 			"status": _("Personalizing your setup"),
 			"fail_msg": _("We couldn't personalize your setup"),
 			"tasks": [
@@ -77,6 +88,12 @@ def capture_user_persona(args):  # nosemgrep
 
 def stage_fixtures(args):  # nosemgrep
 	fixtures.install(args.get("country"))
+
+
+def stage_industry_template(args):  # nosemgrep
+	from erpnext.setup.industry_templates.apply import setup_wizard_stage
+
+	setup_wizard_stage(args)
 
 
 def setup_company(args):  # nosemgrep

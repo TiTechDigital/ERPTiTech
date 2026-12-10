@@ -1,0 +1,477 @@
+{
+ "id": "food",
+ "version": 1,
+ "title": {
+  "it": "Alimentare e bevande",
+  "en": "Food and beverage"
+ },
+ "description": {
+  "it": "Per chi tratta prodotti alimentari: celle per secco, freddo e surgelati, prelievo per scadenza, gruppi per tipo di conservazione. Ricorda di attivare lotto e scadenza sugli articoli.",
+  "en": "For food businesses: dry, chilled and frozen storage, picking by expiry, groups by storage type. Remember to enable batch and expiry on items."
+ },
+ "settings": {
+  "Stock Settings": {
+   "valuation_method": "FIFO",
+   "allow_negative_stock": 0,
+   "pick_serial_and_batch_based_on": "Expiry",
+   "enable_stock_reservation": 1
+  },
+  "Selling Settings": {
+   "so_required": "No"
+  },
+  "Accounts Settings": {
+   "check_supplier_invoice_uniqueness": 1
+  }
+ },
+ "records": [
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Prodotti freschi",
+     "en": "Fresh products"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Prodotti secchi",
+     "en": "Dry goods"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Surgelati",
+     "en": "Frozen goods"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Bevande",
+     "en": "Beverages"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Item Group",
+   "fields": {
+    "item_group_name": {
+     "it": "Imballaggi alimentari",
+     "en": "Food packaging"
+    },
+    "is_group": 0,
+    "parent_item_group": "All Item Groups"
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Ristorazione",
+     "en": "Catering"
+    }
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Negozi alimentari",
+     "en": "Food shops"
+    }
+   }
+  },
+  {
+   "doctype": "Customer Group",
+   "fields": {
+    "customer_group_name": {
+     "it": "Grande distribuzione",
+     "en": "Large retail chains"
+    }
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino ristorazione",
+     "en": "Catering price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Price List",
+   "fields": {
+    "price_list_name": {
+     "it": "Listino negozi",
+     "en": "Shops price list"
+    },
+    "selling": 1,
+    "buying": 0,
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Cartone",
+     "en": "Carton"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Confezione",
+     "en": "Pack"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Pezzo",
+     "en": "Piece"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "UOM",
+   "fields": {
+    "uom_name": {
+     "it": "Bottiglia",
+     "en": "Bottle"
+    },
+    "must_be_whole_number": 1
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Magazzino secco",
+     "en": "Dry store"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Cella frigo",
+     "en": "Cold room"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Cella surgelati",
+     "en": "Freezer room"
+    },
+    "is_rejected_warehouse": 0
+   }
+  },
+  {
+   "doctype": "Warehouse",
+   "fields": {
+    "warehouse_name": {
+     "it": "Scarti e prodotti scaduti",
+     "en": "Waste and expired goods"
+    },
+    "is_rejected_warehouse": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Bonifico bancario",
+     "en": "Bank transfer"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Contanti",
+     "en": "Cash payment"
+    },
+    "type": "Cash",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Carta di credito o debito",
+     "en": "Debit or credit card"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Ri.Ba.",
+     "en": "Ri.Ba. (bank collection)"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Assegno bancario",
+     "en": "Bank cheque"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Mode of Payment",
+   "fields": {
+    "mode_of_payment": {
+     "it": "Addebito diretto SEPA",
+     "en": "SEPA direct debit"
+    },
+    "type": "Bank",
+    "enabled": 1
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 0
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "30 giorni data fattura",
+     "en": "30 days from invoice date"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 30
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "60 giorni data fattura",
+     "en": "60 days from invoice date"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 60
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "90 giorni data fattura",
+     "en": "90 days from invoice date"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after invoice date",
+    "credit_days": 90
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "30 giorni fine mese",
+     "en": "30 days end of month"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after the end of the invoice month",
+    "credit_days": 30
+   }
+  },
+  {
+   "doctype": "Payment Term",
+   "fields": {
+    "payment_term_name": {
+     "it": "60 giorni fine mese",
+     "en": "60 days end of month"
+    },
+    "invoice_portion": 100,
+    "due_date_based_on": "Day(s) after the end of the invoice month",
+    "credit_days": 60
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "Pagamento alla conferma",
+     "en": "Payment on confirmation"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "Pagamento alla conferma",
+       "en": "Payment on confirmation"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 0
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "30 giorni data fattura",
+     "en": "30 days from invoice date"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "30 giorni data fattura",
+       "en": "30 days from invoice date"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 30
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "60 giorni data fattura",
+     "en": "60 days from invoice date"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "60 giorni data fattura",
+       "en": "60 days from invoice date"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after invoice date",
+      "credit_days": 60
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "30 giorni fine mese",
+     "en": "30 days end of month"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "30 giorni fine mese",
+       "en": "30 days end of month"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after the end of the invoice month",
+      "credit_days": 30
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Payment Terms Template",
+   "fields": {
+    "template_name": {
+     "it": "60 giorni fine mese",
+     "en": "60 days end of month"
+    }
+   },
+   "children": {
+    "terms": [
+     {
+      "payment_term": {
+       "it": "60 giorni fine mese",
+       "en": "60 days end of month"
+      },
+      "invoice_portion": 100,
+      "due_date_based_on": "Day(s) after the end of the invoice month",
+      "credit_days": 60
+     }
+    ]
+   }
+  },
+  {
+   "doctype": "Terms and Conditions",
+   "fields": {
+    "title": {
+     "it": "Condizioni generali di vendita (esempio)",
+     "en": "General terms of sale (sample)"
+    },
+    "selling": 1,
+    "buying": 0,
+    "terms": {
+     "it": "<p><i>Testo di esempio: da far verificare al proprio consulente prima dell'uso.</i></p><ol><li>Offerta valida 30 giorni dalla data di emissione.</li><li>Pagamento secondo i termini indicati in fattura.</li><li>I tempi di consegna sono indicativi.</li><li>Eventuali contestazioni vanno comunicate per iscritto entro 8 giorni dal ricevimento.</li></ol>",
+     "en": "<p><i>Sample text: have it reviewed by your adviser before use.</i></p><ol><li>Offer valid for 30 days from issue date.</li><li>Payment according to the terms shown on the invoice.</li><li>Delivery times are indicative.</li><li>Any complaint must be notified in writing within 8 days of receipt.</li></ol>"
+    }
+   }
+  }
+ ]
+}
