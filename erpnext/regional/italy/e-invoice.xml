@@ -133,12 +133,35 @@
         <Divisa>{{ doc.currency }}</Divisa>
         <Data>{{ doc.posting_date }}</Data>
         <Numero>{{ doc.unamended_name }}</Numero>
+        {%- for r in (doc.withholding_data.ritenute if doc.withholding_data else []) %}
+        <DatiRitenuta>
+          <TipoRitenuta>{{ r.tipo }}</TipoRitenuta>
+          <ImportoRitenuta>{{ r.importo }}</ImportoRitenuta>
+          <AliquotaRitenuta>{{ r.aliquota }}</AliquotaRitenuta>
+          <CausalePagamento>{{ r.causale }}</CausalePagamento>
+        </DatiRitenuta>
+        {%- endfor %}
         {%- if doc.stamp_duty %}
         <DatiBollo>
           <BolloVirtuale>SI</BolloVirtuale>
           <ImportoBollo>{{ format_float(doc.stamp_duty) }}</ImportoBollo>
         </DatiBollo>
         {%- endif %}
+        {%- for c in (doc.withholding_data.casse if doc.withholding_data else []) %}
+        <DatiCassaPrevidenziale>
+          <TipoCassa>{{ c.tipo }}</TipoCassa>
+          <AlCassa>{{ c.al_cassa }}</AlCassa>
+          <ImportoContributoCassa>{{ c.importo }}</ImportoContributoCassa>
+          <ImponibileCassa>{{ c.imponibile }}</ImponibileCassa>
+          <AliquotaIVA>{{ c.aliquota_iva }}</AliquotaIVA>
+          {%- if c.ritenuta %}
+          <Ritenuta>SI</Ritenuta>
+          {%- endif %}
+          {%- if c.natura %}
+          <Natura>{{ c.natura }}</Natura>
+          {%- endif %}
+        </DatiCassaPrevidenziale>
+        {%- endfor %}
         {%- if doc.discount_amount %}
           <ScontoMaggiorazione>
             {%- if doc.discount_amount > 0.0 %}

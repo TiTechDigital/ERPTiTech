@@ -1,0 +1,963 @@
+{
+    "country_code": "it",
+    "name": "Italia - Piano dei Conti Standard",
+    "tree": {
+        "Attivo": {
+            "account_number": "1",
+            "root_type": "Asset",
+            "is_group": 1,
+            "Crediti verso soci per versamenti ancora dovuti": {
+                "account_number": "100",
+                "Soci c/versamenti dovuti": {
+                    "account_number": "100.01",
+                    "account_type": "Receivable"
+                },
+                "is_group": 1
+            },
+            "Immobilizzazioni immateriali": {
+                "account_number": "110",
+                "Costi di impianto e ampliamento": {
+                    "account_number": "110.01",
+                    "account_type": "Fixed Asset"
+                },
+                "Costi di sviluppo": {
+                    "account_number": "110.02",
+                    "account_type": "Fixed Asset"
+                },
+                "Diritti di brevetto e utilizzazione opere dell'ingegno": {
+                    "account_number": "110.03",
+                    "account_type": "Fixed Asset"
+                },
+                "Concessioni, licenze e marchi": {
+                    "account_number": "110.04",
+                    "account_type": "Fixed Asset"
+                },
+                "Avviamento": {
+                    "account_number": "110.05",
+                    "account_type": "Fixed Asset"
+                },
+                "Software": {
+                    "account_number": "110.06",
+                    "account_type": "Fixed Asset"
+                },
+                "Immobilizzazioni immateriali in corso e acconti": {
+                    "account_number": "110.07",
+                    "account_type": "Capital Work in Progress"
+                },
+                "Fondo ammortamento immobilizzazioni immateriali": {
+                    "account_number": "110.90",
+                    "account_type": "Accumulated Depreciation"
+                },
+                "is_group": 1
+            },
+            "Immobilizzazioni materiali": {
+                "account_number": "120",
+                "Terreni e fabbricati": {
+                    "account_number": "120.01",
+                    "account_type": "Fixed Asset"
+                },
+                "Impianti e macchinari": {
+                    "account_number": "120.02",
+                    "account_type": "Fixed Asset"
+                },
+                "Attrezzature industriali e commerciali": {
+                    "account_number": "120.03",
+                    "account_type": "Fixed Asset"
+                },
+                "Mobili e arredi": {
+                    "account_number": "120.04",
+                    "account_type": "Fixed Asset"
+                },
+                "Macchine d'ufficio elettroniche": {
+                    "account_number": "120.05",
+                    "account_type": "Fixed Asset"
+                },
+                "Automezzi e autovetture": {
+                    "account_number": "120.06",
+                    "account_type": "Fixed Asset"
+                },
+                "Altri beni materiali": {
+                    "account_number": "120.07",
+                    "account_type": "Fixed Asset"
+                },
+                "Immobilizzazioni in corso": {
+                    "account_number": "120.08",
+                    "account_type": "Capital Work in Progress"
+                },
+                "Fondo ammortamento": {
+                    "account_number": "120.90",
+                    "account_type": "Accumulated Depreciation"
+                },
+                "is_group": 1
+            },
+            "Immobilizzazioni finanziarie": {
+                "account_number": "130",
+                "Partecipazioni in imprese controllate": {
+                    "account_number": "130.01",
+                    "account_type": "Fixed Asset"
+                },
+                "Partecipazioni in imprese collegate": {
+                    "account_number": "130.02",
+                    "account_type": "Fixed Asset"
+                },
+                "Crediti finanziari a lungo termine": {
+                    "account_number": "130.03",
+                    "account_type": "Fixed Asset"
+                },
+                "Depositi cauzionali attivi": {
+                    "account_number": "130.04",
+                    "account_type": "Fixed Asset"
+                },
+                "is_group": 1
+            },
+            "Rimanenze": {
+                "account_number": "200",
+                "Merce in magazzino": {
+                    "account_number": "200.01",
+                    "account_type": "Stock"
+                },
+                "Materie prime, sussidiarie e di consumo": {
+                    "account_number": "200.02",
+                    "account_type": "Stock"
+                },
+                "Prodotti in corso di lavorazione e semilavorati": {
+                    "account_number": "200.03",
+                    "account_type": "Stock"
+                },
+                "Prodotti finiti": {
+                    "account_number": "200.04",
+                    "account_type": "Stock"
+                },
+                "Acconti a fornitori su merci": {
+                    "account_number": "200.05",
+                    "account_type": "Current Asset"
+                },
+                "is_group": 1
+            },
+            "Crediti verso clienti": {
+                "account_number": "210",
+                "Debitori": {
+                    "account_number": "210.01",
+                    "account_type": "Receivable"
+                },
+                "Clienti Italia": {
+                    "account_number": "210.02",
+                    "account_type": "Receivable"
+                },
+                "Clienti UE": {
+                    "account_number": "210.03",
+                    "account_type": "Receivable"
+                },
+                "Clienti extra UE": {
+                    "account_number": "210.04",
+                    "account_type": "Receivable"
+                },
+                "Fatture da emettere": {
+                    "account_number": "210.05",
+                    "account_type": "Receivable"
+                },
+                "Effetti attivi e Ri.Ba. presentate": {
+                    "account_number": "210.06",
+                    "account_type": "Receivable"
+                },
+                "Fondo svalutazione crediti": {
+                    "account_number": "210.90",
+                    "account_type": "Current Asset"
+                },
+                "is_group": 1
+            },
+            "Crediti tributari e previdenziali": {
+                "account_number": "220",
+                "IVA a credito": {
+                    "account_number": "220.01",
+                    "account_type": "Tax"
+                },
+                "IVA sugli acquisti (detraibile)": {
+                    "account_number": "220.02",
+                    "account_type": "Tax"
+                },
+                "IVA c/liquidazione": {
+                    "account_number": "220.03",
+                    "account_type": "Tax"
+                },
+                "Erario c/acconto IVA": {
+                    "account_number": "220.04",
+                    "account_type": "Tax"
+                },
+                "Erario c/crediti d'imposta": {
+                    "account_number": "220.05",
+                    "account_type": "Current Asset"
+                },
+                "Erario c/acconti IRES e IRAP": {
+                    "account_number": "220.06",
+                    "account_type": "Tax"
+                },
+                "Erario c/ritenute subite": {
+                    "account_number": "220.07",
+                    "account_type": "Tax"
+                },
+                "Crediti verso INPS e INAIL": {
+                    "account_number": "220.08",
+                    "account_type": "Current Asset"
+                },
+                "Credito per bollo virtuale anticipato": {
+                    "account_number": "220.09",
+                    "account_type": "Current Asset"
+                },
+                "is_group": 1
+            },
+            "Altri crediti": {
+                "account_number": "230",
+                "Anticipi a fornitori": {
+                    "account_number": "230.01",
+                    "account_type": "Current Asset"
+                },
+                "Anticipi a dipendenti": {
+                    "account_number": "230.02",
+                    "account_type": "Current Asset"
+                },
+                "Crediti diversi": {
+                    "account_number": "230.03",
+                    "account_type": "Current Asset"
+                },
+                "Ratei e risconti attivi": {
+                    "account_number": "230.04",
+                    "account_type": "Current Asset"
+                },
+                "is_group": 1
+            },
+            "Disponibilità liquide": {
+                "account_number": "300",
+                "Banca c/c principale": {
+                    "account_number": "300.01",
+                    "account_type": "Bank"
+                },
+                "Banca c/c secondario": {
+                    "account_number": "300.02",
+                    "account_type": "Bank"
+                },
+                "Conto PayPal e istituti di pagamento": {
+                    "account_number": "300.03",
+                    "account_type": "Bank"
+                },
+                "Cassa contanti": {
+                    "account_number": "300.04",
+                    "account_type": "Cash"
+                },
+                "Assegni in cassa": {
+                    "account_number": "300.05",
+                    "account_type": "Cash"
+                },
+                "Carte di credito aziendali": {
+                    "account_number": "300.06",
+                    "account_type": "Bank"
+                },
+                "Registratore telematico - incassi da versare": {
+                    "account_number": "300.07",
+                    "account_type": "Cash"
+                },
+                "is_group": 1
+            },
+            "Conti transitori": {
+                "account_number": "310",
+                "Apertura temporanea": {
+                    "account_number": "310.01",
+                    "account_type": "Temporary"
+                },
+                "Merce ricevuta non fatturata": {
+                    "account_number": "310.02",
+                    "account_type": "Stock Received But Not Billed"
+                },
+                "Servizi ricevuti non fatturati": {
+                    "account_number": "310.03",
+                    "account_type": "Service Received But Not Billed"
+                },
+                "Merce consegnata non fatturata": {
+                    "account_number": "310.04",
+                    "account_type": "Stock Delivered But Not Billed"
+                },
+                "Cespiti ricevuti non fatturati": {
+                    "account_number": "310.05",
+                    "account_type": "Asset Received But Not Billed"
+                },
+                "is_group": 1
+            }
+        },
+        "Passivo": {
+            "account_number": "2",
+            "root_type": "Liability",
+            "is_group": 1,
+            "Debiti verso fornitori": {
+                "account_number": "400",
+                "Creditori": {
+                    "account_number": "400.01",
+                    "account_type": "Payable"
+                },
+                "Fornitori Italia": {
+                    "account_number": "400.02",
+                    "account_type": "Payable"
+                },
+                "Fornitori UE": {
+                    "account_number": "400.03",
+                    "account_type": "Payable"
+                },
+                "Fornitori extra UE": {
+                    "account_number": "400.04",
+                    "account_type": "Payable"
+                },
+                "Fatture da ricevere": {
+                    "account_number": "400.05",
+                    "account_type": "Payable"
+                },
+                "Acconti da clienti": {
+                    "account_number": "400.06",
+                    "account_type": "Payable"
+                },
+                "is_group": 1
+            },
+            "Debiti tributari": {
+                "account_number": "410",
+                "IVA a debito": {
+                    "account_number": "410.01",
+                    "account_type": "Tax"
+                },
+                "IVA sulle vendite": {
+                    "account_number": "410.02",
+                    "account_type": "Tax"
+                },
+                "IVA su acquisti con inversione contabile (reverse charge)": {
+                    "account_number": "410.03",
+                    "account_type": "Tax"
+                },
+                "IVA a debito da liquidazione periodica": {
+                    "account_number": "410.04",
+                    "account_type": "Tax"
+                },
+                "Erario c/ritenute da versare (lavoro autonomo)": {
+                    "account_number": "410.05",
+                    "account_type": "Tax"
+                },
+                "Erario c/ritenute da versare (lavoro dipendente)": {
+                    "account_number": "410.06",
+                    "account_type": "Tax"
+                },
+                "Erario c/ritenute da versare (provvigioni agenti)": {
+                    "account_number": "410.07",
+                    "account_type": "Tax"
+                },
+                "Erario c/IRES da versare": {
+                    "account_number": "410.08",
+                    "account_type": "Tax"
+                },
+                "Erario c/IRAP da versare": {
+                    "account_number": "410.09",
+                    "account_type": "Tax"
+                },
+                "Erario c/imposta di bollo": {
+                    "account_number": "410.10",
+                    "account_type": "Tax"
+                },
+                "Erario c/F24 da versare": {
+                    "account_number": "410.11",
+                    "account_type": "Tax"
+                },
+                "Imposte differite passive": {
+                    "account_number": "410.12",
+                    "account_type": "Current Liability"
+                },
+                "is_group": 1
+            },
+            "Debiti previdenziali": {
+                "account_number": "420",
+                "INPS c/contributi dipendenti": {
+                    "account_number": "420.01",
+                    "account_type": "Current Liability"
+                },
+                "INPS c/contributi collaboratori e gestione separata": {
+                    "account_number": "420.02",
+                    "account_type": "Current Liability"
+                },
+                "INPS c/contributi artigiani e commercianti": {
+                    "account_number": "420.03",
+                    "account_type": "Current Liability"
+                },
+                "INAIL c/premi": {
+                    "account_number": "420.04",
+                    "account_type": "Current Liability"
+                },
+                "Casse previdenziali professionali da versare": {
+                    "account_number": "420.05",
+                    "account_type": "Current Liability"
+                },
+                "Altri enti previdenziali": {
+                    "account_number": "420.06",
+                    "account_type": "Current Liability"
+                },
+                "is_group": 1
+            },
+            "Debiti verso dipendenti e collaboratori": {
+                "account_number": "430",
+                "Dipendenti c/retribuzioni": {
+                    "account_number": "430.01",
+                    "account_type": "Payable"
+                },
+                "Dipendenti c/ferie, permessi e ratei": {
+                    "account_number": "430.02",
+                    "account_type": "Current Liability"
+                },
+                "Collaboratori c/compensi": {
+                    "account_number": "430.03",
+                    "account_type": "Payable"
+                },
+                "Amministratori c/compensi": {
+                    "account_number": "430.04",
+                    "account_type": "Payable"
+                },
+                "is_group": 1
+            },
+            "Debiti verso banche e finanziatori": {
+                "account_number": "440",
+                "Banca c/anticipi su fatture": {
+                    "account_number": "440.01",
+                    "account_type": "Current Liability"
+                },
+                "Scoperto di conto corrente": {
+                    "account_number": "440.02",
+                    "account_type": "Current Liability"
+                },
+                "Mutui passivi a breve termine": {
+                    "account_number": "440.03",
+                    "account_type": "Current Liability"
+                },
+                "Finanziamenti soci a breve termine": {
+                    "account_number": "440.04",
+                    "account_type": "Current Liability"
+                },
+                "Carte di credito da regolare": {
+                    "account_number": "440.05",
+                    "account_type": "Current Liability"
+                },
+                "is_group": 1
+            },
+            "Altri debiti e ratei": {
+                "account_number": "450",
+                "Debiti diversi": {
+                    "account_number": "450.01",
+                    "account_type": "Current Liability"
+                },
+                "Depositi cauzionali passivi": {
+                    "account_number": "450.02",
+                    "account_type": "Current Liability"
+                },
+                "Ratei e risconti passivi": {
+                    "account_number": "450.03",
+                    "account_type": "Current Liability"
+                },
+                "Soci c/dividendi da pagare": {
+                    "account_number": "450.04",
+                    "account_type": "Current Liability"
+                },
+                "is_group": 1
+            },
+            "Debiti a medio e lungo termine": {
+                "account_number": "460",
+                "Mutui passivi": {
+                    "account_number": "460.01",
+                    "account_type": "Liability"
+                },
+                "Finanziamenti bancari a medio e lungo termine": {
+                    "account_number": "460.02",
+                    "account_type": "Liability"
+                },
+                "Finanziamenti soci a lungo termine": {
+                    "account_number": "460.03",
+                    "account_type": "Liability"
+                },
+                "Obbligazioni": {
+                    "account_number": "460.04",
+                    "account_type": "Liability"
+                },
+                "is_group": 1
+            },
+            "Fondi e trattamento di fine rapporto": {
+                "account_number": "470",
+                "Trattamento di fine rapporto (TFR)": {
+                    "account_number": "470.01",
+                    "account_type": "Liability"
+                },
+                "Fondo imposte": {
+                    "account_number": "470.02",
+                    "account_type": "Liability"
+                },
+                "Fondo rischi e oneri": {
+                    "account_number": "470.03",
+                    "account_type": "Liability"
+                },
+                "Fondo trattamento di quiescenza e obblighi simili": {
+                    "account_number": "470.04",
+                    "account_type": "Liability"
+                },
+                "is_group": 1
+            }
+        },
+        "Patrimonio netto": {
+            "account_number": "3",
+            "root_type": "Equity",
+            "is_group": 1,
+            "Capitale sociale": {
+                "account_number": "500",
+                "Capitale sociale sottoscritto": {
+                    "account_number": "500.01",
+                    "account_type": "Equity"
+                },
+                "Capitale sociale versato": {
+                    "account_number": "500.02",
+                    "account_type": "Equity"
+                },
+                "is_group": 1
+            },
+            "Riserve": {
+                "account_number": "510",
+                "Riserva da sovrapprezzo azioni": {
+                    "account_number": "510.01",
+                    "account_type": "Equity"
+                },
+                "Riserva di rivalutazione": {
+                    "account_number": "510.02",
+                    "account_type": "Equity"
+                },
+                "Riserva legale": {
+                    "account_number": "510.03",
+                    "account_type": "Equity"
+                },
+                "Riserva statutaria": {
+                    "account_number": "510.04",
+                    "account_type": "Equity"
+                },
+                "Riserva straordinaria": {
+                    "account_number": "510.05",
+                    "account_type": "Equity"
+                },
+                "Altre riserve": {
+                    "account_number": "510.06",
+                    "account_type": "Equity"
+                },
+                "is_group": 1
+            },
+            "Utili e perdite": {
+                "account_number": "520",
+                "Utili (perdite) portati a nuovo": {
+                    "account_number": "520.01",
+                    "account_type": "Equity"
+                },
+                "Utile (perdita) dell'esercizio": {
+                    "account_number": "520.02",
+                    "account_type": "Equity"
+                },
+                "Prelevamenti e versamenti dei soci": {
+                    "account_number": "520.03",
+                    "account_type": "Equity"
+                },
+                "is_group": 1
+            }
+        },
+        "Ricavi": {
+            "account_number": "4",
+            "root_type": "Income",
+            "is_group": 1,
+            "Ricavi delle vendite e delle prestazioni": {
+                "account_number": "600",
+                "Vendite": {
+                    "account_number": "600.01",
+                    "account_type": "Income Account"
+                },
+                "Vendite merci Italia": {
+                    "account_number": "600.03",
+                    "account_type": "Income Account"
+                },
+                "Vendite merci UE (cessioni intracomunitarie)": {
+                    "account_number": "600.04",
+                    "account_type": "Income Account"
+                },
+                "Vendite merci extra UE (esportazioni)": {
+                    "account_number": "600.05",
+                    "account_type": "Income Account"
+                },
+                "Prestazioni di servizi": {
+                    "account_number": "600.06",
+                    "account_type": "Income Account"
+                },
+                "Corrispettivi (registratore telematico)": {
+                    "account_number": "600.07",
+                    "account_type": "Income Account"
+                },
+                "Rivalsa INPS addebitata ai clienti": {
+                    "account_number": "600.08",
+                    "account_type": "Income Account"
+                },
+                "Rimborsi spese in fattura": {
+                    "account_number": "600.09",
+                    "account_type": "Income Account"
+                },
+                "Resi e rettifiche su vendite": {
+                    "account_number": "600.10",
+                    "account_type": "Income Account"
+                },
+                "Sconti e abbuoni attivi": {
+                    "account_number": "600.11",
+                    "account_type": "Income Account"
+                },
+                "is_group": 1
+            },
+            "Variazione delle rimanenze e lavori in corso": {
+                "account_number": "610",
+                "Variazione rimanenze prodotti finiti e semilavorati": {
+                    "account_number": "610.01",
+                    "account_type": "Income Account"
+                },
+                "is_group": 1
+            },
+            "Altri ricavi e proventi": {
+                "account_number": "620",
+                "Contributi in conto esercizio": {
+                    "account_number": "620.01",
+                    "account_type": "Income Account"
+                },
+                "Sopravvenienze attive": {
+                    "account_number": "620.02",
+                    "account_type": "Income Account"
+                },
+                "Plusvalenze ordinarie": {
+                    "account_number": "620.03",
+                    "account_type": "Income Account"
+                },
+                "Utile/perdita da dismissione cespite": {
+                    "account_number": "620.04",
+                    "account_type": "Income Account"
+                },
+                "Altri ricavi e proventi diversi": {
+                    "account_number": "620.05",
+                    "account_type": "Income Account"
+                },
+                "is_group": 1
+            },
+            "Proventi finanziari": {
+                "account_number": "630",
+                "Interessi attivi bancari": {
+                    "account_number": "630.01",
+                    "account_type": "Income Account"
+                },
+                "Interessi attivi su crediti commerciali": {
+                    "account_number": "630.02",
+                    "account_type": "Income Account"
+                },
+                "Utile su cambi": {
+                    "account_number": "630.03",
+                    "account_type": "Income Account"
+                },
+                "Dividendi e altri proventi da partecipazioni": {
+                    "account_number": "630.05",
+                    "account_type": "Income Account"
+                },
+                "is_group": 1
+            }
+        },
+        "Costi": {
+            "account_number": "5",
+            "root_type": "Expense",
+            "is_group": 1,
+            "Costi per materie prime, merci e consumo": {
+                "account_number": "700",
+                "Costo delle merci vendute": {
+                    "account_number": "700.01",
+                    "account_type": "Cost of Goods Sold"
+                },
+                "Acquisti di merci": {
+                    "account_number": "700.02",
+                    "account_type": "Direct Expense"
+                },
+                "Acquisti di materie prime, sussidiarie e di consumo": {
+                    "account_number": "700.03",
+                    "account_type": "Direct Expense"
+                },
+                "Acquisti di imballaggi": {
+                    "account_number": "700.04",
+                    "account_type": "Direct Expense"
+                },
+                "Costi di trasporto su acquisti": {
+                    "account_number": "700.05",
+                    "account_type": "Direct Expense"
+                },
+                "Dazi e spese doganali": {
+                    "account_number": "700.06",
+                    "account_type": "Direct Expense"
+                },
+                "Rettifica magazzino": {
+                    "account_number": "700.07",
+                    "account_type": "Stock Adjustment"
+                },
+                "Costi inclusi nella valorizzazione": {
+                    "account_number": "700.08",
+                    "account_type": "Expenses Included In Valuation"
+                },
+                "Costi inclusi nel valore dei cespiti": {
+                    "account_number": "700.09",
+                    "account_type": "Expenses Included In Asset Valuation"
+                },
+                "Resi e rettifiche su acquisti": {
+                    "account_number": "700.10",
+                    "account_type": "Direct Expense"
+                },
+                "Sconti e abbuoni passivi": {
+                    "account_number": "700.11",
+                    "account_type": "Direct Expense"
+                },
+                "is_group": 1
+            },
+            "Costi per servizi": {
+                "account_number": "710",
+                "Lavorazioni esterne e subappalti": {
+                    "account_number": "710.01",
+                    "account_type": "Direct Expense"
+                },
+                "Trasporti su vendite": {
+                    "account_number": "710.02",
+                    "account_type": "Indirect Expense"
+                },
+                "Energia elettrica": {
+                    "account_number": "710.03",
+                    "account_type": "Indirect Expense"
+                },
+                "Gas e riscaldamento": {
+                    "account_number": "710.04",
+                    "account_type": "Indirect Expense"
+                },
+                "Acqua": {
+                    "account_number": "710.05",
+                    "account_type": "Indirect Expense"
+                },
+                "Telefono e connettività": {
+                    "account_number": "710.06",
+                    "account_type": "Indirect Expense"
+                },
+                "Manutenzioni e riparazioni": {
+                    "account_number": "710.07",
+                    "account_type": "Indirect Expense"
+                },
+                "Consulenze professionali (con ritenuta d'acconto)": {
+                    "account_number": "710.08",
+                    "account_type": "Indirect Expense"
+                },
+                "Consulenze fiscali, legali e notarili": {
+                    "account_number": "710.09",
+                    "account_type": "Indirect Expense"
+                },
+                "Provvigioni agenti e rappresentanti": {
+                    "account_number": "710.10",
+                    "account_type": "Indirect Expense"
+                },
+                "Pubblicità e marketing": {
+                    "account_number": "710.11",
+                    "account_type": "Indirect Expense"
+                },
+                "Spese di rappresentanza": {
+                    "account_number": "710.12",
+                    "account_type": "Indirect Expense"
+                },
+                "Assicurazioni": {
+                    "account_number": "710.13",
+                    "account_type": "Indirect Expense"
+                },
+                "Spese bancarie e commissioni": {
+                    "account_number": "710.14",
+                    "account_type": "Indirect Expense"
+                },
+                "Addebiti bancari": {
+                    "account_number": "710.15",
+                    "account_type": "Indirect Expense"
+                },
+                "Servizi cloud e software in abbonamento": {
+                    "account_number": "710.16",
+                    "account_type": "Indirect Expense"
+                },
+                "Compensi amministratori": {
+                    "account_number": "710.17",
+                    "account_type": "Indirect Expense"
+                },
+                "Spese di viaggio e trasferte": {
+                    "account_number": "710.18",
+                    "account_type": "Indirect Expense"
+                },
+                "Pulizie e vigilanza": {
+                    "account_number": "710.19",
+                    "account_type": "Indirect Expense"
+                },
+                "Servizi vari": {
+                    "account_number": "710.20",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            },
+            "Costi per godimento di beni di terzi": {
+                "account_number": "720",
+                "Affitti passivi": {
+                    "account_number": "720.01",
+                    "account_type": "Indirect Expense"
+                },
+                "Noleggi e canoni di leasing operativo": {
+                    "account_number": "720.02",
+                    "account_type": "Indirect Expense"
+                },
+                "Noleggio a lungo termine autoveicoli": {
+                    "account_number": "720.03",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            },
+            "Costi per il personale": {
+                "account_number": "730",
+                "Salari e stipendi": {
+                    "account_number": "730.01",
+                    "account_type": "Indirect Expense"
+                },
+                "Oneri sociali a carico dell'azienda": {
+                    "account_number": "730.02",
+                    "account_type": "Indirect Expense"
+                },
+                "Accantonamento al TFR": {
+                    "account_number": "730.03",
+                    "account_type": "Indirect Expense"
+                },
+                "Premio INAIL": {
+                    "account_number": "730.04",
+                    "account_type": "Indirect Expense"
+                },
+                "Costi per collaboratori": {
+                    "account_number": "730.05",
+                    "account_type": "Indirect Expense"
+                },
+                "Altri costi del personale": {
+                    "account_number": "730.06",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            },
+            "Ammortamenti e svalutazioni": {
+                "account_number": "740",
+                "Ammortamento": {
+                    "account_number": "740.01",
+                    "account_type": "Depreciation"
+                },
+                "Ammortamento immobilizzazioni immateriali": {
+                    "account_number": "740.02",
+                    "account_type": "Depreciation"
+                },
+                "Ammortamento immobilizzazioni materiali": {
+                    "account_number": "740.03",
+                    "account_type": "Depreciation"
+                },
+                "Svalutazione dei crediti": {
+                    "account_number": "740.04",
+                    "account_type": "Indirect Expense"
+                },
+                "Accantonamenti per rischi": {
+                    "account_number": "740.05",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            },
+            "Oneri diversi di gestione": {
+                "account_number": "750",
+                "Imposte e tasse indirette (non sul reddito)": {
+                    "account_number": "750.01",
+                    "account_type": "Indirect Expense"
+                },
+                "Imposta di bollo": {
+                    "account_number": "750.02",
+                    "account_type": "Indirect Expense"
+                },
+                "IMU e tributi locali": {
+                    "account_number": "750.03",
+                    "account_type": "Indirect Expense"
+                },
+                "Sanzioni, multe e ammende": {
+                    "account_number": "750.04",
+                    "account_type": "Indirect Expense"
+                },
+                "Sopravvenienze passive": {
+                    "account_number": "750.05",
+                    "account_type": "Indirect Expense"
+                },
+                "Minusvalenze ordinarie": {
+                    "account_number": "750.06",
+                    "account_type": "Indirect Expense"
+                },
+                "Stralcio": {
+                    "account_number": "750.07",
+                    "account_type": "Indirect Expense"
+                },
+                "Arrotondamento": {
+                    "account_number": "750.08",
+                    "account_type": "Round Off"
+                },
+                "Arrotondamento di apertura": {
+                    "account_number": "750.09",
+                    "account_type": "Round Off for Opening"
+                },
+                "Abbonamenti, libri e cancelleria": {
+                    "account_number": "750.10",
+                    "account_type": "Indirect Expense"
+                },
+                "IVA indetraibile (pro-rata e art. 19-bis)": {
+                    "account_number": "750.11",
+                    "account_type": "Indirect Expense"
+                },
+                "Quote associative": {
+                    "account_number": "750.12",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            },
+            "Oneri finanziari": {
+                "account_number": "760",
+                "Interessi passivi bancari": {
+                    "account_number": "760.01",
+                    "account_type": "Indirect Expense"
+                },
+                "Interessi passivi su mutui e finanziamenti": {
+                    "account_number": "760.02",
+                    "account_type": "Indirect Expense"
+                },
+                "Interessi passivi su debiti commerciali": {
+                    "account_number": "760.03",
+                    "account_type": "Indirect Expense"
+                },
+                "Perdita su cambi": {
+                    "account_number": "760.04",
+                    "account_type": "Indirect Expense"
+                },
+                "Utile/perdita su cambi": {
+                    "account_number": "760.05",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            },
+            "Imposte sul reddito dell'esercizio": {
+                "account_number": "770",
+                "IRES": {
+                    "account_number": "770.01",
+                    "account_type": "Indirect Expense"
+                },
+                "IRAP": {
+                    "account_number": "770.02",
+                    "account_type": "Indirect Expense"
+                },
+                "Imposte differite e anticipate": {
+                    "account_number": "770.03",
+                    "account_type": "Indirect Expense"
+                },
+                "is_group": 1
+            }
+        }
+    }
+}

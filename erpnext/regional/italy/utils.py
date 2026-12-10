@@ -7,7 +7,7 @@ from frappe.utils import cstr, flt
 from frappe.utils.file_manager import remove_file
 
 from erpnext.controllers.taxes_and_totals import get_itemised_tax
-from erpnext.regional.italy import state_codes
+from erpnext.regional.italy import state_codes, withholding
 from erpnext.stock.utils import get_default_stock_uom
 
 
@@ -103,8 +103,35 @@ def prepare_invoice(invoice, progressive_number):
 			customer_po_data[d.customer_po_no] = d.customer_po_date
 
 	invoice.customer_po_data = customer_po_data
+	invoice.withholding_data = get_withholding_data(invoice)
 
 	return invoice
+
+
+def get_withholding_data(invoice):
+	"""Blocchi DatiRitenuta/DatiCassaPrevidenziale dai campi custom della fattura (None se assenti).
+
+	NOTA: i contributi (rivalsa INPS, cassa) devono essere presenti nella fattura anche come righe
+	di imposte/oneri, cosi' totale e riepilogo IVA coincidono con quanto qui dichiarato.
+	"""
+	rule_code = invoice.get("it_withholding_rule")
+	if not rule_code:
+		return None
+	rule = withholding.RULES.get(rule_code.split(" - ")[0])
+	if not rule:
+		frappe.throw(_("Unknown withholding rule: {0}").format(rule_code))
+	casse = []
+	if invoice.get("it_cassa_type") and flt(invoice.get("it_cassa_rate")):
+		casse.append(
+			withholding.Cassa(
+				invoice.it_cassa_type.split("-")[0].strip(),
+				withholding.Decimal(str(invoice.it_cassa_rate)),
+				withholding.Decimal(str(flt(invoice.get("it_cassa_vat_rate")))),
+				bool(invoice.get("it_cassa_in_withholding")),
+			)
+		)
+	result = withholding.compute(invoice.net_total, rule, casse)
+	return withholding.to_template_data(result)
 
 
 def get_recipient(customer, address):

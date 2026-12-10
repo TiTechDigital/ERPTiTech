@@ -26,6 +26,12 @@ def make_custom_fields(update=True):
 	create_custom_fields(get_custom_fields(), ignore_validate=frappe.flags.in_patch, update=update)
 
 
+def withholding_rule_options():
+	from erpnext.regional.italy.withholding import RULES
+
+	return [f"{code} - {rule.label}" for code, rule in RULES.items()]
+
+
 def get_custom_fields():
 	invoice_item_fields = [
 		dict(
@@ -332,6 +338,38 @@ def get_custom_fields():
 					map(lambda x: frappe.safe_decode(x, encoding="utf-8"), vat_collectability_options)
 				),
 				fetch_from="company.vat_collectability",
+			),
+			dict(
+				fieldname="sb_it_withholding",
+				label="Withholding Tax (Ritenuta d'acconto)",
+				fieldtype="Section Break",
+				insert_after="vat_collectability",
+				print_hide=1,
+				collapsible=1,
+			),
+			dict(
+				fieldname="it_withholding_rule",
+				label="Withholding Rule",
+				fieldtype="Select",
+				insert_after="sb_it_withholding",
+				print_hide=1,
+				options="\n" + "\n".join(withholding_rule_options()),
+			),
+			dict(
+				fieldname="it_cassa_type",
+				label="Pension Fund Type (TC01-TC22)",
+				fieldtype="Data",
+				insert_after="it_withholding_rule",
+				print_hide=1,
+			),
+			dict(fieldname="it_cassa_rate", label="Pension Fund Rate %", fieldtype="Percent", insert_after="it_cassa_type", print_hide=1),
+			dict(fieldname="it_cassa_vat_rate", label="Pension Fund VAT Rate %", fieldtype="Percent", insert_after="it_cassa_rate", print_hide=1),
+			dict(
+				fieldname="it_cassa_in_withholding",
+				label="Pension Fund is in Withholding Base (e.g. INPS rivalsa)",
+				fieldtype="Check",
+				insert_after="it_cassa_vat_rate",
+				print_hide=1,
 			),
 			dict(
 				fieldname="sb_e_invoicing_reference",
