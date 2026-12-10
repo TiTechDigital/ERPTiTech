@@ -39,7 +39,7 @@ def _open_invoices(doctype, party_field, company):
 		doctype,
 		filters={"company": company, "docstatus": 1, "outstanding_amount": ["!=", 0]},
 		fields=fields,
-		limit_page_length=0,
+		limit=0,
 	)
 	names = [r["name"] for r in rows]
 	schedules = []
@@ -48,7 +48,7 @@ def _open_invoices(doctype, party_field, company):
 			"Payment Schedule",
 			filters={"parenttype": doctype, "parent": ["in", names]},
 			fields=["parent", "due_date", "outstanding"],
-			limit_page_length=0,
+			limit=0,
 		)
 	return answers.build_open_rows(rows, schedules, party_field)
 
@@ -62,10 +62,10 @@ def _advances(party_type, company):
 		"Payment Entry",
 		filters={"company": company, "docstatus": 1, "party_type": party_type, "payment_type": payment_type, "unallocated_amount": [">", 0]},
 		fields=["name", "party", "unallocated_amount", "source_exchange_rate", "target_exchange_rate"],
-		limit_page_length=0,
+		limit=0,
 	)
 	# il campo "party" dei pagamenti e' un Dynamic Link: i permessi per cliente/fornitore non si applicano da soli
-	visible = set(frappe.get_list(party_type, pluck="name", limit_page_length=0))
+	visible = set(frappe.get_list(party_type, pluck="name", limit=0))
 	rows = [r for r in rows if r["party"] in visible]
 	for r in rows:  # l'importo non assegnato e' nella valuta del conto della controparte
 		r["exchange_rate"] = r["source_exchange_rate"] if payment_type == "Receive" else r["target_exchange_rate"]
@@ -88,7 +88,7 @@ def _ledger(party_type, company):
 def _names(company, sales):
 	"""Nomi per riconoscere "quanto devo a Rossi": solo cio' che l'utente puo' vedere."""
 	def names(doctype):
-		return frappe.get_list(doctype, pluck="name", limit_page_length=5000) if frappe.has_permission(doctype, "read") else []
+		return frappe.get_list(doctype, pluck="name", limit=5000) if frappe.has_permission(doctype, "read") else []
 	return {
 		"suppliers": names("Supplier"), "customers": names("Customer"),
 		"items": sorted({s["item_name"] for s in sales if s.get("item_name")} | {s["item"] for s in sales if s.get("item")}),
@@ -103,7 +103,7 @@ def _sales_lines(company, start, end):
 		"Sales Invoice",
 		filters={"company": company, "docstatus": 1, "posting_date": ["between", [prev_start, end]]},
 		fields=["name", "customer", "posting_date"],
-		limit_page_length=0,
+		limit=0,
 	)
 	by_name = {i["name"]: i for i in invoices}
 	rows = []
@@ -113,7 +113,7 @@ def _sales_lines(company, start, end):
 			"Sales Invoice Item",
 			filters={"parenttype": "Sales Invoice", "parent": ["in", names[k : k + 500]]},
 			fields=["parent", "item_code", "item_name", "qty", "base_net_amount"],
-			limit_page_length=0,
+			limit=0,
 		):
 			inv = by_name[it["parent"]]
 			rows.append({**it, "customer": inv["customer"], "posting_date": inv["posting_date"]})
