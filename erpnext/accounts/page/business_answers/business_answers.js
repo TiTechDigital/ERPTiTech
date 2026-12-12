@@ -60,7 +60,7 @@ erpnext.BusinessAnswers = class BusinessAnswers {
 	add_styles() {
 		if ($("#business-answers-style").length) return;
 		$(`<style id="business-answers-style">
-			.business-answers { max-width: 1040px; margin: 0 auto; padding: 8px 0 40px; }
+			.business-answers { max-width: 1100px; padding: 8px 15px 40px; }
 			.business-answers .ba-ask { display: flex; gap: 8px; margin: 8px 0 12px; }
 			.business-answers .ba-question { flex: 1; min-width: 0; height: 40px; font-size: 15px; }
 			.business-answers .ba-ask .btn { height: 40px; padding: 0 20px; }
