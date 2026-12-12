@@ -17,7 +17,8 @@ const late = { id: "late", title: "t", lines: ["l"], details: { receivable: { pa
 let h3 = proto.card.call(ctx, late);
 const all = h + h2 + h3;
 if (all.includes("<img")) { console.error("XSS: html non escapato"); process.exit(1); }
-for (const need of ["&lt;img", "10.00 EUR", "1-30 days", "> 90 days", "new", "-20.5%", "50%", "Max days late", "Suppliers", "border-left"]) if (!all.includes(need)) { console.error("manca", need); process.exit(1); }
+for (const need of ["&lt;img", "10.00 EUR", "1-30 days", "> 90 days", "new", "-20.5%", "50%", "Max days late", "Suppliers", "ba-card--answer", "ba-card--wide"]) if (!all.includes(need)) { console.error("manca", need); process.exit(1); }
 if (all.includes("31-60")) { console.error("fascia vuota mostrata"); process.exit(1); }
 if (proto.card.call(ctx, { id: "upcoming", title: "t", lines: ["a"], details: {} }).includes("<table")) { console.error("tabella inattesa"); process.exit(1); }
+if (all.includes("border-left")) { console.error("bordo laterale"); process.exit(1); }
 console.log("render ok");

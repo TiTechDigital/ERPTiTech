@@ -31,14 +31,16 @@ erpnext.BusinessAnswers = class BusinessAnswers {
 		});
 		this.page.set_primary_action(__("Refresh"), () => me.refresh(), "refresh");
 
+		this.add_styles();
 		this.body = $(`
-			<div class="business-answers" style="max-width: 960px">
-				<form class="ba-ask form-inline" style="margin: 12px 0">
-					<input type="text" class="form-control ba-question" maxlength="300" style="width: 70%"
+			<div class="business-answers">
+				<form class="ba-ask">
+					<input type="text" class="form-control ba-question" maxlength="300"
+						aria-label="${frappe.utils.escape_html(__("Question"))}"
 						placeholder="${frappe.utils.escape_html(__("Ask in plain words, e.g. what do I owe?"))}">
-					<button type="submit" class="btn btn-primary btn-sm">${__("Ask")}</button>
+					<button type="submit" class="btn btn-primary">${__("Ask")}</button>
 				</form>
-				<div class="ba-suggestions text-muted" style="margin-bottom: 12px"></div>
+				<div class="ba-suggestions"></div>
 				<div class="ba-answer"></div>
 				<div class="ba-cards"></div>
 			</div>`).appendTo(this.page.main);
@@ -53,6 +55,31 @@ erpnext.BusinessAnswers = class BusinessAnswers {
 			me.body.find(".ba-question").val(q);
 			me.ask(q);
 		});
+	}
+
+	add_styles() {
+		if ($("#business-answers-style").length) return;
+		$(`<style id="business-answers-style">
+			.business-answers { max-width: 1040px; margin: 0 auto; padding: 8px 0 40px; }
+			.business-answers .ba-ask { display: flex; gap: 8px; margin: 8px 0 12px; }
+			.business-answers .ba-question { flex: 1; min-width: 0; height: 40px; font-size: 15px; }
+			.business-answers .ba-ask .btn { height: 40px; padding: 0 20px; }
+			.business-answers .ba-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+			.business-answers .ba-suggestion { padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 999px;
+				background: var(--card-bg); color: var(--text-color); font-size: 13px; text-decoration: none; }
+			.business-answers .ba-suggestion:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+			.business-answers .ba-answer:not(:empty) { margin-bottom: 24px; }
+			.business-answers .ba-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+			.business-answers .ba-card { min-width: 0; padding: 18px 20px; border: 1px solid var(--border-color); border-radius: 12px;
+				background: var(--card-bg); }
+			.business-answers .ba-card--wide { grid-column: 1 / -1; }
+			.business-answers .ba-card--answer { border-color: var(--primary); box-shadow: 0 0 0 3px var(--subtle-accent, transparent); }
+			.business-answers .ba-card__title { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+				text-transform: uppercase; color: var(--text-muted); }
+			.business-answers .ba-card__line { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-color); }
+			.business-answers .ba-card__line + .ba-card__line { margin-top: 4px; color: var(--text-muted); }
+			.business-answers .ba-card table { margin: 14px 0 0; }
+		</style>`).appendTo(document.head);
 	}
 
 	args() {
@@ -74,7 +101,7 @@ erpnext.BusinessAnswers = class BusinessAnswers {
 				const d = r.message;
 				this.currency = d.currency;
 				this.render_suggestions(d.suggestions);
-				this.body.find(".ba-cards").html(d.cards.map((c) => this.card(c)).join(""));
+				this.body.find(".ba-cards").html(`<div class="ba-grid">${d.cards.map((c) => this.card(c)).join("")}</div>`);
 			},
 			error: () => this.body.find(".ba-cards").empty(),
 		});
@@ -93,7 +120,7 @@ erpnext.BusinessAnswers = class BusinessAnswers {
 				if (!d.understood) {
 					box.html(`<div class="alert alert-warning">${frappe.utils.escape_html(d.message)}<br>${this.suggestion_links(d.suggestions)}</div>`);
 				} else {
-					box.html(d.answers.map((c) => this.card(c, true)).join(""));
+					box.html(`<div class="ba-grid">${d.answers.map((c) => this.card(c, true)).join("")}</div>`);
 				}
 			},
 		});
@@ -104,14 +131,15 @@ erpnext.BusinessAnswers = class BusinessAnswers {
 	}
 
 	suggestion_links(list) {
-		return (list || []).map((s) => `<a href="#" class="ba-suggestion" style="margin-right: 12px">${frappe.utils.escape_html(s)}</a>`).join("");
+		return (list || []).map((s) => `<a href="#" class="ba-suggestion">${frappe.utils.escape_html(s)}</a>`).join("");
 	}
 
 	card(c, highlight) {
 		const esc = frappe.utils.escape_html;
-		const lines = c.lines.map((l) => `<p style="margin: 4px 0; font-size: 1.05em">${esc(l)}</p>`).join("");
-		return `<div class="frappe-card" style="margin: 0 0 16px; padding: 16px ${highlight ? "; border-left: 4px solid var(--primary)" : ""}">
-			<h5 style="margin-top: 0">${esc(c.title)}</h5>${lines}${this.details(c)}</div>`;
+		const lines = c.lines.map((l) => `<p class="ba-card__line">${esc(l)}</p>`).join("");
+		const details = this.details(c);
+		const cls = ["ba-card", highlight ? "ba-card--answer" : "", details ? "ba-card--wide" : ""].filter(Boolean).join(" ");
+		return `<div class="${cls}"><h3 class="ba-card__title">${esc(c.title)}</h3>${lines}${details}</div>`;
 	}
 
 	details(c) {

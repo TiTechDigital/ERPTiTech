@@ -57,12 +57,12 @@ erpnext.SimpleHome = class SimpleHome {
 		$(`<style id="simple-home-style">
 			.simple-home { max-width: 960px; margin: 0 auto; padding: 4px 16px 40px; }
 			.simple-home .sh-intro { margin: 14px 0 20px; color: var(--text-muted); }
-			.simple-home .sh-status { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; padding: 14px 16px;
-				border: 1px solid var(--border-color); border-left: 4px solid var(--primary); border-radius: 12px; background: var(--card-bg); }
+			.simple-home .sh-status { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; padding: 14px 16px;
+				border-radius: 12px; background: var(--subtle-fg, var(--control-bg)); }
 			.simple-home .sh-status[hidden] { display: none; }
 			.simple-home .sh-status__lines { flex: 1; min-width: 0; line-height: 1.5; }
 			.simple-home .sh-status__lines div + div { margin-top: 2px; color: var(--text-muted); }
-			.simple-home .sh-status__more { white-space: nowrap; font-weight: 500; }
+			.simple-home .sh-status__more { flex: none; }
 			.simple-home .sh-group-title { margin: 28px 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
 				text-transform: uppercase; color: var(--text-muted); }
 			.simple-home .sh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -138,8 +138,8 @@ erpnext.SimpleHome = class SimpleHome {
 				const lines = ["owe", "late"].map(pick).filter(Boolean).flatMap((c) => c.lines.slice(0, 2));
 				if (!lines.length) return;
 				const esc = frappe.utils.escape_html;
-				box.html(`<div class="sh-status__lines">${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div>
-					<a href="#" class="sh-status__more">${__("Details")}</a>`).attr("hidden", false);
+				box.html(`<span class="sh-ico">${this.icon("wallet")}</span><div class="sh-status__lines">${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div>
+					<button type="button" class="btn btn-default btn-sm sh-status__more">${__("Details")}</button>`).attr("hidden", false);
 				box.find(".sh-status__more").on("click", (e) => {
 					e.preventDefault();
 					frappe.set_route("business-answers");
