@@ -29,9 +29,9 @@
 | Invio all'SdI tramite intermediario | provato **solo in sandbox**: 12 fatture accettate, stato "prenotata" | gli esiti reali (consegna, scarto) non sono stati visti |
 | Fattura scartata | si considera non emessa: va rinviata corretta; si indica **5 giorni** dalla notifica di scarto e **12 giorni** dall'emissione per la trasmissione ordinaria | articoli di approfondimento e risposta dell'Agenzia n. 103/2024; **da verificare** con il commercialista come si combinano. Il software mostra lo scarto e permette il reinvio, **ma non calcola ne' avvisa le scadenze** |
 | Annullamento | una fattura inviata davvero (produzione) non si annulla: nota di credito (bloccato nel software) | prassi |
-| Conservazione per 10 anni | **non gestita**: nella configurazione di prova la conservazione dell'intermediario e' spenta | art. 2220 c.c. e art. 39 DPR 633/72; l'Agenzia offre un servizio gratuito di conservazione (15 anni secondo alcune fonti), **da controllare lo stato di adesione** nell'area riservata |
-| Registrazione dell'azienda presso l'intermediario | **manuale**: senza, l'invio e' rifiutato | per conto di terzi puo' servire una **delega** del cliente all'intermediario: da verificare |
-| Fatture dei fornitori (passive) | non gestite | |
+| Conservazione per 10 anni | **non gestita a norma**: c'e' una copia di sicurezza non modificabile con impronta SHA-256 (non e' conservazione sostitutiva); la conservazione dell'intermediario, secondo la sua specifica, non e' ancora disponibile. nella configurazione di prova la conservazione dell'intermediario e' spenta | art. 2220 c.c. e art. 39 DPR 633/72; l'Agenzia offre un servizio gratuito di conservazione (15 anni secondo alcune fonti), **da controllare lo stato di adesione** nell'area riservata |
+| Registrazione dell'azienda presso l'intermediario | **dal software** (pulsante Registra azienda); senza registrazione l'invio e' rifiutato | per conto di terzi puo' servire una **delega** del cliente all'intermediario: da verificare |
+| Fatture dei fornitori (passive) | **gestite** (importazione ogni 15 minuti, bozza di fattura d'acquisto da controllare); richiedono il codice destinatario dell'intermediario registrato presso l'Agenzia e credito sul conto dell'intermediario | specifica Invoice API 1.9.1 |
 | Copia al cliente privato (B2C) | non gestita | **da verificare** |
 | Autofatture, bollo, split payment, esenzioni | il file e' prodotto e valido; la correttezza fiscale dei casi non e' verificata | commercialista |
 

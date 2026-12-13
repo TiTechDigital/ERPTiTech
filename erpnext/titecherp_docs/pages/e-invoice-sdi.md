@@ -38,10 +38,31 @@ Apri **Impostazioni fattura elettronica**:
 - **Intermediario non raggiungibile:** la fattura resta pronta, riprova più tardi.
 - **Annullamento:** una fattura inviata davvero in produzione **non si annulla**: si emette una nota di credito.
 
+## Registrare la tua azienda presso l'intermediario
+Da **Impostazioni fattura elettronica > Intermediario > Registra azienda** scegli l'azienda: partita IVA, ragione sociale ed email vengono inviate all'intermediario e l'azienda risulta registrata per inviare le fatture. L'email non si cambia dopo la registrazione.
+
+## Fatture scartate dall'SdI
+Quando l'SdI scarta una fattura (stato **Rejected**), la fattura va corretta e rinviata. Il sistema:
+- ti manda subito un avviso nella campanella (Accounts Manager e System Manager);
+- scrive sulla fattura la data dello scarto e un **termine indicativo di 5 giorni** per il rinvio;
+- ti ricorda ogni giorno quanti giorni restano, e quando il termine e' passato.
+
+Il termine e' **indicativo**: i termini di legge e come si combinano li decide il tuo commercialista.
+
+## Fatture dei fornitori (ricevute)
+1. Registra presso l'Agenzia delle Entrate il **codice destinatario dell'intermediario** (**PIC7CPS**, come indicato dall'intermediario) e accendi **Ricevi fatture dei fornitori** (anche con il pulsante *Fatture fornitori sì/no*).
+2. Ogni 15 minuti il sistema scarica le fatture nuove e le salva in **Received E-Invoice**, con il file XML originale e la sua impronta SHA-256.
+3. Da li' premi **Crea bozza fattura d'acquisto**: nasce una **bozza** con fornitore, numero, data e righe. L'IVA e il conto di costo vanno controllati: nulla viene registrato da solo.
+- **Credito**: l'intermediario fattura anche ogni fattura ricevuta. Se il credito finisce la ricezione si ferma e va riattivata (pulsante *Fatture fornitori sì/no*).
+
+## Copia di sicurezza dei file inviati
+Quando una fattura risulta consegnata (o non consegnata, ma disponibile nel portale), il sistema salva una **copia non modificabile** del file inviato con la sua impronta SHA-256 (**E-Invoice Archive**). Da **Esporta copie di sicurezza (ZIP)** scarichi un periodo con l'elenco delle impronte.
+**Non e' conservazione a norma**: la conservazione sostitutiva dell'intermediario non e' ancora disponibile e la scelta del servizio (quello dell'Agenzia delle Entrate o uno a pagamento) resta tua.
+
 ## Privacy e limiti
 - Il file della fattura contiene dati personali dei clienti. Questo collegamento non li scrive nei registri e non li invia ad altri che all'intermediario scelto.
-- Non sono ancora gestiti: fatture dei fornitori, conservazione per 10 anni, registrazione automatica delle aziende presso l'intermediario, notifiche in tempo reale (si chiedono ogni 15 minuti).
-- Gli stati che l'intermediario può restituire sono stati provati in prova solo per l'accodamento (*BOOKED*): il resto è interpretato dai nomi e va verificato con un invio reale.
+- Non sono ancora gestiti: conservazione a norma per 10 anni (c'e' solo la copia di sicurezza), copia al cliente privato (B2C), notifiche in tempo reale (si chiedono ogni 15 minuti).
+- Gli stati dell'intermediario seguono la sua specifica (BOOKED, SENT, DELIVERED, NOT_DELIVERED, ERROR = scarto SdI, e per la PA ACCEPTED, REJECTED, TERMS_EXPIRED); in prova si e' visto solo l'accodamento: gli esiti reali vanno verificati con un invio vero.
 - Non è consulenza fiscale: decide il tuo commercialista.
 === en
 TiTechERP builds the e-invoice file when you submit an Italian sales invoice. With this link the file can go on its own to the **Sistema di Interscambio (SdI)** through a provider, and you see on the invoice how it went.
@@ -73,8 +94,29 @@ Open **E-Invoice Settings**:
 - **Provider not reachable:** the invoice stays ready, try again later.
 - **Cancelling:** an invoice really sent in production **cannot be cancelled**: issue a credit note.
 
+## Registering your company with the provider
+Under **E-Invoice Settings > Provider > Register Company** choose the company: VAT number, company name and email are sent to the provider and the company is registered to send invoices. The email cannot be changed after registration.
+
+## Invoices discarded by the SdI
+When the SdI discards an invoice (status **Rejected**), the invoice must be corrected and sent again. The system:
+- notifies you at once in the bell (Accounts Manager and System Manager);
+- writes the discard date and an **indicative 5-day deadline** on the invoice;
+- reminds you every day how many days are left, and when it has passed.
+
+The deadline is **indicative**: your accountant decides the legal terms and how they combine.
+
+## Supplier invoices (received)
+1. Register the **provider's recipient code** (**PIC7CPS**, as the provider states) with the Agenzia delle Entrate and turn on **Receive Supplier Invoices** (also with the *Turn Supplier Invoices On or Off* button).
+2. Every 15 minutes the system fetches new invoices and keeps them in **Received E-Invoice**, with the original XML file and its SHA-256 fingerprint.
+3. From there press **Create Draft Purchase Invoice**: a **draft** is created with supplier, number, date and lines. VAT and the expense account must be checked: nothing is posted automatically.
+- **Credit**: the provider also bills every received invoice. If the credit runs out, reception stops and must be turned on again.
+
+## Safety copy of sent files
+When an invoice is delivered (or not delivered but available in the tax portal), the system keeps an **unchangeable copy** of the sent file with its SHA-256 fingerprint (**E-Invoice Archive**). **Export Safety Copies (ZIP)** downloads a period with the list of fingerprints.
+**It is not legal conservation**: the provider's conservation service is not available yet, and choosing a service (the Agenzia delle Entrate one or a paid one) remains yours.
+
 ## Privacy and limits
 - The invoice file holds customers' personal data. This link does not write it in logs and sends it to nobody but the chosen provider.
-- Not handled yet: supplier invoices, 10-year storage, automatic registration of companies with the provider, real-time notifications (asked every 15 minutes).
+- Not handled yet: legal 10-year conservation (there is only the safety copy), the courtesy copy to private customers (B2C), real-time notifications (asked every 15 minutes).
 - The statuses the provider can return were seen in the sandbox only for queuing (*BOOKED*): the rest is read from the names and must be checked with a real submission.
 - This is not tax advice: your accountant decides.
