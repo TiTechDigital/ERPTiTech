@@ -31,5 +31,14 @@ frappe.ui.form.on("Sales Invoice", {
 			const colour = { Delivered: "green", Accepted: "green", Rejected: "red", Refused: "red", Error: "red", "Not Delivered": "orange" }[status] || "blue";
 			frm.dashboard.add_indicator(__("SdI: {0}", [__(status)]), colour);
 		}
+		if (status === "Rejected" && frm.doc.einvoice_resend_by) {
+			frm.dashboard.add_comment(
+				__("Discarded by the SdI: correct it and send it again by {0} (indicative deadline, confirm it with your accountant).", [
+					frappe.datetime.str_to_user(frm.doc.einvoice_resend_by),
+				]),
+				"red",
+				true
+			);
+		}
 	},
 });

@@ -442,6 +442,9 @@ period_closing_doctypes = [
 sqlite_search = ["erpnext.stock.doctype.item.item_search.ItemSearch"]
 
 doc_events = {
+	"File": {
+		"on_trash": "erpnext.erpnext_integrations.einvoice.frappe_glue.on_file_trash",
+	},
 	"*": {
 		"validate": [
 			"erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
@@ -572,6 +575,7 @@ scheduler_events = {
 			"erpnext.erpnext_integrations.enable_banking.enqueue_scheduled_syncs",
 			"erpnext.erpnext_integrations.stokka.enqueue_recovery",
 			"erpnext.erpnext_integrations.einvoice.frappe_glue.sync_pending",
+			"erpnext.erpnext_integrations.einvoice.frappe_incoming.sync_incoming",
 			"erpnext.manufacturing.doctype.bom_update_log.bom_update_log.resume_bom_cost_update_jobs",
 			"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.run_parallel_reposting",
 		],
@@ -600,6 +604,7 @@ scheduler_events = {
 	"daily": [
 		"erpnext.erpnext_integrations.enable_banking.send_consent_expiry_reminders",
 		"erpnext.erpnext_integrations.stokka.enqueue_stock_check",
+		"erpnext.erpnext_integrations.einvoice.frappe_glue.remind_rejected",
 	],
 	"daily_long": [],
 	"daily_maintenance": [

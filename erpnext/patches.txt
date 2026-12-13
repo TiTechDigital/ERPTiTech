@@ -598,3 +598,4 @@ erpnext.patches.v16_0.update_default_product_name
 erpnext.patches.v16_0.update_legacy_website_branding
 erpnext.patches.v16_0.update_default_favicon
 erpnext.patches.v16_0.add_einvoice_delivery_fields
+erpnext.patches.v16_0.add_einvoice_rejection_fields

@@ -142,7 +142,9 @@ class TestStatus(unittest.TestCase):
 			"RC": o.DELIVERED,
 			"DT": o.DELIVERED,
 			"AT": o.DELIVERED,
-			"REJECTED": o.REJECTED,
+			"REJECTED": o.REFUSED,  # solo PA: rifiutata dal destinatario
+			"ERROR": o.REJECTED,  # scartata dall'SdI
+			"TERMS_EXPIRED": o.ACCEPTED,  # PA: decorsi i 15 giorni
 			"NS": o.REJECTED,
 			"DISCARDED": o.REJECTED,
 			"NOT_DELIVERED": o.NOT_DELIVERED,
@@ -171,6 +173,87 @@ class TestStatus(unittest.TestCase):
 		self.assertNotIn(o.REJECTED, o.IN_FLIGHT)  # una fattura scartata si puo' rispedire corretta
 		self.assertNotIn(o.ERROR, o.IN_FLIGHT)
 		self.assertTrue(set(o.IN_FLIGHT) <= set(o.STATUSES))
+
+
+class TestOfficialStatuses(unittest.TestCase):
+	def test_every_value_in_the_providers_specification_maps_as_documented(self):
+		spec = {
+			"BOOKED": o.QUEUED,
+			"SENT": o.SENT,
+			"DELIVERED": o.DELIVERED,
+			"NOT_DELIVERED": o.NOT_DELIVERED,
+			"ERROR": o.REJECTED,
+			"REJECTED": o.REFUSED,
+			"ACCEPTED": o.ACCEPTED,
+			"TERMS_EXPIRED": o.ACCEPTED,
+		}
+		for raw, expected in spec.items():
+			self.assertEqual(o.normalize_status(raw), expected, raw)
+			self.assertEqual(o.normalize_status(raw.lower()), expected, raw)
+
+	def test_an_sdi_discard_can_be_sent_again_and_is_not_polled_forever(self):
+		self.assertNotIn(o.REJECTED, o.IN_FLIGHT)
+		self.assertNotIn(o.REJECTED, o.PENDING)
+
+
+class TestRegisterCompany(unittest.TestCase):
+	def test_registers_a_company_for_sending(self):
+		c, http = client((200, {"data": {"fiscal_id": "02829190038", "active": True, "customer_invoice": True, "supplier_invoice": False}}))
+		out = c.register_company("02829190038", "TiTech Digital", "info@example.it")
+		self.assertTrue(out["customer_invoice"] and not out["supplier_invoice"])
+		method, url, headers, body, _ = http.calls[0]
+		self.assertEqual((method, url), ("POST", "https://test.invoice.openapi.com/IT-configurations"))
+		self.assertEqual(headers["Content-Type"], "application/json")
+		sent = json.loads(body)
+		self.assertEqual(sent["fiscal_id"], "02829190038")
+		self.assertEqual(sent["customer_invoice"], True)
+		self.assertNotIn(TOKEN, url + body.decode())  # il token resta solo nell'intestazione
+
+	def test_incomplete_data_never_leaves(self):
+		c, http = client()
+		for args in (("", "N", "a@b.it"), ("123", "", "a@b.it"), ("123", "N", "no-email")):
+			with self.assertRaises(o.Rejected):
+				c.register_company(*args)
+		self.assertEqual(http.calls, [])
+
+	def test_update_sends_only_known_flags(self):
+		c, http = client((200, {"data": {"supplier_invoice": True, "customer_invoice": True}}))
+		c.update_company("02829190038", supplier_invoice=True, evil=True)
+		method, url, _, body, _ = http.calls[0]
+		self.assertEqual((method, url), ("PATCH", "https://test.invoice.openapi.com/IT-configurations/02829190038"))
+		self.assertEqual(json.loads(body), {"supplier_invoice": True})
+		with self.assertRaises(o.Rejected):
+			c.update_company("02829190038", evil=True)
+
+
+class TestIncoming(unittest.TestCase):
+	ROW = {
+		"id": "in1", "state": "RECEIVED", "direction": "incoming", "type": "TD01", "document_number": "12",
+		"issue_date": "2026-12-01", "total_amount_including_tax": 122.0,
+		"sender": {"name": "Fornitore Srl", "vat_id": "IT01234567890", "tax_code": "01234567890"},
+	}
+
+	def test_lists_incoming_invoices_with_only_header_data(self):
+		c, http = client((200, {"data": [self.ROW, {"nothing": 1}]}))
+		rows = c.list_incoming("02829190038", skip=100, limit=500)
+		self.assertEqual(len(rows), 1)
+		self.assertEqual((rows[0]["id"], rows[0]["supplier_vat"], rows[0]["total"]), ("in1", "IT01234567890", 122.0))
+		url = http.calls[0][1]
+		for part in ("direction=incoming", "fiscal_id=02829190038", "skip=100", "limit=100"):
+			self.assertIn(part, url)
+
+	def test_downloads_the_original_xml(self):
+		c, http = client((200, '<?xml version="1.0"?><p:FatturaElettronica/>'))
+		xml = c.get_invoice_xml("in1")
+		self.assertTrue(xml.startswith(b"<?xml"))
+		_, url, headers, _, _ = http.calls[0]
+		self.assertTrue(url.endswith("/IT-invoices/in1"))
+		self.assertEqual(headers["Content-Type"], "application/xml")
+
+	def test_a_json_answer_instead_of_xml_is_an_error(self):
+		c, _ = client((200, '{"data": {}}'))
+		with self.assertRaises(o.EInvoiceError):
+			c.get_invoice_xml("in1")
 
 
 class TestConnection(unittest.TestCase):

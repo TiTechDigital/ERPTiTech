@@ -14,12 +14,16 @@
   "column_break_2",
   "base_url",
   "section_behaviour",
-  "auto_send"
+  "auto_send",
+  "section_incoming",
+  "receive_supplier_invoices",
+  "column_break_3",
+  "last_incoming_sync"
  ],
  "icon": "fa fa-file-text-o",
  "issingle": 1,
  "links": [],
- "modified": "2026-12-10 22:30:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "ERPNext Integrations",
  "name": "E-Invoice Settings",
@@ -113,6 +117,29 @@
    "fieldname": "auto_send",
    "fieldtype": "Check",
    "label": "Send Automatically on Submit"
+  },
+  {
+   "fieldname": "section_incoming",
+   "fieldtype": "Section Break",
+   "label": "Supplier Invoices (Received)"
+  },
+  {
+   "default": "0",
+   "description": "Fetch the invoices your suppliers send you through the SdI and keep them in Received E-Invoice, ready to become a draft Purchase Invoice. Needs the provider option for incoming invoices and the recipient code registered with the Agenzia delle Entrate. Each received invoice is billed by the provider like a sent one: keep credit on the provider wallet.",
+   "fieldname": "receive_supplier_invoices",
+   "fieldtype": "Check",
+   "label": "Receive Supplier Invoices"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_incoming_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Check For Received Invoices",
+   "read_only": 1,
+   "no_copy": 1
   }
  ]
 }

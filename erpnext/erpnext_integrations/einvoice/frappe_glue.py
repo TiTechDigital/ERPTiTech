@@ -6,7 +6,7 @@ non si registra e non si stampa nulla del suo contenuto: solo stato, identificat
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, now_datetime
+from frappe.utils import add_days, getdate, now_datetime, nowdate, date_diff
 
 from erpnext.erpnext_integrations.einvoice import openapi as provider
 
@@ -14,6 +14,9 @@ SETTINGS = "E-Invoice Settings"
 ITALY = ("Italy", "Italia", "Italian Republic", "Repubblica Italiana")
 MAX_SYNC_AGE_DAYS = 15
 SYNC_BATCH = 50
+RESEND_DAYS = 5  # termine indicativo per rinviare la fattura corretta dopo lo scarto: da confermare col commercialista
+ARCHIVE_STATUSES = (provider.DELIVERED, provider.NOT_DELIVERED, provider.ACCEPTED)
+REVIEW_ROLES = ("Accounts Manager", "System Manager")
 
 
 def _settings(require_enabled=True):
@@ -103,6 +106,8 @@ def send_sales_invoice(docname: str, resend: int | str = 0):
 		einvoice_environment=settings.environment,
 		einvoice_sent_on=now_datetime(),
 		einvoice_message="",
+		einvoice_rejected_on=None,
+		einvoice_resend_by=None,
 	)
 	frappe.db.commit()
 	return provider.QUEUED
@@ -125,9 +130,130 @@ def _refresh(name, provider_id):
 		frappe.throw(_("The provider is not reachable now, try again later. ({0})").format(str(exc)))
 	except provider.EInvoiceError as exc:
 		frappe.throw(str(exc))
+	previous = frappe.db.get_value("Sales Invoice", name, "einvoice_status")
 	_set(name, einvoice_status=result.status, einvoice_message=result.message)
+	if result.status != previous:
+		_after_status_change(name, previous, result)
 	frappe.db.commit()
 	return result.status
+
+
+def _after_status_change(name, previous, result):
+	"""Avvisi e copia di sicurezza quando l'esito cambia. Non deve mai far fallire l'aggiornamento dello stato."""
+	try:
+		if result.status == provider.REJECTED:
+			rejected_on = nowdate()
+			_set(name, einvoice_rejected_on=rejected_on, einvoice_resend_by=add_days(rejected_on, RESEND_DAYS))
+			_notify(
+				_("E-invoice {0} was discarded by the SdI").format(name),
+				_(
+					"The SdI discarded the invoice: {0}. It counts as not issued. Correct it and send it again; indicative deadline {1} (confirm it with your accountant)."
+				).format(result.message or _("see the invoice"), add_days(rejected_on, RESEND_DAYS)),
+				name,
+			)
+		elif result.status in (provider.DELIVERED, provider.ACCEPTED, provider.NOT_DELIVERED, provider.REFUSED):
+			_set(name, einvoice_rejected_on=None, einvoice_resend_by=None)
+			if result.status == provider.REFUSED:
+				_notify(
+					_("E-invoice {0} was refused by the recipient").format(name),
+					result.message or _("See the invoice."),
+					name,
+				)
+		if result.status in ARCHIVE_STATUSES:
+			archive_sent_invoice(name, result.status)
+	except Exception:
+		frappe.log_error(title="E-invoice status follow-up", message=f"Invoice {name}: follow-up failed")
+
+
+def review_users():
+	rows = frappe.get_all(
+		"Has Role", filters={"role": ("in", REVIEW_ROLES), "parenttype": "User"}, pluck="parent", distinct=True
+	)
+	if not rows:
+		return []
+	return frappe.get_all(
+		"User",
+		filters={"name": ("in", rows), "enabled": 1, "user_type": "System User"},
+		pluck="name",
+	)
+
+
+def _notify(subject, message, docname, doctype="Sales Invoice"):
+	"""Notifica nell'app (campanella) per chi gestisce la contabilita'. Nessun dato della fattura nel testo oltre al numero."""
+	for user in review_users():
+		if user in ("Administrator", "Guest"):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Notification Log",
+				"subject": subject[:140],
+				"email_content": message,
+				"for_user": user,
+				"type": "Alert",
+				"document_type": doctype,
+				"document_name": docname,
+			}
+		).insert(ignore_permissions=True)
+
+
+def archive_sent_invoice(name, status):
+	"""Copia di sicurezza immutabile del file inviato, con la sua impronta SHA-256. NON e' conservazione a norma."""
+	if frappe.db.exists("E-Invoice Archive", {"sales_invoice": name}):
+		return
+	doc = frappe.get_doc("Sales Invoice", name)
+	content = _xml_of(doc)
+	from erpnext.erpnext_integrations.einvoice.fatturapa import safe_filename, sha256_of
+
+	archive = frappe.get_doc(
+		{
+			"doctype": "E-Invoice Archive",
+			"sales_invoice": name,
+			"company": doc.company,
+			"document_number": name,
+			"issue_date": doc.posting_date,
+			"delivery_status": status,
+			"archived_on": now_datetime(),
+			"xml_sha256": sha256_of(content),
+		}
+	)
+	archive.insert(ignore_permissions=True)
+	file_doc = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": safe_filename(f"{name}.xml"),
+			"attached_to_doctype": "E-Invoice Archive",
+			"attached_to_name": archive.name,
+			"attached_to_field": "xml_file",
+			"is_private": 1,
+			"content": content,
+		}
+	)
+	file_doc.save(ignore_permissions=True)
+	frappe.db.set_value("E-Invoice Archive", archive.name, "xml_file", file_doc.file_url, update_modified=False)
+
+
+def remind_rejected():
+	"""Ogni giorno: ricorda le fatture scartate dall'SdI e ancora da correggere, con i giorni che restano."""
+	if not frappe.db.exists("DocType", SETTINGS) or not frappe.db.get_single_value(SETTINGS, "enabled"):
+		return
+	if not frappe.db.has_column("Sales Invoice", "einvoice_resend_by"):
+		return
+	rows = frappe.get_all(
+		"Sales Invoice",
+		filters={"einvoice_status": provider.REJECTED, "docstatus": 1, "einvoice_resend_by": ("is", "set")},
+		fields=["name", "einvoice_resend_by"],
+		order_by="einvoice_resend_by asc",
+		limit=200,
+	)
+	for row in rows:
+		left = date_diff(getdate(row.einvoice_resend_by), getdate(nowdate()))
+		if left < 0:
+			text = _("The indicative deadline passed {0} days ago. Check with your accountant what to do.").format(-left)
+		elif left == 0:
+			text = _("Today is the indicative deadline to send the corrected invoice.")
+		else:
+			text = _("{0} days left to send the corrected invoice (indicative deadline).").format(left)
+		_notify(_("E-invoice {0} is still discarded").format(row.name), text, row.name)
 
 
 @frappe.whitelist()
@@ -210,3 +336,12 @@ def on_sales_invoice_before_cancel(doc, method=None):
 			).format(_(doc.einvoice_status)),
 			title=_("E-Invoice Already Sent"),
 		)
+
+
+PROTECTED_ATTACHMENTS = ("E-Invoice Archive", "Received E-Invoice")
+
+
+def on_file_trash(doc, method=None):
+	"""Il file della copia di sicurezza e quello di una fattura ricevuta non si cancellano dall'interfaccia."""
+	if doc.attached_to_doctype in PROTECTED_ATTACHMENTS and not frappe.flags.in_uninstall:
+		frappe.throw(_("This file belongs to an e-invoice record and cannot be deleted."))

@@ -65,6 +65,20 @@ class StatusResult:
 	updated: str = ""
 
 
+# Valori ufficiali di `details.sdi_status` (specifica Invoice API 1.9.1 di OpenAPI): se il valore e' qui, vale questa
+# tabella e non le parole chiave. ERROR = l'SdI ha scartato il file (errori formali); REJECTED, ACCEPTED e TERMS_EXPIRED
+# riguardano solo le fatture alla Pubblica Amministrazione (rifiuto, accettazione, decorso dei 15 giorni = accettata).
+OFFICIAL_SDI_STATUS = {
+	"BOOKED": QUEUED,
+	"SENT": SENT,
+	"DELIVERED": DELIVERED,
+	"NOT_DELIVERED": NOT_DELIVERED,
+	"ERROR": REJECTED,
+	"REJECTED": REFUSED,
+	"ACCEPTED": ACCEPTED,
+	"TERMS_EXPIRED": ACCEPTED,
+}
+
 # Parole chiave, in ordine: il primo gruppo che combacia vince. I codici sono le notifiche dell'SdI (RC, NS, MC, NE,
 # DT, AT); i nomi per esteso sono quelli che usano gli intermediari. Il valore "BOOKED" e' l'unico osservato in prova.
 _KEYWORDS = (
@@ -85,6 +99,8 @@ def normalize_status(sdi_status: str | None, state: str | None = None) -> str:
 		text = (state or "").strip().upper().replace("-", "_").replace(" ", "_")
 	if not text:
 		return UNKNOWN
+	if text in OFFICIAL_SDI_STATUS:
+		return OFFICIAL_SDI_STATUS[text]
 	tokens = set(text.split("_"))
 	for status, words in _KEYWORDS:
 		for word in words:
@@ -114,8 +130,8 @@ class OpenapiInvoiceClient:
 
 	__str__ = __repr__
 
-	def _request(self, method, path, body=None, content_type=None):
-		headers = {"Authorization": f"Bearer {self._token}", "Accept": "application/json"}
+	def _request(self, method, path, body=None, content_type=None, raw=False):
+		headers = {"Authorization": f"Bearer {self._token}", "Accept": "application/xml" if raw else "application/json"}
 		if content_type:
 			headers["Content-Type"] = content_type
 		try:
@@ -126,6 +142,8 @@ class OpenapiInvoiceClient:
 			Exception
 		) as exc:  # rete, TLS, timeout: mai il testo dell'eccezione, potrebbe contenere l'URL o gli header
 			raise Unavailable(f"Servizio non raggiungibile ({type(exc).__name__}).") from None
+		if raw and status < 400:
+			return text
 		try:
 			data = json.loads(text) if text else {}
 		except ValueError:
@@ -185,6 +203,86 @@ class OpenapiInvoiceClient:
 			filename=_clip(details.get("sdi_filename"), 140),
 			updated=_clip(details.get("sdi_update_date"), 40),
 		)
+
+
+	# ---- registrazione dell'azienda presso l'intermediario (IT-configurations) ----
+
+	def register_company(
+		self, fiscal_id: str, name: str, email: str, customer_invoice: bool = True, supplier_invoice: bool = False
+	) -> dict:
+		"""Registra l'azienda che emette (e, se serve, riceve) fatture. L'email non si puo' cambiare dopo la creazione."""
+		fiscal_id = str(fiscal_id or "").strip().upper()
+		if not fiscal_id or not str(name or "").strip() or "@" not in str(email or ""):
+			raise Rejected("Servono partita IVA (o codice fiscale), ragione sociale e un indirizzo email valido.")
+		body = {
+			"fiscal_id": fiscal_id,
+			"name": _clip(name, 120),
+			"email": str(email).strip(),
+			"customer_invoice": bool(customer_invoice),
+			"supplier_invoice": bool(supplier_invoice),
+		}
+		data = self._request("POST", "/IT-configurations", body=json.dumps(body).encode(), content_type="application/json")
+		row = data.get("data") if isinstance(data.get("data"), dict) else {}
+		return {
+			"fiscal_id": str(row.get("fiscal_id") or fiscal_id),
+			"active": bool(row.get("active")),
+			"customer_invoice": bool(row.get("customer_invoice")),
+			"supplier_invoice": bool(row.get("supplier_invoice")),
+		}
+
+	def update_company(self, fiscal_id: str, **flags) -> dict:
+		"""Accende o spegne `customer_invoice` e `supplier_invoice` per una partita IVA gia' registrata."""
+		allowed = {k: bool(v) for k, v in flags.items() if k in ("customer_invoice", "supplier_invoice") and v is not None}
+		if not fiscal_id or not allowed:
+			raise Rejected("Nessuna modifica da inviare.")
+		data = self._request(
+			"PATCH",
+			f"/IT-configurations/{str(fiscal_id).strip().upper()}",
+			body=json.dumps(allowed).encode(),
+			content_type="application/json",
+		)
+		row = data.get("data") if isinstance(data.get("data"), dict) else {}
+		return {"supplier_invoice": bool(row.get("supplier_invoice")), "customer_invoice": bool(row.get("customer_invoice"))}
+
+	# ---- fatture dei fornitori (passive) ----
+
+	def list_incoming(self, fiscal_id: str, skip: int = 0, limit: int = 100) -> list[dict]:
+		"""Fatture ricevute per una partita IVA, dalla piu' vecchia in ordine di arrivo del servizio. Solo i dati di testata."""
+		from urllib.parse import urlencode
+
+		query = urlencode(
+			{"fiscal_id": str(fiscal_id).strip().upper(), "direction": "incoming", "skip": int(skip), "limit": min(int(limit), 100)}
+		)
+		data = self._request("GET", f"/IT-invoices?{query}")
+		rows = []
+		for row in data.get("data") or []:
+			if not isinstance(row, dict) or not row.get("id"):
+				continue
+			sender = row.get("sender") if isinstance(row.get("sender"), dict) else {}
+			rows.append(
+				{
+					"id": str(row["id"]),
+					"state": str(row.get("state") or ""),
+					"type": str(row.get("type") or ""),
+					"document_number": _clip(row.get("document_number"), 40),
+					"issue_date": str(row.get("issue_date") or "")[:10],
+					"total": row.get("total_amount_including_tax", row.get("total_gross_amount")),
+					"supplier_name": _clip(sender.get("name"), 140),
+					"supplier_vat": str(sender.get("vat_id") or ""),
+					"supplier_tax_code": str(sender.get("tax_code") or ""),
+				}
+			)
+		return rows
+
+	def get_invoice_xml(self, provider_id: str) -> bytes:
+		"""Il file FatturaPA originale di una fattura (ricevuta o inviata)."""
+		if not provider_id:
+			raise EInvoiceError("Identificativo della fattura mancante.")
+		text = self._request("GET", f"/IT-invoices/{provider_id}", content_type="application/xml", raw=True)
+		xml = text if isinstance(text, bytes) else str(text).encode("utf-8")
+		if not xml.lstrip().startswith(b"<"):
+			raise EInvoiceError("L'intermediario non ha restituito un file XML.")
+		return xml
 
 
 def _default_http(method, url, headers, body, timeout):
