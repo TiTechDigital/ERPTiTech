@@ -201,6 +201,7 @@ def create_purchase_invoice(received: str):
 	pi.currency = document["currency"]
 	pi.is_return = 1 if document["type"] == "TD04" else 0
 	sign = -1 if pi.is_return else 1
+	expense_account = _expense_account(rec.company)
 	for line in data["lines"]:
 		qty = abs(line["quantity"]) or 1.0
 		pi.append(
@@ -210,6 +211,7 @@ def create_purchase_invoice(received: str):
 				"description": line["description"],
 				"qty": sign * qty,
 				"rate": abs(line["unit_price"]) if line["unit_price"] else abs(line["net_total"]) / qty,
+				"expense_account": expense_account,
 			},
 		)
 	tax_total = sum(r["tax"] for r in data["vat_summary"])
@@ -219,6 +221,20 @@ def create_purchase_invoice(received: str):
 	pi.insert()
 	frappe.db.set_value(RECEIVED, rec.name, {"status": "Imported", "purchase_invoice": pi.name}, update_modified=True)
 	return pi.name
+
+
+def _expense_account(company):
+	"""Conto di costo di partenza per le righe della bozza: quello predefinito dell'azienda, altrimenti il primo conto di
+	costo foglia. La persona che controlla la bozza lo cambia riga per riga."""
+	account = frappe.get_cached_value("Company", company, "default_expense_account")
+	if account:
+		return account
+	return frappe.db.get_value(
+		"Account",
+		{"company": company, "root_type": "Expense", "is_group": 0, "disabled": 0, "account_type": ("in", ["Expense Account", ""])},
+		"name",
+		order_by="name asc",
+	)
 
 
 def _read_xml(rec):
