@@ -256,6 +256,30 @@
    "show_arrow": 1,
    "type": "Link",
    "url": "https://wms.titechdigital.it"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "TiTechERP",
+   "link_type": "URL",
+   "open_in_new_tab": 1,
+   "show_arrow": 1,
+   "type": "Link",
+   "url": "https://clouderp.titechdigital.it/desk"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "TiTech HR",
+   "link_type": "URL",
+   "open_in_new_tab": 1,
+   "show_arrow": 1,
+   "type": "Link",
+   "url": "https://cloudhr.titechdigital.it/desk/payroll"
   }
  ],
  "modified": "2026-12-07 20:13:25.872423",
