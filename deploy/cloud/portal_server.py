@@ -72,11 +72,11 @@ def rack_svg(w=640, h=760, bays=3, levels=4, strip=False, fit="meet"):
     return "".join(o)
 
 
-RACK = rack_svg(fit="meet")
-STRIP = rack_svg(640, 150, 3, 1, strip=True, fit="meet")
+RACK = ""
+STRIP = ""
 
 PAGE_CSS = """*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0E1A2B;background:#fff;-webkit-font-smoothing:antialiased;line-height:1.45}
-.shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.simple{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;background:#f4f6f9}.simple .box{background:#fff;border:1px solid #e1e7ef;border-radius:14px;padding:36px 32px 30px;box-shadow:0 8px 30px rgba(16,25,35,.06)}.simple h1{font-size:24px;margin:0 0 4px;text-align:center}.simple p.s{text-align:center;margin:0 0 26px;font-size:14px}.lg{display:block;width:56px;height:56px;border-radius:13px;margin:0 auto 18px}.shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
 .stage{position:relative;overflow:hidden;background:#0E1A2B;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:44px 56px 36px}
 .stage .rack{position:absolute;left:0;right:0;bottom:56px;width:100%;height:68%;opacity:.95}
 
@@ -95,7 +95,7 @@ button.go{width:100%;height:54px;margin-top:8px;border:0;border-radius:8px;backg
 button.go:hover{background:#1D4FD0}button.go:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(37,99,235,.3)}
 .err{border-left:4px solid #C62828;background:#FDF1F1;color:#8E1B1B;padding:12px 14px;font-size:14.5px;margin-bottom:22px;border-radius:0 6px 6px 0}
 .sec{display:flex;align-items:center;gap:8px;margin-top:26px;color:#68788E;font-size:13.5px}
-.pg{min-height:100vh;background:#fff}.band{position:relative;overflow:hidden;background:#0E1A2B;color:#fff;height:270px}.band .rack{position:absolute;left:0;bottom:0;width:100%;height:112px;opacity:.95}
+.pg{min-height:100vh;background:#fff}.band{position:relative;overflow:hidden;background:#0E1A2B;color:#fff;height:150px}.band .rack{position:absolute;left:0;bottom:0;width:100%;height:112px;opacity:.95}
 .band .in{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:28px 24px 0;display:flex;flex-direction:column;gap:22px}
 .band .row{display:flex;align-items:center;justify-content:space-between}.band .mark img{width:34px;height:34px}
 .band h1{margin:0;font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;font-weight:800}
@@ -123,14 +123,13 @@ def doc(body, lg, script=False):
 def login_page(lg, msg=""):
     t = I18N[lg]
     err = f'<div class="err" role="alert">{html.escape(msg)}</div>' if msg else ""
-    body = f"""<div class="shell"><aside class="stage">{RACK}<div><div class="mark"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div><h2>{t["hero"]}</h2></div><div><small>{t["foot"]} &middot; {t["tag"]}</small></div></aside>
-<main class="side"><div class="box"><div class="mob">{STRIP}<div class="mark"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div></div>
-<h1>{t["title"]}</h1><p class="s">{t["sub"]}</p>
+    body = f"""<main class="simple"><div class="box"><img class="lg" alt="" src="{LOGOS["erp"]}">
+<h1>{t["title"]}</h1><p class="s">TiTech Cloud</p>
 <form method="post" action="/login">{err}
 <div class="f"><label for="u">{t["user"]}</label><input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus></div>
 <div class="f"><label for="p">{t["pw"]}</label><div class="w"><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" data-show="{t["show"]}" data-hide="{t["hide"]}" aria-pressed="false">{t["show"]}</button></div></div>
 <button class="go" type="submit">{t["go"]}</button></form>
-<div class="sec">{LOCK}<span>{t["sec"]}</span></div></div></main></div>"""
+<div class="sec">{LOCK}<span>{t["sec"]}</span></div></div></main>"""
     return doc(body, lg, True)
 
 
