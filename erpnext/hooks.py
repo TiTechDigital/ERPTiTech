@@ -17,7 +17,8 @@ add_to_apps_screen = [
 		"name": app_name,
 		"logo": app_logo_url,
 		"title": app_title,
-		"route": app_home,
+		# Opens on its own address (the cloud has one name per product).
+		"route": "https://clouderp.titechdigital.it" + app_home,
 		"setup_wizard_text": "Let's give your business a home.",
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 1,
