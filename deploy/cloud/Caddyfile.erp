@@ -1,0 +1,22 @@
+# Caddyfile del server ERP: pagina d'ingresso con login (cloud) e ERP (clouderp).
+(headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}
+
+cloud.titechdigital.it {
+	import headers
+	reverse_proxy 127.0.0.1:9091
+}
+
+clouderp.titechdigital.it {
+	import headers
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		header_up Host titecherp.localhost
+		header_up X-Forwarded-Proto https
+	}
+}
