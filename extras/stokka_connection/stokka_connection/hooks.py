@@ -18,5 +18,13 @@ add_to_apps_screen = [
 		"route": "/desk/stokka-connection",
 		"has_permission": "stokka_connection.permissions.check_app_permission",
 		"sequence_id": 2,
-	}
+	},
+	{
+		"name": "stokka_wms",
+		"logo": "/assets/erpnext/images/stokka.svg",
+		"title": "Stokka WMS",
+		"route": "https://wms.titechdigital.it",
+		"has_permission": "stokka_connection.permissions.check_app_permission",
+		"sequence_id": 3,
+	},
 ]
