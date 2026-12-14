@@ -1,0 +1,15 @@
+[project]
+name = "titech_cloud"
+authors = [{ name = "TiTech Digital", email = "info@titechdigital.it" }]
+description = "TiTech Cloud: the entry site. Its own users and password; after sign-in it lists TiTechERP, TiTech HR and Stokka WMS, each with its own address and login."
+requires-python = ">=3.14"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=17.0.0-dev,<18.0.0"
