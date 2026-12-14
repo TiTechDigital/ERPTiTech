@@ -587,6 +587,7 @@ scheduler_events = {
 		"45 0 * * *": [],
 	},
 	"hourly": [
+		"erpnext.erpnext_integrations.hr_directory.sync_if_enabled",
 		"erpnext.projects.doctype.project.project.hourly_reminder",
 		"erpnext.support.doctype.service_level_agreement.service_level_agreement.fail_overdue_agreements",
 	],

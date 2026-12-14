@@ -1,0 +1,31 @@
+{
+ "doctype": "DocType",
+ "name": "HR Directory Settings",
+ "module": "ERPNext Integrations",
+ "issingle": 1,
+ "engine": "InnoDB",
+ "description": "Copies the list of employees (name, role, department) from TiTech HR into this ERP, read-only. Payroll and personal data are never copied.",
+ "field_order": [
+  "enabled",
+  "hr_site_url",
+  "api_key",
+  "api_secret",
+  "status_section",
+  "last_sync",
+  "employee_count",
+  "last_result"
+ ],
+ "fields": [
+  {"fieldname": "enabled", "label": "Enabled", "fieldtype": "Check", "default": "0"},
+  {"fieldname": "hr_site_url", "label": "TiTech HR Address", "fieldtype": "Data", "default": "https://cloudhr.titechdigital.it", "description": "The address of the TiTech HR site, for example https://cloudhr.titechdigital.it"},
+  {"fieldname": "api_key", "label": "API Key", "fieldtype": "Data"},
+  {"fieldname": "api_secret", "label": "API Secret", "fieldtype": "Password"},
+  {"fieldname": "status_section", "label": "Last Copy", "fieldtype": "Section Break"},
+  {"fieldname": "last_sync", "label": "Last Copy At", "fieldtype": "Datetime", "read_only": 1, "no_copy": 1},
+  {"fieldname": "employee_count", "label": "Employees Copied", "fieldtype": "Int", "read_only": 1, "no_copy": 1},
+  {"fieldname": "last_result", "label": "Result", "fieldtype": "Small Text", "read_only": 1, "no_copy": 1}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1}
+ ]
+}

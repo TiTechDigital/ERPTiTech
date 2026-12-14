@@ -1,0 +1,26 @@
+{
+ "doctype": "DocType",
+ "name": "HR Directory Entry",
+ "module": "ERPNext Integrations",
+ "engine": "InnoDB",
+ "autoname": "field:hr_employee_id",
+ "in_create": 1,
+ "read_only": 1,
+ "title_field": "employee_name",
+ "search_fields": "employee_name,designation,department",
+ "sort_field": "employee_name",
+ "sort_order": "ASC",
+ "field_order": ["hr_employee_id", "employee_name", "designation", "department", "company", "synced_on"],
+ "fields": [
+  {"fieldname": "hr_employee_id", "label": "TiTech HR ID", "fieldtype": "Data", "unique": 1, "reqd": 1, "read_only": 1, "in_list_view": 1},
+  {"fieldname": "employee_name", "label": "Name", "fieldtype": "Data", "read_only": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "designation", "label": "Role", "fieldtype": "Data", "read_only": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "department", "label": "Department", "fieldtype": "Data", "read_only": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "company", "label": "Company", "fieldtype": "Data", "read_only": 1},
+  {"fieldname": "synced_on", "label": "Copied At", "fieldtype": "Datetime", "read_only": 1}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "export": 1},
+  {"role": "HR Directory Viewer", "read": 1}
+ ]
+}
