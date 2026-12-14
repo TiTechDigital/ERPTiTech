@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t"><title id="t">Stokka Connection</title>
+  <rect width="64" height="64" rx="12" fill="#101923"/>
+  <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85">
+    <path d="M32 33 L18 20"/>
+    <path d="M32 33 L46 20"/>
+    <path d="M32 33 L32 48"/>
+  </g>
+  <circle cx="18" cy="20" r="6.5" fill="#FFFFFF"/>
+  <circle cx="46" cy="20" r="6.5" fill="#38BDF8"/>
+  <circle cx="32" cy="48" r="6.5" fill="#2563EB"/>
+  <circle cx="32" cy="33" r="4.5" fill="#101923" stroke="#FFFFFF" stroke-width="3"/>
+</svg>
