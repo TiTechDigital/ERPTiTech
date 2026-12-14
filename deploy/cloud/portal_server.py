@@ -23,41 +23,125 @@ cfg = json.load(open(CONFIG))
 SECRET = base64.b64decode(cfg["secret"])
 fails = {}  # ip -> [count, locked_until]
 
-PAGE_CSS = """*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#101923;background:#fff;-webkit-font-smoothing:antialiased}
-.shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
-.brand{position:relative;overflow:hidden;background:#0d1620;color:#fff;padding:56px 56px 40px;display:flex;flex-direction:column;justify-content:space-between}
-.brand:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.22),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(37,99,235,.28),transparent 60%)}
-.brand>*{position:relative}.mark{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;letter-spacing:.2px}.mark img{width:40px;height:40px;border-radius:10px}
-.brand h2{font-size:34px;line-height:1.15;margin:0 0 14px;font-weight:700;letter-spacing:-.4px;max-width:440px}.brand p.l{margin:0;color:#a9b4c2;font-size:16px;line-height:1.55;max-width:420px}
-.apps{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:12px}.apps li{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 16px;max-width:420px}
-.apps img{width:36px;height:36px;border-radius:9px;flex:none;background:#fff}.apps b{display:block;font-size:15px}.apps span{font-size:13px;color:#a9b4c2}
-.brand small{color:#7f8b9a;font-size:12.5px}
-.side{display:flex;align-items:center;justify-content:center;padding:40px 28px;background:#fff}.box{width:100%;max-width:380px}
-.box .mob{display:none}.box h1{font-size:28px;margin:0 0 8px;font-weight:700;letter-spacing:-.3px}.box p.s{margin:0 0 28px;color:#5b6573;font-size:15px;line-height:1.5}
-label{display:block;font-size:13.5px;font-weight:600;margin:0 0 7px;color:#1d2733}.f{margin-bottom:18px}.w{position:relative}
-input{width:100%;height:50px;padding:0 14px;border:1px solid #cdd3db;border-radius:12px;font-size:16px;background:#fff;color:#101923;transition:border-color .15s,box-shadow .15s}
-input:hover{border-color:#9aa5b1}input:focus{outline:0;border-color:#101923;box-shadow:0 0 0 4px rgba(16,25,35,.1)}
-.w input{padding-right:70px}.eye{position:absolute;right:6px;top:6px;height:38px;padding:0 12px;border:0;background:transparent;color:#5b6573;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;width:auto;margin:0}.eye:hover{background:#f1f3f5;color:#101923}
-button.go{width:100%;height:52px;margin-top:6px;border:0;border-radius:12px;background:#101923;color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:background .15s,transform .05s}
-button.go:hover{background:#1b2a3a}button.go:active{transform:translateY(1px)}button.go:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(16,25,35,.25)}
-.err{display:flex;gap:10px;align-items:flex-start;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;margin-bottom:20px}
-.sec{display:flex;align-items:center;gap:8px;margin-top:22px;color:#6b7684;font-size:13px}.sec svg{flex:none}
-.foot{margin-top:40px;font-size:12px;color:#8a93a0}
-.pg{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 20px 32px;background:#f6f7f9}
-.pg h1{font-size:28px;margin:18px 0 8px;letter-spacing:-.3px;text-align:center}.pg p.s{margin:0 0 34px;color:#5b6573;text-align:center;max-width:440px;line-height:1.5}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;width:100%;max-width:600px}
-a.c{background:#fff;border:1px solid #e3e6ea;border-radius:18px;padding:28px 14px 22px;text-align:center;text-decoration:none;color:inherit;display:block;transition:border-color .15s,box-shadow .15s,transform .15s}
-a.c:hover{border-color:#101923;box-shadow:0 8px 24px rgba(16,25,35,.08);transform:translateY(-2px)}a.c img{width:76px;height:76px;border-radius:18px;display:block;margin:0 auto 14px}a.c b{display:block;font-size:16px}a.c span{font-size:13px;color:#5b6573}
-.pg .top{display:flex;width:100%;max-width:600px;justify-content:flex-end}form.out button{height:auto;width:auto;margin:0;padding:8px 16px;background:#fff;color:#44505e;border:1px solid #cdd3db;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}form.out button:hover{background:#f1f3f5}
-.pg footer{margin-top:40px;font-size:12px;color:#8a93a0}
-@media(max-width:860px){.shell{grid-template-columns:1fr}.brand{display:none}.side{align-items:flex-start;padding-top:64px;min-height:100vh}.box .mob{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;margin-bottom:36px}.box .mob img{width:40px;height:40px;border-radius:10px}}"""
-
 I18N = {
-    "it": {"title": "Accedi a TiTech Cloud", "sub": "Inserisci nome utente e password per vedere le applicazioni.", "user": "Nome utente", "pw": "Password", "go": "Accedi", "bad": "Nome utente o password non corretti.", "lock": "Troppi tentativi. Riprova tra qualche minuto.", "pick": "Scegli un'applicazione. Ognuna ha il proprio nome utente e la propria password.", "erp": "Contabilità, vendite, magazzino", "hr": "Persone e paghe", "wms": "Gestione del magazzino", "out": "Esci", "foot": "TiTech Digital · Accesso riservato", "hero": "ERP, paghe e magazzino, in un unico posto.", "lead": "Accedi per aprire le tue applicazioni. Ognuna ha il proprio nome utente e la propria password.", "show": "Mostra", "hide": "Nascondi", "sec": "Connessione protetta (HTTPS)", "welcome": "Bentornato"},
-    "sq": {"title": "Hyr në TiTech Cloud", "sub": "Shkruani përdoruesin dhe fjalëkalimin për të parë aplikacionet.", "user": "Përdoruesi", "pw": "Fjalëkalimi", "go": "Hyr", "bad": "Përdoruesi ose fjalëkalimi nuk është i saktë.", "lock": "Shumë përpjekje. Provoni pas disa minutash.", "pick": "Zgjidhni një aplikacion. Secili ka përdoruesin dhe fjalëkalimin e vet.", "erp": "Kontabilitet, shitje, magazinë", "hr": "Njerëz dhe pagat", "wms": "Menaxhimi i magazinës", "out": "Dil", "foot": "TiTech Digital · Qasje private", "hero": "ERP, pagat dhe magazina, në një vend.", "lead": "Hyni për të hapur aplikacionet tuaja. Secili ka përdoruesin dhe fjalëkalimin e vet.", "show": "Shfaq", "hide": "Fshih", "sec": "Lidhje e sigurt (HTTPS)", "welcome": "Mirë se u ktheve"},
-    "en": {"title": "Sign in to TiTech Cloud", "sub": "Enter your username and password to see the applications.", "user": "Username", "pw": "Password", "go": "Sign in", "bad": "Wrong username or password.", "lock": "Too many attempts. Try again in a few minutes.", "pick": "Choose an application. Each one has its own username and password.", "erp": "Accounting, sales, stock", "hr": "People and payroll", "wms": "Warehouse management", "out": "Sign out", "foot": "TiTech Digital · Private access", "hero": "ERP, payroll and warehouse, in one place.", "lead": "Sign in to open your applications. Each one has its own username and password.", "show": "Show", "hide": "Hide", "sec": "Secure connection (HTTPS)", "welcome": "Welcome back"},
+    "it": {"title": "Accedi", "sub": "Un solo accesso per aprire ERP, paghe e magazzino.", "user": "Nome utente", "pw": "Password", "go": "Accedi", "bad": "Nome utente o password non corretti.", "lock": "Troppi tentativi. Riprova tra 15 minuti.", "pick": "Scegli l'applicazione", "pick2": "Ognuna ha il proprio nome utente e la propria password.", "erp": "Contabilità, vendite, acquisti e magazzino", "hr": "Persone, presenze e paghe", "wms": "Ubicazioni, movimenti e spedizioni", "out": "Esci", "foot": "TiTech Digital", "hero": "Magazzino, conti e persone. Un solo accesso.", "show": "Mostra", "hide": "Nascondi", "sec": "Connessione cifrata", "tag": "Accesso riservato"},
+    "sq": {"title": "Hyr", "sub": "Një hyrje e vetme për ERP, pagat dhe magazinën.", "user": "Përdoruesi", "pw": "Fjalëkalimi", "go": "Hyr", "bad": "Përdoruesi ose fjalëkalimi nuk është i saktë.", "lock": "Shumë përpjekje. Provoni pas 15 minutash.", "pick": "Zgjidhni aplikacionin", "pick2": "Secili ka përdoruesin dhe fjalëkalimin e vet.", "erp": "Kontabilitet, shitje, blerje dhe magazinë", "hr": "Njerëz, prania dhe pagat", "wms": "Vendndodhje, lëvizje dhe dërgesa", "out": "Dil", "foot": "TiTech Digital", "hero": "Magazina, llogaritë dhe njerëzit. Një hyrje e vetme.", "show": "Shfaq", "hide": "Fshih", "sec": "Lidhje e kriptuar", "tag": "Qasje private"},
+    "en": {"title": "Sign in", "sub": "One sign-in to open ERP, payroll and warehouse.", "user": "Username", "pw": "Password", "go": "Sign in", "bad": "Wrong username or password.", "lock": "Too many attempts. Try again in 15 minutes.", "pick": "Choose an application", "pick2": "Each one has its own username and password.", "erp": "Accounting, sales, purchasing and stock", "hr": "People, attendance and payroll", "wms": "Locations, movements and shipping", "out": "Sign out", "foot": "TiTech Digital", "hero": "Warehouse, accounts and people. One sign-in.", "show": "Show", "hide": "Hide", "sec": "Encrypted connection", "tag": "Private access"},
 }
 LOGOS = {k: open(os.path.join(HERE, "logo_" + k + ".b64")).read().strip() for k in ("erp", "hr", "wms")}
+
+
+def rack_svg(w=640, h=760, bays=3, levels=4, strip=False, fit="meet"):
+    """Elevazione tecnica di una scaffalatura a pallet; tre pallet evidenziati (ERP, HR, WMS)."""
+    mx, top, bot = 36, 40, h - 64
+    bw = (w - 2 * mx) / bays
+    lh = (bot - top) / levels
+    hot = {(0, 0): ("#FFFFFF", "ERP"), (1, 0): ("#38BDF8", "HR"), (2, 0): ("#2563EB", "WMS")} if strip else {(0, 2): ("#FFFFFF", "ERP"), (1, 1): ("#38BDF8", "HR"), (2, 2): ("#2563EB", "WMS")}
+    o = [f'<svg class="rack" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid {fit}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">']
+    for i in range(bays + 1):
+        x = mx + i * bw
+        o.append(f'<line x1="{x:.1f}" y1="{top - 14}" x2="{x:.1f}" y2="{bot}" stroke="#7E8DA3" stroke-width="3"/>')
+        for k in range(levels * 3):
+            y = top + 10 + k * (bot - top) / (levels * 3)
+            o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.3" fill="#0E1A2B"/>')
+    for l in range(levels + 1):
+        y = top + l * lh
+        o.append(f'<rect x="{mx}" y="{y - 3:.1f}" width="{w - 2 * mx}" height="6" fill="#C9D2DE" opacity="{0.9 if l == levels else 0.55}"/>')
+    n = 0
+    for b in range(bays):
+        for l in range(levels):
+            x0 = mx + b * bw + 12
+            y1 = top + (l + 1) * lh - 3
+            pw, ph = bw - 24, lh * 0.62
+            code = f"{chr(65 + b)}-{l + 1:02d}"
+            o.append(f'<text x="{mx + b * bw + 10:.1f}" y="{y1 + 17:.1f}" fill="#7E8DA3" font-size="10" font-family="ui-monospace,Menlo,Consolas,monospace">{code}</text>')
+            key = (b, l)
+            if key in hot:
+                col, nm = hot[key]
+                o.append(f'<g class="hot" style="--d:{0.5 + 0.35 * n}s"><rect x="{x0:.1f}" y="{y1 - ph:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3" fill="{col}"/>')
+                tc = "#0E1A2B" if col != "#2563EB" else "#FFFFFF"
+                o.append(f'<text x="{x0 + pw / 2:.1f}" y="{y1 - ph / 2 + 5:.1f}" text-anchor="middle" fill="{tc}" font-size="15" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif" letter-spacing="1">{nm}</text></g>')
+                n += 1
+            elif (b + l) % 3 != 1:
+                o.append(f'<rect x="{x0:.1f}" y="{y1 - ph:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3" fill="#FFFFFF" opacity="0.07"/>')
+                for c in range(1, 4):
+                    cx = x0 + pw * c / 4
+                    o.append(f'<line x1="{cx:.1f}" y1="{y1 - ph + 6:.1f}" x2="{cx:.1f}" y2="{y1 - 6:.1f}" stroke="#FFFFFF" opacity="0.09"/>')
+    o.append(f'<rect class="scan" x="0" y="0" width="90" height="{h}" fill="url(#g)"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity="0"/><stop offset="1" stop-color="#38BDF8" stop-opacity=".55"/></linearGradient></defs>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+RACK = rack_svg(fit="meet")
+STRIP = rack_svg(640, 150, 3, 1, strip=True, fit="meet")
+
+PAGE_CSS = """*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0E1A2B;background:#fff;-webkit-font-smoothing:antialiased;line-height:1.45}
+.shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.stage{position:relative;overflow:hidden;background:#0E1A2B;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:44px 56px 36px}
+.stage .rack{position:absolute;left:0;right:0;bottom:56px;width:100%;height:68%;opacity:.95}
+
+.stage>div{position:relative;z-index:2}.mark{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:.1px}.mark img{width:38px;height:38px;border-radius:9px}
+.stage h2{margin:34px 0 0;font-size:clamp(30px,3.2vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.03em;max-width:13em}
+.stage small{color:#9FB0C6;font-size:13px}
+.hot{opacity:0;animation:hot .5s ease-out forwards;animation-delay:var(--d)}@keyframes hot{from{opacity:0}to{opacity:1}}
+.scan{animation:scan 2.6s cubic-bezier(.3,.1,.2,1) .2s both;transform:translateX(-100px)}@keyframes scan{from{transform:translateX(-100px);opacity:1}to{transform:translateX(660px);opacity:0}}
+.side{display:flex;align-items:center;justify-content:center;padding:48px 32px;background:#fff}.box{width:100%;max-width:372px}
+.box .mob{display:none}.box h1{font-size:34px;margin:0 0 10px;font-weight:800;letter-spacing:-.03em}.box p.s{margin:0 0 32px;color:#55657A;font-size:16px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 8px;color:#16263B}.f{margin-bottom:20px}.w{position:relative}
+input{width:100%;height:52px;padding:0 15px;border:1.5px solid #C9D2DE;border-radius:8px;font-size:16px;background:#fff;color:#0E1A2B;transition:border-color .15s,box-shadow .15s}
+input:hover{border-color:#8D9BB0}input:focus{outline:0;border-color:#2563EB;box-shadow:0 0 0 4px rgba(37,99,235,.16)}
+.w input{padding-right:84px}.eye{position:absolute;right:6px;top:6px;height:40px;padding:0 12px;border:0;background:transparent;color:#2563EB;font-size:14px;font-weight:600;cursor:pointer;border-radius:6px}.eye:hover{background:#EEF3FE}.eye:focus-visible{outline:2px solid #2563EB}
+button.go{width:100%;height:54px;margin-top:8px;border:0;border-radius:8px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s}
+button.go:hover{background:#1D4FD0}button.go:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(37,99,235,.3)}
+.err{border-left:4px solid #C62828;background:#FDF1F1;color:#8E1B1B;padding:12px 14px;font-size:14.5px;margin-bottom:22px;border-radius:0 6px 6px 0}
+.sec{display:flex;align-items:center;gap:8px;margin-top:26px;color:#68788E;font-size:13.5px}
+.pg{min-height:100vh;background:#fff}.band{position:relative;overflow:hidden;background:#0E1A2B;color:#fff;height:270px}.band .rack{position:absolute;left:0;bottom:0;width:100%;height:112px;opacity:.95}
+.band .in{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:28px 24px 0;display:flex;flex-direction:column;gap:22px}
+.band .row{display:flex;align-items:center;justify-content:space-between}.band .mark img{width:34px;height:34px}
+.band h1{margin:0;font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;font-weight:800}
+form.out button{height:auto;width:auto;margin:0;padding:8px 16px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}form.out button:hover{background:rgba(255,255,255,.12)}
+.list{max-width:760px;margin:0 auto;padding:8px 24px 40px}.list p.s{margin:26px 0 8px;color:#55657A}
+a.app{display:flex;align-items:center;gap:20px;padding:22px 0;border-bottom:1px solid #E1E7EF;text-decoration:none;color:inherit}
+a.app:first-of-type{border-top:1px solid #E1E7EF}a.app img{width:64px;height:64px;border-radius:14px;flex:none}a.app div{flex:1;min-width:0}a.app b{display:block;font-size:19px;letter-spacing:-.01em}a.app span{color:#55657A;font-size:15px}
+a.app i{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #C9D2DE;display:flex;align-items:center;justify-content:center;color:#2563EB;font-style:normal;font-weight:700;transition:background .15s,border-color .15s,color .15s}
+a.app:hover i,a.app:focus-visible i{background:#2563EB;border-color:#2563EB;color:#fff}a.app:focus-visible{outline:2px solid #2563EB;outline-offset:4px;border-radius:6px}
+.pg footer{max-width:760px;margin:0 auto;padding:0 24px 32px;color:#8794A7;font-size:13px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.stage{display:none}.side{align-items:flex-start;padding:0;display:block}
+.box{max-width:none}.box .mob{display:flex;flex-direction:column;justify-content:space-between;background:#0E1A2B;color:#fff;height:176px;padding:22px 24px 0;margin-bottom:34px}.box .mob .rack{position:static;width:100%;height:84px;opacity:.95}.box form,.box h1,.box p.s,.box .sec{margin-left:24px;margin-right:24px}.box form{margin-top:0}}
+@media(prefers-reduced-motion:reduce){.scan{animation:none;opacity:0}.hot{animation:none;opacity:1}}"""
+
+SCRIPT = """(function(){var b=document.getElementById('eye'),p=document.getElementById('p');if(!b)return;b.addEventListener('click',function(){var s=p.type==='password';p.type=s?'text':'password';b.textContent=s?b.dataset.hide:b.dataset.show;b.setAttribute('aria-pressed',s)})})();"""
+SCRIPT_HASH = "'sha256-" + base64.b64encode(hashlib.sha256(SCRIPT.encode()).digest()).decode() + "'"
+LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+
+
+def doc(body, lg, script=False):
+    sc = f"<script>{SCRIPT}</script>" if script else ""
+    return f'<!doctype html><html lang="{lg}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><meta name="theme-color" content="#0E1A2B"><title>TiTech Cloud</title><style>{PAGE_CSS}</style></head><body>{body}{sc}</body></html>'
+
+
+def login_page(lg, msg=""):
+    t = I18N[lg]
+    err = f'<div class="err" role="alert">{html.escape(msg)}</div>' if msg else ""
+    body = f"""<div class="shell"><aside class="stage">{RACK}<div><div class="mark"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div><h2>{t["hero"]}</h2></div><div><small>{t["foot"]} &middot; {t["tag"]}</small></div></aside>
+<main class="side"><div class="box"><div class="mob">{STRIP}<div class="mark"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div></div>
+<h1>{t["title"]}</h1><p class="s">{t["sub"]}</p>
+<form method="post" action="/login">{err}
+<div class="f"><label for="u">{t["user"]}</label><input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus></div>
+<div class="f"><label for="p">{t["pw"]}</label><div class="w"><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" data-show="{t["show"]}" data-hide="{t["hide"]}" aria-pressed="false">{t["show"]}</button></div></div>
+<button class="go" type="submit">{t["go"]}</button></form>
+<div class="sec">{LOCK}<span>{t["sec"]}</span></div></div></main></div>"""
+    return doc(body, lg, True)
+
+
+def portal_page(lg):
+    t = I18N[lg]
+    rows = "".join(f'<a class="app" href="{u}"><img src="{LOGOS[k]}" alt=""><div><b>{n}</b><span>{t[k]}</span></div><i aria-hidden="true">&rsaquo;</i></a>' for k, n, u in (
+        ("erp", "TiTechERP", "https://clouderp.titechdigital.it"), ("hr", "TiTech HR", "https://cloudhr.titechdigital.it"), ("wms", "Stokka WMS", "https://wms.titechdigital.it")))
+    body = f"""<div class="pg"><header class="band">{STRIP}<div class="in"><div class="row"><div class="mark"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div>
+<form class="out" method="post" action="/logout"><button type="submit">{t["out"]}</button></form></div><h1>{t["pick"]}</h1></div></header>
+<main class="list"><p class="s">{t["pick2"]}</p>{rows}</main><footer>{t["foot"]}</footer></div>"""
+    return doc(body, lg)
 
 
 def lang(h):
@@ -90,44 +174,6 @@ def check_password(user, pw):
     ok_pw = hmac.compare_digest(base64.b64encode(h).decode(), cfg["hash"])
     ok_user = hmac.compare_digest(user.encode(), cfg["user"].encode())
     return ok_pw and ok_user
-
-
-SCRIPT = """(function(){var b=document.getElementById('eye'),p=document.getElementById('p');if(!b)return;b.addEventListener('click',function(){var s=p.type==='password';p.type=s?'text':'password';b.textContent=s?b.dataset.hide:b.dataset.show;b.setAttribute('aria-pressed',s)})})();"""
-SCRIPT_HASH = "'sha256-" + base64.b64encode(hashlib.sha256(SCRIPT.encode()).digest()).decode() + "'"
-LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
-WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>'
-
-
-def doc(body, lg, script=False):
-    sc = f"<script>{SCRIPT}</script>" if script else ""
-    return f'<!doctype html><html lang="{lg}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><title>TiTech Cloud</title><style>{PAGE_CSS}</style></head><body>{body}{sc}</body></html>'
-
-
-def login_page(lg, msg=""):
-    t = I18N[lg]
-    err = f'<div class="err" role="alert">{WARN}<span>{html.escape(msg)}</span></div>' if msg else ""
-    apps = "".join(f'<li><img alt="" src="{LOGOS[k]}"><div><b>{n}</b><span>{t[k]}</span></div></li>' for k, n in (("erp", "TiTechERP"), ("hr", "TiTech HR"), ("wms", "Stokka WMS")))
-    body = f'''<div class="shell"><aside class="brand"><div class="mark"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div>
-<div><h2>{t["hero"]}</h2><p class="l">{t["lead"]}</p><ul class="apps">{apps}</ul></div><small>{t["foot"]}</small></aside>
-<main class="side"><div class="box"><div class="mob"><img alt="" src="{LOGOS["erp"]}">TiTech Cloud</div>
-<h1>{t["welcome"]}</h1><p class="s">{t["sub"]}</p>
-<form method="post" action="/login">{err}
-<div class="f"><label for="u">{t["user"]}</label><input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus></div>
-<div class="f"><label for="p">{t["pw"]}</label><div class="w"><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" data-show="{t["show"]}" data-hide="{t["hide"]}" aria-pressed="false">{t["show"]}</button></div></div>
-<button class="go" type="submit">{t["go"]}</button></form>
-<div class="sec">{LOCK}<span>{t["sec"]}</span></div></div></main></div>'''
-    return doc(body, lg, True)
-
-
-def portal_page(lg):
-    t = I18N[lg]
-    body = f'''<div class="pg"><div class="top"><form class="out" method="post" action="/logout"><button type="submit">{t["out"]}</button></form></div>
-<h1>TiTech Cloud</h1><p class="s">{t["pick"]}</p><div class="g">
-<a class="c" href="https://clouderp.titechdigital.it"><img src="{LOGOS["erp"]}" alt=""><b>TiTechERP</b><span>{t["erp"]}</span></a>
-<a class="c" href="https://cloudhr.titechdigital.it"><img src="{LOGOS["hr"]}" alt=""><b>TiTech HR</b><span>{t["hr"]}</span></a>
-<a class="c" href="https://wms.titechdigital.it"><img src="{LOGOS["wms"]}" alt=""><b>Stokka WMS</b><span>{t["wms"]}</span></a></div>
-<footer>{t["foot"]}</footer></div>'''
-    return doc(body, lg)
 
 
 class H(BaseHTTPRequestHandler):
