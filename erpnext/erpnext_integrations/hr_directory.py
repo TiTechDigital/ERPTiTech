@@ -105,3 +105,57 @@ def sync_if_enabled():
 			sync()
 		except Exception:
 			pass  # already logged and stored in "Result"
+
+
+# ---- Signal from TiTech HR: "the employee list changed" ------------------------------------------------------------
+# TiTech HR calls hr_changed as soon as an employee is added, changed or removed. No data comes with it: this site
+# then asks TiTech HR for the list (same four fields) in the background. The hourly job stays as a safety net.
+
+NOTIFIER_ROLE = "HR Directory Notifier"
+
+
+@frappe.whitelist(methods=["POST"])
+def hr_changed():
+	frappe.only_for(NOTIFIER_ROLE)
+	if not frappe.db.get_single_value("HR Directory Settings", "enabled"):
+		return {"queued": False}
+	frappe.enqueue(
+		"erpnext.erpnext_integrations.hr_directory.sync_if_enabled",
+		queue="short",
+		job_id=f"hr_directory_sync_{frappe.local.site}",
+		deduplicate=True,
+	)
+	return {"queued": True}
+
+
+def setup_notifier(email="hr-notifier@titechdigital.it"):
+	"""Create the user TiTech HR signs in as to send the signal, with API credentials. Returns (api_key, api_secret)."""
+	if not frappe.db.exists("Role", NOTIFIER_ROLE):
+		frappe.get_doc({"doctype": "Role", "role_name": NOTIFIER_ROLE, "desk_access": 0, "is_custom": 1}).insert(
+			ignore_permissions=True
+		)
+	name = frappe.db.get_value("User", {"email": email}, "name")
+	if not name:
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": "HR Notifier",
+				"send_welcome_email": 0,
+				"user_type": "Website User",
+				"roles": [{"role": NOTIFIER_ROLE}],
+			}
+		)
+		user.insert(ignore_permissions=True)
+	else:
+		user = frappe.get_doc("User", name)
+		if NOTIFIER_ROLE not in [r.role for r in user.roles]:
+			user.append("roles", {"role": NOTIFIER_ROLE})
+			user.save(ignore_permissions=True)
+	user.reload()
+	secret = frappe.generate_hash(length=32)
+	user.api_key = user.api_key or frappe.generate_hash(length=15)
+	user.api_secret = secret
+	user.save(ignore_permissions=True)
+	frappe.db.commit()
+	return user.api_key, secret
