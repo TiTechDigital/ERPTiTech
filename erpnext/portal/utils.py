@@ -29,6 +29,11 @@ def create_customer_or_supplier():
 	if frappe.db.get_value("User", user, "user_type") != "Website User":
 		return
 
+	# Le versioni recenti di Frappe non hanno più il DocType "Portal Settings": senza questo controllo il login di ogni utente del sito
+	# (per esempio i dipendenti di TiTech HR) finiva con un errore 500 (ImportError) dopo la password giusta.
+	if not frappe.db.exists("DocType", "Portal Settings"):
+		return
+
 	user_roles = frappe.get_roles()
 	portal_settings = frappe.get_single("Portal Settings")
 	default_role = portal_settings.default_role
