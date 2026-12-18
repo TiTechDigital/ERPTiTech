@@ -50,7 +50,7 @@ sudo docker exec "$CONTAINER" bench --site "$SITE" clear-cache >/dev/null
 echo "== 6/6 Health check =="
 for i in $(seq 1 20); do
   if sudo docker exec "$CONTAINER" curl -fsS -H "Host: $SITE" http://localhost:8000/api/method/ping 2>/dev/null | grep -q pong; then
-    echo "HEALTHY. Now running titecherp:$TAG (previous image titecherp:$PREV kept for rollback)."; docker builder prune -f --max-used-space 6gb >/dev/null 2>&1 || true; exit 0
+    echo "HEALTHY. Now running titecherp:$TAG (previous image titecherp:$PREV kept for rollback)."; docker builder prune -af >/dev/null 2>&1 || true; exit 0
   fi
   sleep 6
 done
