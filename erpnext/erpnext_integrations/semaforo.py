@@ -1,0 +1,539 @@
+# Copyright (c) 2026, TiTech Digital and contributors
+# For license information, please see license.txt
+
+"""Connector to Semaforo, a separate program that says whether an order really earns money.
+
+This side only sends facts (deliveries, item costs, when invoices were paid) and shows the answer. The calculation,
+its settings and its pages live in Semaforo. Every call is signed with a key the two share; no ERP password or
+API key ever leaves this site, and Semaforo cannot call back.
+"""
+
+import hashlib
+import hmac
+import json
+import re
+import time
+from collections import defaultdict
+
+import frappe
+import requests
+from frappe import _
+from frappe.utils import add_months, add_to_date, cint, flt, get_datetime, getdate, now_datetime, nowdate
+from frappe.utils.synchronization import filelock
+
+from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
+SETTINGS = "Semaforo Settings"
+MANAGER_ROLE = "Semaforo Manager"
+CHECKED = ("Quotation", "Sales Order")
+PAGE = 400
+# A fixed amount in the taxes table is transport only if it says so: in Italy stamp duty is written there too.
+TRANSPORT = re.compile(r"trasport|spedizion|consegn|corriere|freight|shipping|delivery|transport", re.I)
+TO_KG = {
+	"kg": 1,
+	"kilogram": 1,
+	"gram": 0.001,
+	"g": 0.001,
+	"tonne": 1000,
+	"pound": 0.45359237,
+	"ounce": 0.028349523,
+}
+
+
+class SemaforoUnavailable(frappe.ValidationError):
+	pass
+
+
+# ---- Calls to Semaforo ---------------------------------------------------------------------------------------------
+
+
+def _post(path: str, body: dict, timeout: int = 8) -> dict:
+	settings = frappe.get_single(SETTINGS)
+	key = settings.get_password("service_key", raise_exception=False) or ""
+	payload = json.dumps(body, ensure_ascii=False, separators=(",", ":"))
+	stamp, route = str(int(time.time() * 1000)), "/erp" + path
+	signature = hmac.new(
+		key.encode(), f"{stamp}\nPOST\n{route}\n{payload}".encode(), hashlib.sha256
+	).hexdigest()
+	try:
+		response = requests.post(
+			settings.service_url + route,
+			data=payload.encode(),
+			headers={
+				"Content-Type": "application/json",
+				"X-Semaforo-Time": stamp,
+				"X-Semaforo-Signature": signature,
+			},
+			timeout=timeout,
+			allow_redirects=False,
+		)
+	except requests.RequestException:
+		frappe.throw(_("Could not reach Semaforo. Try again."), SemaforoUnavailable)
+	if response.status_code == 401:
+		frappe.throw(_("Semaforo refused the shared key."), SemaforoUnavailable)
+	if response.status_code != 200:
+		frappe.throw(_("Semaforo answered with error {0}.").format(response.status_code), SemaforoUnavailable)
+	try:
+		return response.json()
+	except ValueError:
+		frappe.throw(_("Semaforo sent an answer in an unexpected format."), SemaforoUnavailable)
+
+
+def sees_figures(user: str | None = None) -> bool:
+	"""Who may see costs and margins. Everybody else gets the colour and the advice."""
+	return bool({"System Manager", MANAGER_ROLE} & set(frappe.get_roles(user)))
+
+
+# ---- What an order looks like to Semaforo --------------------------------------------------------------------------
+
+
+def _cents(amount) -> int:
+	return round(flt(amount) * 100)
+
+
+def _label(name: str, title: str | None) -> str:
+	"""The customer as a person reads it, and still one label for one customer."""
+	return name if not title or title == name else f"{title} ({name})"
+
+
+def _kilograms(weight, uom) -> float | None:
+	factor = TO_KG.get((uom or "").strip().lower())
+	return flt(weight) * factor if factor and flt(weight) else None
+
+
+def _transport(rows) -> int:
+	return _cents(
+		sum(
+			flt(r.get("base_tax_amount"))
+			for r in rows
+			if r.get("charge_type") == "Actual"
+			and TRANSPORT.search(f"{r.get('description') or ''} {r.get('account_head') or ''}")
+		)
+	)
+
+
+def _deliveries(doctype: str, names: list[str]) -> list[dict]:
+	"""Submitted Delivery Notes, or invoices that ship the goods themselves, with their real cost."""
+	docs = frappe.get_all(
+		doctype,
+		filters={"name": ["in", names]},
+		fields=["name", "customer", "customer_name", "posting_date", "is_return"],
+		limit_page_length=0,
+	)
+	items = frappe.db.sql(
+		f"""select i.name, i.parent, i.item_code, i.item_name, i.qty, i.stock_qty, i.base_net_amount, i.incoming_rate,
+			i.total_weight, i.weight_uom, it.is_stock_item, it.last_purchase_rate
+		from `tab{doctype} Item` i left join `tabItem` it on it.name = i.item_code
+		where i.parent in %(names)s order by i.parent, i.idx""",
+		{"names": names},
+		as_dict=True,
+	)
+	# The stock ledger holds what the goods really cost when they left. A bundle leaves as its components.
+	bundle_line = dict(
+		frappe.get_all(
+			"Packed Item",
+			filters={"parent": ["in", names], "parenttype": doctype},
+			fields=["name", "parent_detail_docname"],
+			limit_page_length=0,
+			as_list=True,
+		)
+	)
+	bundles, ledger = set(bundle_line.values()), defaultdict(float)
+	for row in frappe.db.sql(
+		"""select voucher_detail_no, sum(stock_value_difference) value from `tabStock Ledger Entry`
+		where voucher_type = %(doctype)s and voucher_no in %(names)s and is_cancelled = 0 group by voucher_detail_no""",
+		{"doctype": doctype, "names": names},
+		as_dict=True,
+	):
+		ledger[bundle_line.get(row.voucher_detail_no, row.voucher_detail_no)] -= flt(row.value)
+
+	taxes = defaultdict(list)
+	for row in frappe.get_all(
+		"Sales Taxes and Charges",
+		filters={"parent": ["in", names], "parenttype": doctype, "charge_type": "Actual"},
+		fields=["parent", "charge_type", "base_tax_amount", "description", "account_head"],
+		limit_page_length=0,
+	):
+		taxes[row.parent].append(row)
+
+	lines = defaultdict(list)
+	for i in items:
+		lines[i.parent].append(i)
+	paid, open_since = _payments(doctype, docs)
+	courier = _courier(names) if doctype == "Delivery Note" else {}
+
+	out = []
+	for d in docs:
+		rows, weights, missing = [], [], False
+		for i in lines[d.name]:
+			cost = ledger.get(i.name) or flt(i.incoming_rate) * flt(i.stock_qty)
+			if not cost and flt(i.last_purchase_rate):
+				cost = flt(i.last_purchase_rate) * flt(i.stock_qty)
+			if not cost and (i.is_stock_item or i.name in bundles) and flt(i.base_net_amount):
+				missing = True
+			rows.append(
+				{
+					"item": (i.item_code or i.item_name or "-")[:140],
+					"qty": abs(flt(i.qty)),
+					"revenueCents": _cents(i.base_net_amount),
+					"costCents": _cents(cost),
+				}
+			)
+			weights.append(
+				_kilograms(abs(flt(i.total_weight)), i.weight_uom)
+				if i.is_stock_item or i.name in bundles
+				else 0
+			)
+		out.append(
+			{
+				"id": d.name,
+				"customer": _label(d.customer, d.customer_name)[:300],
+				"date": str(d.posting_date),
+				"lines": rows,
+				"weightKg": round(sum(weights), 3)
+				if weights and None not in weights and sum(weights)
+				else None,
+				"chargedCents": _transport(taxes[d.name]),
+				"courierCents": courier.get(d.name),
+				"daysToPay": paid.get(d.name),
+				"openSince": open_since.get(d.name),
+				"costMissing": missing,
+				"isReturn": bool(d.is_return),
+			}
+		)
+	return out
+
+
+def _payments(doctype: str, docs: list[dict]) -> tuple[dict, dict]:
+	"""Days from the delivery to the last payment, or since when the money is still missing."""
+	delivered = {d.name: getdate(d.posting_date) for d in docs if not d.is_return}
+	if not delivered:
+		return {}, {}
+	if doctype == "Sales Invoice":
+		pairs = [(name, name) for name in delivered]
+	else:
+		pairs = frappe.db.sql(
+			"""select distinct i.delivery_note, i.parent from `tabSales Invoice Item` i
+			join `tabSales Invoice` s on s.name = i.parent
+			where s.docstatus = 1 and s.is_return = 0 and i.delivery_note in %(names)s""",
+			{"names": list(delivered)},
+		)
+	invoices = {invoice for _dn, invoice in pairs}
+	outstanding, last_paid = {}, {}
+	if invoices:
+		outstanding = dict(
+			frappe.get_all(
+				"Sales Invoice",
+				filters={"name": ["in", list(invoices)]},
+				fields=["name", "outstanding_amount"],
+				limit_page_length=0,
+				as_list=True,
+			)
+		)
+		last_paid = dict(
+			frappe.db.sql(
+				"""select against_voucher_no, max(posting_date) from `tabPayment Ledger Entry`
+				where delinked = 0 and amount < 0 and against_voucher_type = 'Sales Invoice' and against_voucher_no in %(names)s
+				group by against_voucher_no""",
+				{"names": list(invoices)},
+			)
+		)
+	by_delivery = defaultdict(list)
+	for name, invoice in pairs:
+		by_delivery[name].append(invoice)
+	paid, open_since = {}, {}
+	for name, date in delivered.items():
+		own = by_delivery.get(name)
+		if own and all(flt(outstanding.get(i)) < 0.01 and last_paid.get(i) for i in own):
+			paid[name] = max(0, max((getdate(last_paid[i]) - date).days for i in own))
+		else:
+			open_since[name] = str(date)
+	return paid, open_since
+
+
+def _courier(names: list[str]) -> dict[str, int]:
+	"""What the courier really cost, where a Shipment says it. One shipment for several deliveries is shared equally."""
+	rows = frappe.db.sql(
+		"""select n.delivery_note, s.name, s.shipment_amount,
+			(select count(distinct x.delivery_note) from `tabShipment Delivery Note` x where x.parent = s.name) together
+		from `tabShipment Delivery Note` n join `tabShipment` s on s.name = n.parent
+		where s.docstatus = 1 and s.shipment_amount > 0 and n.delivery_note in %(names)s
+		group by n.delivery_note, s.name""",
+		{"names": names},
+		as_dict=True,
+	)
+	out = defaultdict(int)
+	for r in rows:
+		out[r.delivery_note] += round(_cents(r.shipment_amount) / (r.together or 1))
+	return dict(out)
+
+
+# ---- Sending the deliveries ----------------------------------------------------------------------------------------
+
+
+def _wanted(company: str, start: str, since=None) -> tuple[dict[str, list[str]], list[str]]:
+	"""Names to send for each document type, and names to remove. `since` limits it to what changed after that moment."""
+	args = {"company": company, "start": start, "since": since}
+	send, removed = {}, []
+	# Counter sales are left out: nobody picks, packs or ships them.
+	for doctype, only in (
+		("Delivery Note", ""),
+		("Sales Invoice", "and d.update_stock = 1 and d.is_pos = 0 and d.is_consolidated = 0"),
+	):
+		base = f"from `tab{doctype}` d where d.company = %(company)s and d.posting_date >= %(start)s and d.is_internal_customer = 0 {only}"
+		names = set(
+			frappe.db.sql_list(
+				f"select d.name {base} and d.docstatus = 1 {'and d.modified >= %(since)s' if since else ''}",
+				args,
+			)
+		)
+		if since:
+			removed += frappe.db.sql_list(
+				f"select d.name {base} and d.docstatus = 2 and d.modified >= %(since)s", args
+			)
+			paid = frappe.db.sql_list(
+				"""select distinct against_voucher_no from `tabPayment Ledger Entry`
+				where company = %(company)s and against_voucher_type = 'Sales Invoice' and modified >= %(since)s""",
+				args,
+			)
+			if paid and doctype == "Sales Invoice":
+				names |= set(
+					frappe.db.sql_list(
+						f"select d.name {base} and d.docstatus = 1 and d.name in %(paid)s",
+						{**args, "paid": paid},
+					)
+				)
+			elif paid:
+				names |= set(
+					frappe.db.sql_list(
+						f"""select d.name {base} and d.docstatus = 1 and d.name in
+						(select delivery_note from `tabSales Invoice Item` where parent in %(paid)s and ifnull(delivery_note, '') != '')""",
+						{**args, "paid": paid},
+					)
+				)
+			if doctype == "Delivery Note":
+				names |= set(
+					frappe.db.sql_list(
+						f"""select d.name {base} and d.docstatus = 1 and d.name in (select n.delivery_note from `tabShipment Delivery Note` n
+						join `tabShipment` s on s.name = n.parent where s.modified >= %(since)s)""",
+						args,
+					)
+				)
+		send[doctype] = sorted(names)
+	return send, removed
+
+
+def sync(full: bool = False) -> str:
+	settings = frappe.get_single(SETTINGS)
+	with filelock("semaforo_sync", timeout=5):
+		started = now_datetime()
+		full = full or not settings.synced_until or not settings.last_full_sync
+		start = add_months(nowdate(), -cint(settings.history_months or 12))
+		# Two minutes of overlap: a document saved while the last copy was running is sent again, never missed.
+		since = None if full else add_to_date(get_datetime(settings.synced_until), minutes=-2)
+		try:
+			send, removed = _wanted(settings.company, start, since)
+			pages = [
+				(doctype, names[i : i + PAGE])
+				for doctype, names in send.items()
+				for i in range(0, len(names), PAGE)
+			] or [(None, [])]
+			run, total = int(time.time() * 1000), 0
+			for n, (doctype, names) in enumerate(pages):
+				orders = _deliveries(doctype, names) if doctype else []
+				_post(
+					"/orders",
+					{
+						"run": run,
+						"full": full,
+						"last": n == len(pages) - 1,
+						"orders": orders,
+						"removed": removed if n == 0 else [],
+					},
+					timeout=60,
+				)
+				total += len(orders)
+		except Exception as e:
+			frappe.db.rollback()
+			settings.db_set(
+				"last_result", _("Update failed: {0}").format(str(e)[:300]), update_modified=False
+			)
+			frappe.db.commit()
+			raise
+		result = (_("{0} deliveries sent, complete copy.") if full else _("{0} deliveries updated.")).format(
+			total
+		)
+		values = {"last_sync": started, "last_result": result, "synced_until": started}
+		if full:
+			values["last_full_sync"] = started
+		settings.db_set(values, update_modified=False)
+		frappe.db.commit()
+		return result
+
+
+def _enabled() -> bool:
+	return bool(cint(frappe.db.get_single_value(SETTINGS, "enabled")))
+
+
+def sync_if_enabled(full: bool = False):
+	"""Hourly job. Once a night it sends everything again: costs are sometimes corrected after the goods have left."""
+	if not _enabled():
+		return
+	try:
+		sync(full=full)
+	except Exception:
+		frappe.log_error(title="Semaforo update failed")
+
+
+def sync_all_if_enabled():
+	sync_if_enabled(full=True)
+
+
+@frappe.whitelist(methods=["POST"])
+def sync_now() -> str:
+	frappe.only_for("System Manager")
+	return sync(full=True)
+
+
+@frappe.whitelist(methods=["POST"])
+def test_connection() -> str:
+	frappe.only_for("System Manager")
+	return _("Connected: Semaforo has {0} deliveries.").format(_post("/status", {})["orders"])
+
+
+# ---- The light on an order that is being written -------------------------------------------------------------------
+
+
+def _unit_cost(item_code: str, warehouse: str | None) -> float:
+	"""What one unit costs today: the stock value in that warehouse, then anywhere, then the last purchase."""
+	if warehouse:
+		rate = frappe.db.get_value(
+			"Bin", {"item_code": item_code, "warehouse": warehouse, "actual_qty": [">", 0]}, "valuation_rate"
+		)
+		if flt(rate):
+			return flt(rate)
+	value = frappe.db.sql(
+		"select sum(stock_value), sum(actual_qty) from `tabBin` where item_code = %s and actual_qty > 0",
+		item_code,
+	)[0]
+	if flt(value[0]) and flt(value[1]):
+		return flt(value[0]) / flt(value[1])
+	item = (
+		frappe.db.get_value("Item", item_code, ["last_purchase_rate", "valuation_rate"], as_dict=True) or {}
+	)
+	return flt(item.get("last_purchase_rate")) or flt(item.get("valuation_rate"))
+
+
+def _bundle(item_code: str, chosen: str | None = None) -> list[dict]:
+	"""The parts of a kit: those of the version chosen on the row, or of the one in use."""
+	if chosen and frappe.db.get_value("Product Bundle", chosen, ["new_item_code", "docstatus"]) == (
+		item_code,
+		1,
+	):
+		name = chosen
+	else:
+		name = get_active_product_bundle(item_code)
+	return (
+		frappe.get_all("Product Bundle Item", filters={"parent": name}, fields=["item_code", "qty"])
+		if name
+		else []
+	)
+
+
+def _draft(doc: dict) -> tuple[dict, list[str]]:
+	lines, weights, missing = [], [], []
+	for row in doc.get("items") or []:
+		code = row.get("item_code")
+		if not code or not flt(row.get("qty")):
+			continue
+		item = frappe.db.get_value(
+			"Item", code, ["is_stock_item", "weight_per_unit", "weight_uom"], as_dict=True
+		)
+		if not item:
+			continue
+		qty = flt(row.get("stock_qty")) or flt(row.get("qty")) * (flt(row.get("conversion_factor")) or 1)
+		parts = [] if item.is_stock_item else _bundle(code, row.get("product_bundle"))
+		if parts:
+			costs = [_unit_cost(p.item_code, row.get("warehouse")) for p in parts]
+			unit = sum(flt(p.qty) * c for p, c in zip(parts, costs, strict=True))
+			if not all(costs):
+				missing.append(code)
+		else:
+			unit = _unit_cost(code, row.get("warehouse"))
+			if not unit and item.is_stock_item:
+				missing.append(code)
+		amount = row.get("base_net_amount")
+		if amount is None:
+			amount = flt(row.get("base_amount") or row.get("amount"))
+		lines.append(
+			{
+				"item": code[:140],
+				"qty": flt(row.get("qty")),
+				"revenueCents": _cents(amount),
+				"costCents": _cents(unit * qty),
+			}
+		)
+		weights.append(
+			_kilograms(flt(item.weight_per_unit) * qty, item.weight_uom) if item.is_stock_item or parts else 0
+		)
+
+	customer = doc.get("customer")
+	if doc.get("doctype") == "Quotation":
+		customer = doc.get("party_name") if doc.get("quotation_to") == "Customer" else None
+	title = frappe.db.get_value("Customer", customer, "customer_name") if customer else None
+	order = {
+		"customer": _label(customer, title)[:300] if customer else _("New customer"),
+		"lines": lines,
+		"weightKg": round(sum(weights), 3) if weights and None not in weights and sum(weights) else None,
+		"chargedCents": _transport(doc.get("taxes") or []),
+	}
+	return order, sorted(set(missing))
+
+
+@frappe.whitelist(methods=["POST"])
+def check(doc: str | dict):
+	"""The light for a Quotation or Sales Order, saved or not. Costs are read here, never taken from the browser."""
+	doc = frappe.parse_json(doc)
+	if not isinstance(doc, dict) or doc.get("doctype") not in CHECKED:
+		frappe.throw(_("Only quotations and sales orders can be checked."))
+	if not (
+		frappe.has_permission(doc["doctype"], "create") or frappe.has_permission(doc["doctype"], "write")
+	):
+		raise frappe.PermissionError
+	settings = frappe.get_cached_doc(SETTINGS)
+	if not settings.enabled or doc.get("company") != settings.company:
+		return None
+	order, missing = _draft(doc)
+	if not order["lines"]:
+		return None
+	try:
+		return _post(
+			"/check",
+			{"order": order, "detail": sees_figures(), "missing": [m[:140] for m in missing]},
+			timeout=4,
+		)
+	except SemaforoUnavailable:
+		# Taking an order must never depend on this answer.
+		frappe.clear_messages()
+		return {"light": "unknown", "title": _("Semaforo is not answering"), "advice": []}
+
+
+@frappe.whitelist(methods=["POST"])
+def open_page() -> str:
+	"""A link that opens Semaforo for this person, valid once and for one minute."""
+	frappe.only_for(("System Manager", MANAGER_ROLE))
+	if not _enabled():
+		frappe.throw(_("Semaforo is not connected yet. An administrator can do it in Semaforo Settings."))
+	token = _post("/link", {"name": frappe.utils.get_fullname()[:140] or frappe.session.user})["token"]
+	return f"{frappe.db.get_single_value(SETTINGS, 'service_url')}/enter?t={token}"
+
+
+def add_to_boot(bootinfo):
+	bootinfo.semaforo = None
+	if frappe.db.exists("DocType", SETTINGS) and _enabled():
+		settings = frappe.get_cached_doc(SETTINGS)
+		bootinfo.semaforo = {
+			"company": settings.company,
+			"ask": settings.on_red == "Ask Before Submitting",
+			"manager": sees_figures(),
+		}

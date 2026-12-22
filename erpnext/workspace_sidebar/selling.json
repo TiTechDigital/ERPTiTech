@@ -69,6 +69,18 @@
   {
    "child": 0,
    "collapsible": 1,
+   "icon": "traffic-cone",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Semaforo",
+   "link_to": "semaforo",
+   "link_type": "Page",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
    "icon": "computer",
    "indent": 1,
    "keep_closed": 1,
@@ -698,7 +710,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-07-03 14:38:37.179705",
+ "modified": "2026-12-22 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "module_onboarding": "Selling Onboarding",

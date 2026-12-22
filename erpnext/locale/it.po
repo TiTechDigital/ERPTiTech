@@ -81323,3 +81323,183 @@ msgstr "Questa fattura non è ancora stata inviata."
 #: erpnext/erpnext_integrations/einvoice (TiTech)
 msgid "Sent to the provider"
 msgstr "Inviata all'intermediario"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo"
+msgstr "Semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo Settings"
+msgstr "Impostazioni Semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo Manager"
+msgstr "Responsabile Semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Connects this ERP to Semaforo, a separate program that says whether an order really earns money. Deliveries, item costs and payment dates are sent to it; no other data."
+msgstr "Collega questo ERP a Semaforo, un programma separato che dice se un ordine fa davvero guadagnare. Gli vengono mandati le consegne, i costi degli articoli e le date dei pagamenti; nessun altro dato."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo Address"
+msgstr "Indirizzo di Semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "For example https://erp.example.com/semaforo"
+msgstr "Per esempio https://erp.example.com/semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Shared Key"
+msgstr "Chiave condivisa"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "The same key Semaforo was started with, at least 32 characters"
+msgstr "La stessa chiave con cui è stato avviato Semaforo, almeno 32 caratteri"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "On Orders"
+msgstr "Sugli ordini"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "When An Order Loses Money"
+msgstr "Quando un ordine è in perdita"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Only Show"
+msgstr "Mostra soltanto"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Ask Before Submitting"
+msgstr "Chiedi prima di confermare"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Months Of History"
+msgstr "Mesi di storico"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "How far back deliveries are sent, from 1 to 24 months"
+msgstr "Da quanto tempo indietro si mandano le consegne, da 1 a 24 mesi"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Last Update"
+msgstr "Ultimo aggiornamento"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Last Update At"
+msgstr "Aggiornato il"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Sent Until"
+msgstr "Mandato fino a"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Last Full Copy"
+msgstr "Ultima copia completa"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Choose the company."
+msgstr "Scegli l'azienda."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Enter the address of Semaforo."
+msgstr "Scrivi l'indirizzo di Semaforo."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "The Semaforo address must start with https://"
+msgstr "L'indirizzo di Semaforo deve iniziare con https://"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "The shared key must be at least 32 characters long."
+msgstr "La chiave condivisa deve avere almeno 32 caratteri."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Test The Connection"
+msgstr "Prova il collegamento"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Send Everything Now"
+msgstr "Manda tutto adesso"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Could not reach Semaforo. Try again."
+msgstr "Semaforo non risponde. Riprova."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo refused the shared key."
+msgstr "Semaforo ha rifiutato la chiave condivisa."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo answered with error {0}."
+msgstr "Semaforo ha risposto con l'errore {0}."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo sent an answer in an unexpected format."
+msgstr "Semaforo ha mandato una risposta in un formato imprevisto."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Update failed: {0}"
+msgstr "Aggiornamento non riuscito: {0}"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "{0} deliveries sent, complete copy."
+msgstr "{0} consegne mandate, copia completa."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "{0} deliveries updated."
+msgstr "{0} consegne aggiornate."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Connected: Semaforo has {0} deliveries."
+msgstr "Collegato: Semaforo ha {0} consegne."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Only quotations and sales orders can be checked."
+msgstr "Si possono controllare solo preventivi e ordini di vendita."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "New customer"
+msgstr "Cliente nuovo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo is not answering"
+msgstr "Semaforo non risponde"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo is not connected yet. An administrator can do it in Semaforo Settings."
+msgstr "Semaforo non è ancora collegato. Un amministratore può farlo in Impostazioni Semaforo."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Loses money"
+msgstr "In perdita"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "At the limit"
+msgstr "Al limite"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Earns money"
+msgstr "Fa guadagnare"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Not known"
+msgstr "Non si sa"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Open Semaforo"
+msgstr "Apri Semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Connect Semaforo"
+msgstr "Collega Semaforo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Do you want to accept it anyway?"
+msgstr "Vuoi accettarlo lo stesso?"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Which orders and customers really earn money"
+msgstr "Quali ordini e clienti fanno davvero guadagnare"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Semaforo counts the goods, the warehouse work, the courier, the returns and the wait to be paid."
+msgstr "Semaforo conta la merce, il lavoro in magazzino, il corriere, i resi e l'attesa per essere pagati."

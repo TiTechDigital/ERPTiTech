@@ -1,0 +1,40 @@
+{
+ "doctype": "DocType",
+ "name": "Semaforo Settings",
+ "module": "ERPNext Integrations",
+ "issingle": 1,
+ "engine": "InnoDB",
+ "description": "Connects this ERP to Semaforo, a separate program that says whether an order really earns money. Deliveries, item costs and payment dates are sent to it; no other data.",
+ "field_order": [
+  "enabled",
+  "company",
+  "service_url",
+  "service_key",
+  "behaviour_section",
+  "on_red",
+  "history_months",
+  "status_section",
+  "last_sync",
+  "last_result",
+  "synced_until",
+  "last_full_sync"
+ ],
+ "fields": [
+  {"fieldname": "enabled", "label": "Enabled", "fieldtype": "Check", "default": "0"},
+  {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "mandatory_depends_on": "enabled"},
+  {"fieldname": "service_url", "label": "Semaforo Address", "fieldtype": "Data", "description": "For example https://erp.example.com/semaforo"},
+  {"fieldname": "service_key", "label": "Shared Key", "fieldtype": "Password", "description": "The same key Semaforo was started with, at least 32 characters"},
+  {"fieldname": "behaviour_section", "label": "On Orders", "fieldtype": "Section Break"},
+  {"fieldname": "on_red", "label": "When An Order Loses Money", "fieldtype": "Select", "options": "Only Show\nAsk Before Submitting", "default": "Ask Before Submitting"},
+  {"fieldname": "history_months", "label": "Months Of History", "fieldtype": "Int", "default": "12", "description": "How far back deliveries are sent, from 1 to 24 months"},
+  {"fieldname": "status_section", "label": "Last Update", "fieldtype": "Section Break"},
+  {"fieldname": "last_sync", "label": "Last Update At", "fieldtype": "Datetime", "read_only": 1, "no_copy": 1},
+  {"fieldname": "last_result", "label": "Result", "fieldtype": "Small Text", "read_only": 1, "no_copy": 1},
+  {"fieldname": "synced_until", "label": "Sent Until", "fieldtype": "Datetime", "read_only": 1, "hidden": 1, "no_copy": 1},
+  {"fieldname": "last_full_sync", "label": "Last Full Copy", "fieldtype": "Datetime", "read_only": 1, "hidden": 1, "no_copy": 1}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1},
+  {"role": "Semaforo Manager", "read": 1}
+ ]
+}

@@ -75,7 +75,8 @@ doctype_js = {
 		"public/js/supplier_overview.js",
 		"public/js/party_items.js",
 	],
-	"Sales Order": "public/js/sales_order_proforma.js",
+	"Quotation": "public/js/semaforo_light.js",
+	"Sales Order": ["public/js/sales_order_proforma.js", "public/js/semaforo_light.js"],
 	"Sales Invoice": "public/js/einvoice_sales_invoice.js",
 	"Communication": "public/js/communication.js",
 	"Event": "public/js/event.js",
@@ -588,6 +589,7 @@ scheduler_events = {
 	},
 	"hourly": [
 		"erpnext.erpnext_integrations.hr_directory.sync_if_enabled",
+		"erpnext.erpnext_integrations.semaforo.sync_if_enabled",
 		"erpnext.projects.doctype.project.project.hourly_reminder",
 		"erpnext.support.doctype.service_level_agreement.service_level_agreement.fail_overdue_agreements",
 	],
@@ -607,7 +609,9 @@ scheduler_events = {
 		"erpnext.erpnext_integrations.stokka.enqueue_stock_check",
 		"erpnext.erpnext_integrations.einvoice.frappe_glue.remind_rejected",
 	],
-	"daily_long": [],
+	"daily_long": [
+		"erpnext.erpnext_integrations.semaforo.sync_all_if_enabled",
+	],
 	"daily_maintenance": [
 		"erpnext.support.doctype.issue.issue.auto_close_tickets",
 		"erpnext.crm.doctype.opportunity.opportunity.auto_close_opportunity",

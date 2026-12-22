@@ -9,6 +9,7 @@ from frappe.utils import cint
 from erpnext import __version__
 import erpnext.accounts.utils
 from erpnext.accounts.default_accounts import get_purposes
+from erpnext.erpnext_integrations.semaforo import add_to_boot as add_semaforo_to_boot
 from erpnext.stock.doctype.price_list.price_list import is_price_list_enabled
 
 BOOT_COMPANY_FIELDS = (
@@ -163,6 +164,7 @@ def bootinfo(bootinfo):
 		bootinfo.stokka_companies = frappe.get_all(
 			"Stokka Connection", filters={"enabled": 1}, pluck="company", distinct=True
 		)
+	add_semaforo_to_boot(bootinfo)
 	if bootinfo.get("user") and bootinfo["user"].get("name"):
 		bootinfo["user"]["employee"] = ""
 		frappe.session.data.employee = ""
