@@ -4,7 +4,7 @@ confirm the draft Delivery Note. Run it with deploy/checks/README.md ("All in on
 Credentials are read from the environment, never printed and never sent anywhere except Stokka's own API:
   STOKKA_COMPANY_CODE, STOKKA_EMAIL, STOKKA_PASSWORD   (a Stokka admin; needed to pair and to ship)
   STOKKA_MFA_CODE   current 6-digit authenticator code, only when the account uses two-step sign-in
-  SITE_URL     public address of this ERP, e.g. https://13-51-168-179.sslip.io
+  SITE_URL     public address of this ERP, e.g. https://clouderp.titechdigital.it
   API_URL      default https://wms.titechdigital.it/api
   COMPANY, WAREHOUSE   optional; chosen automatically when there is an existing connection
   STOKKA_SITE  optional name of the Stokka warehouse to ship from (default: the first one)

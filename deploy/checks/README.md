@@ -8,7 +8,7 @@ Probe (confirms the python path):
     sudo docker exec titecherp-backend-1 bash -c 'ls /home/frappe/frappe-bench/env/bin/python'
 
 Set `SITE` if your site is not `titecherp.localhost`, and `SITE_URL` to the public address
-(e.g. https://13-51-168-179.sslip.io) because the webhook test calls it from inside the container.
+(e.g. https://clouderp.titechdigital.it) because the webhook test calls it from inside the container.
 
 1. Bank auto-reconcile (rolls everything back):
 
@@ -16,11 +16,11 @@ Set `SITE` if your site is not `titecherp.localhost`, and `SITE_URL` to the publ
 
 2. Stokka contract (no order created):
 
-    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_contract_check.py | sudo docker exec -i -e SITE_URL=https://13-51-168-179.sslip.io titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
+    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_contract_check.py | sudo docker exec -i -e SITE_URL=https://clouderp.titechdigital.it titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
 
 3. Order flow (creates a real Sales Order): send, ship it in Stokka, then check.
 
-    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_order_flow.py | sudo docker exec -i -e STEP=send -e SITE_URL=https://13-51-168-179.sslip.io titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
+    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_order_flow.py | sudo docker exec -i -e STEP=send -e SITE_URL=https://clouderp.titechdigital.it titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
 
     curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/stokka_order_flow.py | sudo docker exec -i -e STEP=check -e SO=SAL-ORD-XXXX-00001 titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
 
@@ -40,7 +40,7 @@ If the account uses two-step sign-in, also set `STOKKA_MFA_CODE` to the current 
     read -rp "Stokka company code: " STOKKA_COMPANY_CODE; read -rp "Stokka admin email: " STOKKA_EMAIL; read -rsp "Stokka password: " STOKKA_PASSWORD; echo
     export STOKKA_COMPANY_CODE STOKKA_EMAIL STOKKA_PASSWORD
 
-    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/connect_and_test.py | sudo -E docker exec -i -e STOKKA_COMPANY_CODE -e STOKKA_EMAIL -e STOKKA_PASSWORD -e SITE_URL=https://13-51-168-179.sslip.io titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
+    curl -fsSL https://raw.githubusercontent.com/TiTechDigital/ERPTiTech/production/deploy/checks/connect_and_test.py | sudo -E docker exec -i -e STOKKA_COMPANY_CODE -e STOKKA_EMAIL -e STOKKA_PASSWORD -e SITE_URL=https://clouderp.titechdigital.it titecherp-backend-1 bash -c 'cd /home/frappe/frappe-bench/sites && ../env/bin/python -'
 
 It pairs (skipped if already paired), puts an item in the catalog and syncs, sends a test Sales Order, then
 ships it in Stokka and confirms the draft Delivery Note. Receiving stock in Stokka is the one manual step: if
