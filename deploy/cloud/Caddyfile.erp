@@ -2,8 +2,8 @@
 (headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
+		?X-Content-Type-Options "nosniff"
+		?Referrer-Policy "strict-origin-when-cross-origin"
 	}
 }
 
@@ -15,8 +15,17 @@ cloud.titechdigital.it {
 clouderp.titechdigital.it {
 	import headers
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:8080 {
-		header_up Host titecherp.localhost
-		header_up X-Forwarded-Proto https
+	# Semaforo: programma a parte sullo stesso server. Non riceve mai i cookie di accesso dell'ERP.
+	@semaforo path /semaforo /semaforo/*
+	handle @semaforo {
+		reverse_proxy 127.0.0.1:4310 {
+			header_up Cookie "(^|;\s*)(sid|system_user|full_name|user_id|user_image|user_lang)=[^;]*" ""
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up Host titecherp.localhost
+			header_up X-Forwarded-Proto https
+		}
 	}
 }
