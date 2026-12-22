@@ -23,7 +23,7 @@ old:
 4. Per un ERP senza indirizzo raggiungibile da internet, lascia vuoto il webhook: il recupero programmato controlla da solo le spedizioni.
 
 ## Cosa si fa
-- **Articoli e giacenze:** aggiungi gli articoli da sincronizzare e usa *Sincronizza articoli e giacenze*. Si ripete ogni 15 minuti.
+- **Articoli e giacenze:** aggiungi gli articoli da sincronizzare e usa *Sincronizza articoli e giacenze*. Si ripete ogni ora.
 - **Ordini:** da un ordine di vendita confermato, *Stokka WMS → Invia a Stokka*. Quando Stokka spedisce, TiTechERP prepara una **bozza di Documento di trasporto** che controlli e confermi.
 
 ## Limiti attuali
@@ -43,7 +43,7 @@ Sono coperte le **spedizioni complete da un solo magazzino per ordine** e gli ar
 4. For an ERP with no address reachable from the internet, leave the webhook blank: scheduled recovery checks shipments by itself.
 
 ## What you do
-- **Items and stock:** add the items to sync and use *Sync Items and Stock*. It repeats every 15 minutes.
+- **Items and stock:** add the items to sync and use *Sync Items and Stock*. It repeats every hour.
 - **Orders:** from a submitted sales order, *Stokka WMS → Send to Stokka*. When Stokka ships, TiTechERP prepares a **draft Delivery Note** that you check and submit.
 
 ## Current limits

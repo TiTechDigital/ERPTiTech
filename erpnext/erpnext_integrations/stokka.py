@@ -476,7 +476,7 @@ def _notify_system_managers(connection_name, subject):
 
 
 def _report_rejected_token(connection_name):
-	"""Say so on the connection and tell the System Managers once, instead of failing silently every 15 minutes."""
+	"""Say so on the connection and tell the System Managers once, instead of failing silently at every sync."""
 	already = frappe.db.get_value("Stokka Connection", connection_name, "last_error") == TOKEN_REJECTED_NOTE
 	frappe.db.set_value("Stokka Connection", connection_name, "last_error", TOKEN_REJECTED_NOTE, update_modified=False)
 	if not already:
@@ -508,11 +508,15 @@ def run_catalog_sync(connection_name):
 
 
 def enqueue_recovery():
+	"""Runs every 15 minutes. Unsent orders and receipts are retried every time; the stock refresh and the check for missed
+	shipment messages run once an hour, so an idle ERP does not keep Stokka's database awake around the clock."""
+	hourly = now_datetime().minute < 15
 	for connection in frappe.get_all("Stokka Connection", filters={"enabled": 1}, pluck="name"):
-		frappe.enqueue(
-			run_catalog_sync, queue="long", job_id=f"stokka-catalog:{connection}",
-			deduplicate=True, connection_name=connection,
-		)
+		if hourly:
+			frappe.enqueue(
+				run_catalog_sync, queue="long", job_id=f"stokka-catalog:{connection}",
+				deduplicate=True, connection_name=connection,
+			)
 		try:
 			_retry_unsent_orders(frappe.get_doc("Stokka Connection", connection))
 		except Exception:
@@ -521,6 +525,8 @@ def enqueue_recovery():
 			_retry_unsent_receipts(frappe.get_doc("Stokka Connection", connection))
 		except Exception:
 			frappe.log_error(title="Stokka goods-in retry failed")
+		if not hourly:
+			continue
 		orders = frappe.get_all(
 			"Sales Order",
 			filters={
