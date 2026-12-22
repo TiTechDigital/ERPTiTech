@@ -248,15 +248,23 @@ try:
 			"select i.item_code, sum(i.qty) from `tabDelivery Note Item` i join `tabDelivery Note` d on d.name = i.parent "
 			"where d.docstatus = 0 and d.customer like 'SIM Customer%%' group by i.item_code")
 		draft_qty = {k: flt(v) for k, v in drafts}
-		extra = {}
+		# An ERP-only stock count corrects the opening balance; it is never sent to Stokka.
+		opening = {}
 		for i in ITEMS:
 			erp0 = flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty"))
-			extra[i] = max(0, onhand0.get(i, 0) + draft_qty.get(i, 0) - erp0)
-		if any(extra.values()):
-			print(f"      Opening balance: the ERP is short of Stokka by {extra}; it is added to the receipt as opening stock.")
+			target = onhand0.get(i, 0) + draft_qty.get(i, 0)
+			if abs(target - erp0) > 0.001:
+				opening[i] = target
+		if opening:
+			print(f"      Opening balance: the ERP stock is set to Stokka's figures: {opening}")
+			count = frappe.get_doc({"doctype": "Stock Reconciliation", "company": conn.company, "purpose": "Stock Reconciliation",
+				"items": [{"item_code": i, "warehouse": conn.warehouse, "qty": q, "valuation_rate": 10} for i, q in opening.items()]})
+			count.insert()
+			count.submit()
+		before = {i: flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty")) for i in ITEMS}
 		po = frappe.get_doc({"doctype": "Purchase Order", "company": conn.company, "supplier": supplier, "transaction_date": nowdate(),
 			"schedule_date": nowdate(),
-			"items": [{"item_code": i, "qty": PER_ITEM + extra[i], "rate": 10, "warehouse": conn.warehouse, "schedule_date": nowdate()} for i in ITEMS]})
+			"items": [{"item_code": i, "qty": PER_ITEM, "rate": 10, "warehouse": conn.warehouse, "schedule_date": nowdate()} for i in ITEMS]})
 		po.insert()
 		po.submit()
 		state["created"]["po"].append(po.name)
@@ -269,13 +277,22 @@ try:
 		frappe.db.commit()
 		note(True, "Purchase Order received into the ERP warehouse", f"{po.name} -> {pr.name}")
 		bins = {i: flt(frappe.db.get_value("Bin", {"item_code": i, "warehouse": conn.warehouse}, "actual_qty")) for i in ITEMS}
-		note(all(bins[i] >= PER_ITEM + extra[i] for i in ITEMS), "ERP stock rose by the received quantity", str(bins))
+		note(all(abs(bins[i] - before[i] - PER_ITEM) < 0.001 for i in ITEMS), "ERP stock rose by the received quantity", str(bins))
 	step("goods in (ERP)", goods_in)
 
 	def goods_in_stokka():
 		products = {p["sku"]: p for p in stokka.get("/products").json().get("products", [])}
 		missing = [i for i in ITEMS if i not in products]
 		note(not missing, "The items exist in Stokka after the catalog sync", ", ".join(missing))
+		if conn.auto_receive:  # the ERP sends the receipt by itself; receiving it here as well would count the goods twice
+			receipt = state["created"]["pr"][-1]
+			number = wait_until(lambda: frappe.db.get_value("Purchase Receipt", receipt, "stokka_receipt_number"), seconds=60)
+			note(bool(number), "The ERP receipt reached Stokka by itself", f"{receipt} -> {number}")
+			_sync_catalog(conn)
+			frappe.db.commit()
+			onhand = {r.item: flt(r.on_hand) for r in frappe.get_all("Stokka Stock Item", filters={"parent": conn.name}, fields=["item", "on_hand"])}
+			note(all(onhand.get(i, 0) >= PER_ITEM for i in ITEMS), "The ERP sees the stock in Stokka", str({i: onhand.get(i) for i in ITEMS}))
+			return
 		locations = stokka.get(stokka.site_path("/locations")).json().get("locations", [])
 		wanted = os.environ.get("STOKKA_LOCATION")
 		spot = next((l for l in locations if l["code"] == wanted), None) if wanted else next((l for l in locations if l["status"] == "active"), None)
