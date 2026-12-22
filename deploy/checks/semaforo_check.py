@@ -171,6 +171,7 @@ def run():
 			"service_url": os.environ["SEMAFORO_URL"],
 			"service_key": os.environ["SEMAFORO_KEY"],
 			"history_months": 12,
+			"monday_message": 1,
 			"synced_until": None,
 			"last_full_sync": None,
 		}
@@ -279,6 +280,7 @@ def run():
 				"weightKg",
 				"chargedCents",
 				"courierCents",
+				"pickMinutes",
 				"daysToPay",
 				"openSince",
 				"costMissing",
@@ -396,6 +398,129 @@ def run():
 	ok("an empty order has no light", semaforo.check(draft([])), None)
 	ok("another company has no light", semaforo.check({**draft([(screw, 5, 30)]), "company": "Altra"}), None)
 
+	# --- losses avoided. The jobs run right away here instead of in the background.
+	def news():
+		frappe.db.commit()
+		return [(b["ref"], b["stage"]) for b in posted.get("/decision", [])]
+
+	posted.clear()
+	order = sales_order(rossi, [(screw, 5, 6)], submit=False)
+	ok("a written order is told", news(), [(order.name, "written")])
+	semaforo.refused("Sales Order", order.name)
+	order.reload()
+	order.items[0].qty = 100
+	order.save()
+	order.submit()
+	ok(
+		"then refused, corrected and accepted",
+		[s for _r, s in news()],
+		["written", "refused", "written", "accepted"],
+	)
+	ok(
+		"the first version was the small one",
+		[b["order"]["lines"][0]["qty"] for b in posted["/decision"]],
+		[5, 5, 100, 100],
+	)
+	quotation = frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"company": company,
+			"quotation_to": "Customer",
+			"party_name": rossi,
+			"currency": "EUR",
+			"transaction_date": nowdate(),
+			"valid_till": add_days(nowdate(), 9),
+			"items": [{"item_code": screw, "qty": 5, "rate": 6, "warehouse": warehouse}],
+		}
+	).insert()
+	quotation.submit()
+	from erpnext.selling.doctype.quotation.mapper import make_sales_order
+
+	made = make_sales_order(quotation.name)
+	made.delivery_date = nowdate()
+	for d in made.items:
+		d.delivery_date = nowdate()
+	made.insert()
+	news()
+	ok(
+		"a quotation is written, never accepted by itself",
+		[b["stage"] for b in posted["/decision"] if b["ref"] == quotation.name],
+		["written"],
+	)
+	ok("the order says which quotation it comes from", posted["/decision"][-1]["from"], [quotation.name])
+	name = made.name
+	made.delete()
+	ok("a deleted order is forgotten", news()[-1], (name, "cancelled"))
+	sales_order(rossi, [(unknown, 1, 10)], submit=False)
+	news()
+	ok(
+		"an order without costs is not judged",
+		(posted["/decision"][-1]["stage"], posted["/decision"][-1]["order"]),
+		("cancelled", None),
+	)
+
+	# --- minutes from Stokka
+	so = frappe.db.get_value("Delivery Note Item", {"parent": kit.name}, "against_sales_order")
+	frappe.db.set_value(
+		"Sales Order",
+		so,
+		{"stokka_delivery_note": kit.name, "stokka_pick_minutes": 6.5},
+		update_modified=False,
+	)
+	posted.clear()
+	semaforo.sync(full=True)
+	ok(
+		"the minutes measured by Stokka are used",
+		(sent(kit.name)["pickMinutes"], sent(paid.name)["pickMinutes"]),
+		(6.5, None),
+	)
+
+	from erpnext.erpnext_integrations import stokka
+
+	picked = sales_order(rossi, [(screw, 1, 6)])
+	for said, kept in (
+		(7.2, 7.2),
+		(None, 7.2),
+		("9", 7.2),
+		(True, 7.2),
+		(900, 7.2),
+	):  # only a sensible number is written down
+		link = frappe._dict(name="check")
+		number = stokka._order_number(link, picked.name)
+		picked.db_set({"stokka_order_number": number, "stokka_order_id": "1"})
+		with patch.object(
+			stokka,
+			"_stokka",
+			lambda *a, **k: {"number": number, "id": "1", "status": "picked", "pickMinutes": said},
+		):
+			stokka._check_shipment(picked, link)
+		ok(
+			f"picking minutes from Stokka: {said!r}",
+			frappe.db.get_value("Sales Order", picked.name, "stokka_pick_minutes"),
+			kept,
+		)
+
+	# --- the Monday message
+	mail = []
+	with patch.object(frappe, "sendmail", lambda **k: mail.append(k)):
+		semaforo.send_week()
+	ok(
+		"the Monday message goes out, one each",
+		(bool(mail), all(len(m["recipients"]) == 1 for m in mail)),
+		(True, True),
+	)
+	ok(
+		"with a subject and a way in",
+		(mail[0]["subject"].startswith("Semaforo:"), "/app/semaforo" in mail[0]["message"]),
+		(True, True),
+	)
+	frappe.db.set_single_value("Semaforo Settings", "monday_message", 0)
+	mail.clear()
+	with patch.object(frappe, "sendmail", lambda **k: mail.append(k)):
+		semaforo.send_week()
+	ok("and can be turned off", mail, [])
+	frappe.db.set_single_value("Semaforo Settings", "monday_message", 1)
+
 	# --- who sees what
 	for name, roles in (
 		("venditore", ["Sales User"]),
@@ -488,8 +613,18 @@ def quiet(*args, **kwargs):
 	pass
 
 
+real_enqueue = frappe.enqueue
+
+
+def at_once(method, *args, **kwargs):
+	if method is not semaforo.run_decision:
+		return real_enqueue(method, *args, **kwargs)
+	method(**{k: v for k, v in kwargs.items() if k not in ("queue", "enqueue_after_commit")})
+
+
 with (
 	patch.object(semaforo, "_post", spy),
+	patch.object(semaforo.frappe, "enqueue", at_once),
 	patch("erpnext.regional.italy.utils.sales_invoice_validate", quiet),
 	patch("erpnext.regional.italy.utils.sales_invoice_on_submit", quiet),
 ):

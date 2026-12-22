@@ -191,6 +191,7 @@
   "stokka_order_number",
   "stokka_checked_at",
   "stokka_sync_status",
+  "stokka_pick_minutes",
   "stokka_order_id",
   "stokka_delivery_note",
   "stokka_send_error",
@@ -1861,6 +1862,17 @@
    "print_hide": 1
   },
   {
+   "depends_on": "stokka_pick_minutes",
+   "description": "Measured by Stokka, without the pauses",
+   "fieldname": "stokka_pick_minutes",
+   "fieldtype": "Float",
+   "label": "Picking Minutes",
+   "no_copy": 1,
+   "precision": "1",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "stokka_order_number",
    "fieldtype": "Data",
    "label": "Stokka Order Number",
@@ -1911,7 +1923,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-11-16 04:16:51.560603",
+ "modified": "2026-12-22 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

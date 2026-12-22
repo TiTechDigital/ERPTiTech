@@ -481,8 +481,19 @@ doc_events = {
 	"Contact Us Settings": {
 		"on_update": "erpnext.crm.utils.disable_opportunity_creation_on_contact_us_disabled",
 	},
+	"Quotation": {
+		"on_update": "erpnext.erpnext_integrations.semaforo.on_order_update",
+		"on_cancel": "erpnext.erpnext_integrations.semaforo.on_order_cancel",
+		"on_trash": "erpnext.erpnext_integrations.semaforo.on_order_cancel",
+	},
 	"Sales Order": {
-		"on_submit": "erpnext.erpnext_integrations.stokka.on_sales_order_submit",
+		"on_update": "erpnext.erpnext_integrations.semaforo.on_order_update",
+		"on_submit": [
+			"erpnext.erpnext_integrations.stokka.on_sales_order_submit",
+			"erpnext.erpnext_integrations.semaforo.on_order_submit",
+		],
+		"on_cancel": "erpnext.erpnext_integrations.semaforo.on_order_cancel",
+		"on_trash": "erpnext.erpnext_integrations.semaforo.on_order_cancel",
 	},
 	"Purchase Receipt": {
 		"on_submit": "erpnext.erpnext_integrations.stokka.on_purchase_receipt_submit",
@@ -579,6 +590,10 @@ scheduler_events = {
 			"erpnext.erpnext_integrations.einvoice.frappe_incoming.sync_incoming",
 			"erpnext.manufacturing.doctype.bom_update_log.bom_update_log.resume_bom_cost_update_jobs",
 			"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.run_parallel_reposting",
+		],
+		# Monday morning, before work starts
+		"40 6 * * 1": [
+			"erpnext.erpnext_integrations.semaforo.send_week",
 		],
 		# Hourly but offset by 30 minutes
 		"30 * * * *": [

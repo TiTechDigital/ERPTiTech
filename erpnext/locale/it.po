@@ -81503,3 +81503,35 @@ msgstr "Quali ordini e clienti fanno davvero guadagnare"
 #: erpnext/erpnext_integrations/semaforo.py (TiTech)
 msgid "Semaforo counts the goods, the warehouse work, the courier, the returns and the wait to be paid."
 msgstr "Semaforo conta la merce, il lavoro in magazzino, il corriere, i resi e l'attesa per essere pagati."
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Send The Owner A Summary Every Monday"
+msgstr "Manda un riepilogo al titolare ogni lunedì"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "By e-mail to whoever has the Semaforo Manager role; if nobody has it, to the administrators"
+msgstr "Per e-mail a chi ha il ruolo Responsabile Semaforo; se non lo ha nessuno, agli amministratori"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Take The Hourly Cost From TiTech HR"
+msgstr "Prendi il costo orario da TiTech HR"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Uses the connection in HR Directory Settings. TiTech HR must allow it, and sends only one average, for at least three people"
+msgstr "Usa il collegamento delle impostazioni dell'elenco dipendenti. TiTech HR deve permetterlo e manda solo una media, di almeno tre persone"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Where to start:"
+msgstr "Da dove iniziare:"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "The hourly cost did not arrive from TiTech HR: {0}"
+msgstr "Il costo orario non è arrivato da TiTech HR: {0}"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Picking Minutes"
+msgstr "Minuti di prelievo"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Measured by Stokka, without the pauses"
+msgstr "Misurati da Stokka, senza le pause"

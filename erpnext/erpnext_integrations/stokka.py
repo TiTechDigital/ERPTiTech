@@ -294,7 +294,11 @@ def _check_shipment(order, connection):
 	status = data.get("status")
 	if status not in {"new", "allocated", "picked", "shipped", "cancelled"}:
 		frappe.throw(_("Stokka returned an unknown order status."))
-	order.db_set({"stokka_sync_status": status, "stokka_checked_at": now_datetime()}, update_modified=False)
+	values = {"stokka_sync_status": status, "stokka_checked_at": now_datetime()}
+	minutes = data.get("pickMinutes")  # older Stokka versions do not send it
+	if isinstance(minutes, int | float) and not isinstance(minutes, bool) and 0 < minutes <= 240:
+		values["stokka_pick_minutes"] = minutes
+	order.db_set(values, update_modified=False)
 	if status != "shipped":
 		return {"status": status}
 

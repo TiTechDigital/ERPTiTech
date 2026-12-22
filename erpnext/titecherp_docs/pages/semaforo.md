@@ -30,6 +30,16 @@ Cerca «Semaforo» nella barra di ricerca e premi **Apri Semaforo**. Il collegam
 
 Dopo, l'ERP manda le novità ogni ora e una copia completa ogni notte.
 
+## Numeri più precisi
+- **Tempi di magazzino**: se l'ordine passa da Stokka WMS, Semaforo usa i minuti di prelievo misurati, senza le pause. Il tempo è dell'ordine, mai di una persona.
+- **Costo orario**: con **Prendi il costo orario da TiTech HR** arriva una sola media del reparto scelto in TiTech HR, arrotondata a 50 centesimi e solo se le persone sono almeno tre. Il titolare decide nella pagina se usarla.
+
+## Il lunedì
+Ogni lunedì mattina il titolare riceve per e-mail la settimana scorsa in poche righe: quanti ordini in perdita, quanto sono costati, da quali clienti iniziare.
+
+## Perdite evitate
+Semaforo conta una perdita evitata solo quando un ordine rosso è stato fermato alla conferma, o è rimasto rosso almeno 15 minuti, e poi è stato corretto e confermato. Conta la perdita fino a zero, non il guadagno in più.
+
 ## Da sapere
 - Vengono mandati: consegne e fatture che scaricano il magazzino, con cliente, articoli, quantità, importi, costi, peso, trasporto e date di pagamento. Nient'altro.
 - Il costo della merce è quello del registro di magazzino. Se un articolo non ha un costo, Semaforo lo dice e non inventa.
@@ -58,6 +68,16 @@ Search for "Semaforo" in the search bar and press **Open Semaforo**. The link wo
 3. Enable it, save, press **Test The Connection** and then **Send Everything Now**.
 
 Afterwards the ERP sends what is new every hour and a complete copy every night.
+
+## More precise figures
+- **Warehouse times**: if the order goes through Stokka WMS, Semaforo uses the measured picking minutes, without the pauses. The time belongs to the order, never to a person.
+- **Hourly cost**: with **Take The Hourly Cost From TiTech HR** one average arrives for the department chosen in TiTech HR, rounded to 50 cents and only for three or more people. The owner decides on the page whether to use it.
+
+## On Mondays
+Every Monday morning the owner gets last week in a few lines by e-mail: how many orders lost money, how much they cost, which customers to start from.
+
+## Losses avoided
+Semaforo counts a loss as avoided only when a red order was stopped at confirmation, or stayed red for at least 15 minutes, and was then corrected and submitted. It counts the loss up to zero, not the profit on top.
 
 ## Good to know
 - What is sent: deliveries and invoices that update stock, with customer, items, quantities, amounts, costs, weight, transport and payment dates. Nothing else.

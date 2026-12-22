@@ -85,7 +85,12 @@ if (!erpnext.semaforo.ready) {
 					`<strong>${frappe.utils.escape_html(answer.title)}</strong><br>${answer.advice.map(frappe.utils.escape_html).join("<br>")}<br><br>${__("Do you want to accept it anyway?")}`,
 					() => { yes = true; resolve(); }
 				);
-				d.on_hide = () => { if (!yes) { frappe.validated = false; resolve(); } };
+				d.on_hide = () => {
+					if (yes) return;
+					frappe.validated = false;
+					frappe.xcall("erpnext.erpnext_integrations.semaforo.refused", { doctype: frm.doctype, name: frm.docname }).catch(() => {});
+					resolve();
+				};
 			});
 		},
 

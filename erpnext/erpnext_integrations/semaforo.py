@@ -161,6 +161,7 @@ def _deliveries(doctype: str, names: list[str]) -> list[dict]:
 		lines[i.parent].append(i)
 	paid, open_since = _payments(doctype, docs)
 	courier = _courier(names) if doctype == "Delivery Note" else {}
+	minutes = _picking_minutes(names) if doctype == "Delivery Note" else {}
 
 	out = []
 	for d in docs:
@@ -195,6 +196,7 @@ def _deliveries(doctype: str, names: list[str]) -> list[dict]:
 				else None,
 				"chargedCents": _transport(taxes[d.name]),
 				"courierCents": courier.get(d.name),
+				"pickMinutes": minutes.get(d.name),
 				"daysToPay": paid.get(d.name),
 				"openSince": open_since.get(d.name),
 				"costMissing": missing,
@@ -249,6 +251,20 @@ def _payments(doctype: str, docs: list[dict]) -> tuple[dict, dict]:
 		else:
 			open_since[name] = str(date)
 	return paid, open_since
+
+
+def _picking_minutes(names: list[str]) -> dict[str, float]:
+	"""How long the warehouse really took, where Stokka WMS measured it. The time of an order, never of a person."""
+	return {
+		note: flt(minutes)
+		for note, minutes in frappe.get_all(
+			"Sales Order",
+			filters={"stokka_delivery_note": ["in", names], "stokka_pick_minutes": [">", 0]},
+			fields=["stokka_delivery_note", "stokka_pick_minutes"],
+			limit_page_length=0,
+			as_list=True,
+		)
+	}
 
 
 def _courier(names: list[str]) -> dict[str, int]:
@@ -387,12 +403,22 @@ def sync_if_enabled(full: bool = False):
 
 def sync_all_if_enabled():
 	sync_if_enabled(full=True)
+	if _enabled():
+		try:
+			send_labour_cost()
+		except Exception:
+			frappe.log_error(title="Semaforo hourly cost failed")
 
 
 @frappe.whitelist(methods=["POST"])
 def sync_now() -> str:
 	frappe.only_for("System Manager")
-	return sync(full=True)
+	result = sync(full=True)
+	try:
+		send_labour_cost()
+	except Exception as e:
+		result += " " + _("The hourly cost did not arrive from TiTech HR: {0}").format(str(e)[:200])
+	return result
 
 
 @frappe.whitelist(methods=["POST"])
@@ -516,6 +542,157 @@ def check(doc: str | dict):
 		# Taking an order must never depend on this answer.
 		frappe.clear_messages()
 		return {"light": "unknown", "title": _("Semaforo is not answering"), "advice": []}
+
+
+# ---- Which losses were avoided -------------------------------------------------------------------------------------
+# Semaforo compares an order that was red with the one that was confirmed in the end. It only gets what `check` gets.
+
+
+def _question(doc) -> dict:
+	keys = (
+		"item_code",
+		"qty",
+		"stock_qty",
+		"conversion_factor",
+		"warehouse",
+		"product_bundle",
+		"base_net_amount",
+	)
+	return {
+		"doctype": doc.doctype,
+		"customer": doc.get("customer"),
+		"quotation_to": doc.get("quotation_to"),
+		"party_name": doc.get("party_name"),
+		"items": [{k: row.get(k) for k in keys} for row in doc.items],
+		"taxes": [
+			{k: row.get(k) for k in ("charge_type", "description", "account_head", "base_tax_amount")}
+			for row in doc.get("taxes") or []
+		],
+	}
+
+
+def _tell(doc, stage: str):
+	if frappe.flags.in_import or frappe.flags.in_migrate or frappe.flags.in_install or not _enabled():
+		return
+	if doc.company != frappe.db.get_single_value(SETTINGS, "company"):
+		return
+	sources = (
+		{row.get("prevdoc_docname") for row in doc.items} - {None, ""}
+		if doc.doctype == "Sales Order"
+		else set()
+	)
+	frappe.enqueue(
+		run_decision,
+		queue="short",
+		enqueue_after_commit=True,
+		ref=doc.name,
+		sources=sorted(sources)[:50],
+		stage=stage,
+		question=None if stage == "cancelled" else _question(doc),
+	)
+
+
+def run_decision(ref: str, sources: list[str], stage: str, question: dict | None):
+	"""Background job. If Semaforo is off the news is lost: it is a statistic, not worth a retry."""
+	order = None
+	if question:
+		order, missing = _draft(question)
+		if missing or not order["lines"]:
+			stage, order = "cancelled", None  # without costs there is no result to compare
+	try:
+		_post("/decision", {"ref": ref, "from": sources, "stage": stage, "order": order})
+	except SemaforoUnavailable:
+		frappe.logger("semaforo").warning("Decision on %s was not recorded", ref)
+
+
+def on_order_update(doc, method=None):
+	if doc.docstatus == 0:
+		_tell(doc, "written")
+
+
+def on_order_submit(doc, method=None):
+	_tell(doc, "accepted")
+
+
+def on_order_cancel(doc, method=None):
+	_tell(doc, "cancelled")
+
+
+@frappe.whitelist(methods=["POST"])
+def refused(doctype: str, name: str):
+	"""Somebody was asked "accept it anyway?" about an order that loses money, and said no."""
+	if doctype not in CHECKED:
+		frappe.throw(_("Only quotations and sales orders can be checked."))
+	doc = frappe.get_doc(doctype, name, check_permission="write")
+	if doc.docstatus == 0:
+		_tell(doc, "refused")
+
+
+# ---- The cost of an hour of work, from TiTech HR -------------------------------------------------------------------
+
+
+def send_labour_cost():
+	"""Nightly. TiTech HR answers with one average for the warehouse, or nothing if it is not allowed to."""
+	if not cint(frappe.db.get_single_value(SETTINGS, "labour_cost_from_hr")):
+		return
+	hr = frappe.get_single("HR Directory Settings")
+	response = requests.get(
+		(hr.hr_site_url or "").rstrip("/") + "/api/method/hrms.api.labour_cost.get_labour_cost",
+		headers={
+			"Authorization": f"token {hr.api_key}:{hr.get_password('api_secret', raise_exception=False) or ''}",
+			"Accept": "application/json",
+		},
+		timeout=20,
+		allow_redirects=False,
+	)
+	if response.status_code != 200:
+		raise ValueError(_("TiTech HR answered with error {0}.").format(response.status_code))
+	cost = flt((response.json().get("message") or {}).get("hour_cost"))
+	_post("/facts", {"hourCents": _cents(cost) if 1 <= cost <= 500 else None})
+
+
+# ---- The Monday message --------------------------------------------------------------------------------------------
+
+
+def _owners() -> list[str]:
+	"""Whoever holds the Semaforo Manager role; if nobody does, the administrators."""
+	for role in (MANAGER_ROLE, "System Manager"):
+		holders = frappe.get_all(
+			"Has Role", filters={"role": role, "parenttype": "User"}, pluck="parent", limit_page_length=0
+		)
+		users = set(holders) - {"Administrator", "Guest"}
+		emails = frappe.get_all(
+			"User",
+			filters={"name": ["in", list(users)], "enabled": 1, "user_type": "System User"},
+			pluck="email",
+		)
+		if found := sorted({e for e in emails if e and "@" in e}):
+			return found
+	return []
+
+
+def send_week():
+	"""Monday morning: last week in a few lines, by e-mail to the owner. Semaforo writes in Italian, so the rest does too."""
+	if not _enabled() or not cint(frappe.db.get_single_value(SETTINGS, "monday_message")):
+		return
+	try:
+		summary = _post("/week", {}, timeout=30)["summary"]
+		owners = _owners()
+		if not summary or not owners:
+			return
+		esc = frappe.utils.escape_html
+		body = "".join(f"<p>{esc(line)}</p>" for line in summary["lines"])
+		if summary["customers"]:
+			rows = "".join(
+				f"<li><strong>{esc(c['name'])}</strong>: {esc(c['text'])}</li>" for c in summary["customers"]
+			)
+			body += f"<p>{esc(_("Where to start:", lang="it"))}</p><ul>{rows}</ul>"
+		body += f'<p><a href="{frappe.utils.get_url("/app/semaforo")}">{esc(_("Open Semaforo", lang="it"))}</a></p>'
+		# One message each: nobody needs to see who else receives it.
+		for owner in owners:
+			frappe.sendmail(recipients=[owner], subject=summary["subject"], message=body)
+	except Exception:
+		frappe.log_error(title="Semaforo weekly message failed")
 
 
 @frappe.whitelist(methods=["POST"])
