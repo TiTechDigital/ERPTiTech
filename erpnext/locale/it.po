@@ -81337,8 +81337,8 @@ msgid "Semaforo Manager"
 msgstr "Responsabile Semaforo"
 
 #: erpnext/erpnext_integrations/semaforo.py (TiTech)
-msgid "Connects this ERP to Semaforo, a separate program that says whether an order really earns money. Deliveries, item costs and payment dates are sent to it; no other data."
-msgstr "Collega questo ERP a Semaforo, un programma separato che dice se un ordine fa davvero guadagnare. Gli vengono mandati le consegne, i costi degli articoli e le date dei pagamenti; nessun altro dato."
+msgid "Connects this ERP to Semaforo, a separate program that says whether an order really earns money. Deliveries, item costs and payment dates are sent to it, and cash totals only if you allow it below; no other data."
+msgstr "Collega questo ERP a Semaforo, un programma separato che dice se un ordine fa davvero guadagnare. Gli vengono mandati le consegne, i costi degli articoli e le date dei pagamenti, e i totali di cassa solo se lo permetti qui sotto; nessun altro dato."
 
 #: erpnext/erpnext_integrations/semaforo.py (TiTech)
 msgid "Semaforo Address"
@@ -81513,12 +81513,24 @@ msgid "By e-mail to whoever has the Semaforo Manager role; if nobody has it, to 
 msgstr "Per e-mail a chi ha il ruolo Responsabile Semaforo; se non lo ha nessuno, agli amministratori"
 
 #: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Send Cash And Due Dates For The \"Posso?\" Page"
+msgstr "Manda cassa e scadenze per la pagina «Posso?»"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Every hour: the balance of bank and till, what is still to be collected and paid by due date, usual monthly outgoings, value of the stock. Only totals: no names and no bank details"
+msgstr "Ogni ora: il saldo di banca e cassa, quanto resta da incassare e da pagare per scadenza, le uscite di un mese normale, il valore del magazzino. Solo totali: nessun nome e nessun dato della banca"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
+msgid "Cash and due dates were not sent: {0}"
+msgstr "Cassa e scadenze non sono state mandate: {0}"
+
+#: erpnext/erpnext_integrations/semaforo.py (TiTech)
 msgid "Take The Hourly Cost From TiTech HR"
 msgstr "Prendi il costo orario da TiTech HR"
 
 #: erpnext/erpnext_integrations/semaforo.py (TiTech)
-msgid "Uses the connection in HR Directory Settings. TiTech HR must allow it, and sends only one average, for at least three people"
-msgstr "Usa il collegamento delle impostazioni dell'elenco dipendenti. TiTech HR deve permetterlo e manda solo una media, di almeno tre persone"
+msgid "Uses the connection in HR Directory Settings. TiTech HR must allow it, and sends only one average and the hours of the whole department, for at least three people"
+msgstr "Usa il collegamento delle impostazioni dell'elenco dipendenti. TiTech HR deve permetterlo e manda solo una media e le ore di tutto il reparto, di almeno tre persone"
 
 #: erpnext/erpnext_integrations/semaforo.py (TiTech)
 msgid "Where to start:"

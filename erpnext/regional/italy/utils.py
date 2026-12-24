@@ -462,7 +462,7 @@ def get_company_country(company):
 def get_e_invoice_attachments(invoices):
 	if not isinstance(invoices, list):
 		if not invoices.company_tax_id:
-			return
+			return []
 
 		invoices = [invoices]
 

@@ -399,6 +399,10 @@ def sync_if_enabled(full: bool = False):
 		sync(full=full)
 	except Exception:
 		frappe.log_error(title="Semaforo update failed")
+	try:
+		send_money()
+	except Exception:
+		frappe.log_error(title="Semaforo cash figures failed")
 
 
 def sync_all_if_enabled():
@@ -418,6 +422,10 @@ def sync_now() -> str:
 		send_labour_cost()
 	except Exception as e:
 		result += " " + _("The hourly cost did not arrive from TiTech HR: {0}").format(str(e)[:200])
+	try:
+		send_money()
+	except Exception as e:
+		result += " " + _("Cash and due dates were not sent: {0}").format(str(e)[:200])
 	return result
 
 
@@ -647,8 +655,144 @@ def send_labour_cost():
 	)
 	if response.status_code != 200:
 		raise ValueError(_("TiTech HR answered with error {0}.").format(response.status_code))
-	cost = flt((response.json().get("message") or {}).get("hour_cost"))
-	_post("/facts", {"hourCents": _cents(cost) if 1 <= cost <= 500 else None})
+	answer = response.json().get("message") or {}
+	cost, hours = flt(answer.get("hour_cost")), flt(answer.get("week_hours"))
+	facts = {"hourCents": _cents(cost) if 1 <= cost <= 500 else None}
+	if "week_hours" in answer:  # older versions of TiTech HR do not send it
+		facts["weekHours"] = hours if 0 < hours <= 100_000 else None
+	_post("/facts", facts)
+
+
+# ---- Cash and open bills, for "Posso?" -----------------------------------------------------------------------------
+# Only totals by due date: no names, no bank details. Off until an administrator turns it on.
+
+
+def _open_bills(doctype: str, party_type: str, company: str) -> list[dict]:
+	"""What is still to be collected or paid, by due date, less the money already received or paid in advance."""
+	by_day = defaultdict(int)
+	bills = frappe.get_all(
+		doctype,
+		filters={"company": company, "docstatus": 1, "outstanding_amount": ["!=", 0]},
+		fields=[
+			"name",
+			"due_date",
+			"posting_date",
+			"outstanding_amount",
+			"conversion_rate",
+			"party_account_currency",
+		],
+		limit_page_length=0,
+	)
+	currency = frappe.get_cached_value("Company", company, "default_currency")
+	parts = defaultdict(list)
+	if bills:
+		for row in frappe.get_all(
+			"Payment Schedule",
+			filters={
+				"parenttype": doctype,
+				"parent": ["in", [b.name for b in bills]],
+				"outstanding": [">", 0],
+			},
+			fields=["parent", "due_date", "outstanding"],
+			limit_page_length=0,
+		):
+			parts[row.parent].append(row)
+	for b in bills:
+		rate = 1 if b.party_account_currency == currency else flt(b.conversion_rate) or 1
+		rows = parts[b.name]
+		# Instalments are used only when they still add up to what is open.
+		if rows and abs(sum(flt(r.outstanding) for r in rows) - flt(b.outstanding_amount)) < 0.01:
+			for r in rows:
+				by_day[str(r.due_date or b.due_date or b.posting_date)] += _cents(flt(r.outstanding) * rate)
+		else:
+			by_day[str(b.due_date or b.posting_date)] += _cents(flt(b.outstanding_amount) * rate)
+
+	customer = party_type == "Customer"
+	advance = frappe.db.sql(
+		"""select sum(unallocated_amount * if(payment_type = 'Receive', source_exchange_rate, target_exchange_rate))
+		from `tabPayment Entry` where docstatus = 1 and company = %s and party_type = %s and payment_type = %s
+			and unallocated_amount > 0""",
+		(company, party_type, "Receive" if customer else "Pay"),
+	)[0][0]
+	left, out = _cents(advance), []
+	for day in sorted(by_day):
+		used = min(left, max(0, by_day[day]))
+		left -= used
+		if by_day[day] - used:
+			out.append({"due": day, "cents": by_day[day] - used})
+	return out
+
+
+def _days_paid(doctype: str, company: str, start_field: str) -> float | None:
+	"""Average days from the invoice (or from its due date) to the last payment, for invoices paid in the last year."""
+	rows = frappe.db.sql(
+		f"""select datediff(max(p.posting_date), i.{start_field}) days, i.base_grand_total amount
+		from `tab{doctype}` i join `tabPayment Ledger Entry` p
+			on p.against_voucher_type = %(doctype)s and p.against_voucher_no = i.name and p.voucher_no != i.name and p.delinked = 0
+		where i.company = %(company)s and i.docstatus = 1 and i.is_return = 0 and i.outstanding_amount < 0.01
+			and i.base_grand_total > 0 and i.{start_field} is not null and i.posting_date >= %(since)s
+		group by i.name, i.{start_field}, i.base_grand_total""",
+		{"doctype": doctype, "company": company, "since": add_months(nowdate(), -12)},
+		as_dict=True,
+	)
+	total = sum(flt(r.amount) for r in rows)
+	return round(sum(max(0, cint(r.days)) * flt(r.amount) for r in rows) / total, 1) if total else None
+
+
+def _outgoings(company: str, accounts: list[str]) -> int | None:
+	"""What leaves the bank in an average month besides suppliers: wages, rent, instalments, taxes. The last three whole months."""
+	end = getdate(nowdate()).replace(day=1)
+	start = add_months(end, -3)
+	rows = frappe.db.sql(
+		"""select g.voucher_type, g.voucher_no, sum(g.credit - g.debit) paid from `tabGL Entry` g
+		where g.company = %(company)s and g.is_cancelled = 0 and g.posting_date >= %(start)s and g.posting_date < %(end)s
+			and g.account in %(accounts)s and g.is_opening = 'No'
+			and not exists (select 1 from `tabGL Entry` x where x.voucher_type = g.voucher_type and x.voucher_no = g.voucher_no
+				and x.is_cancelled = 0 and x.party_type in ('Supplier', 'Customer'))
+		group by g.voucher_type, g.voucher_no having paid > 0""",
+		{"company": company, "accounts": accounts, "start": start, "end": end},
+		as_dict=True,
+	)  # moving money from one own account to another nets to zero, so it is not there
+	return round(sum(_cents(r.paid) for r in rows) / 3) if rows else None
+
+
+def _money(company: str) -> dict | None:
+	accounts = frappe.get_all(
+		"Account",
+		filters={"company": company, "is_group": 0, "account_type": ["in", ["Bank", "Cash"]]},
+		pluck="name",
+		limit_page_length=0,
+	)
+	if not accounts:
+		return None
+	cash = frappe.db.sql(
+		"""select sum(debit - credit), count(*) from `tabGL Entry`
+		where company = %s and is_cancelled = 0 and posting_date <= %s and account in %s""",
+		(company, nowdate(), accounts),
+	)[0]
+	if not cash[1]:
+		return None  # nothing was ever written on the bank or the till: zero would be a lie
+	stock = frappe.db.sql(
+		"""select sum(b.stock_value) from `tabBin` b join `tabWarehouse` w on w.name = b.warehouse where w.company = %s""",
+		company,
+	)[0][0]
+	return {
+		"cashCents": _cents(cash[0]),
+		"receivable": _open_bills("Sales Invoice", "Customer", company)[:5000],
+		"payable": _open_bills("Purchase Invoice", "Supplier", company)[:5000],
+		"lateDays": min(365, _days_paid("Sales Invoice", company, "due_date") or 0),
+		"outgoingsCents": _outgoings(company, accounts),
+		"supplierDays": min(365, days)
+		if (days := _days_paid("Purchase Invoice", company, "posting_date")) is not None
+		else None,
+		"stockCents": max(0, _cents(stock)) or None,
+	}
+
+
+def send_money():
+	"""Hourly, with the deliveries. Turned off, it also takes away what was sent before."""
+	share = cint(frappe.db.get_single_value(SETTINGS, "share_money"))
+	_post("/facts", {"money": _money(frappe.db.get_single_value(SETTINGS, "company")) if share else None})
 
 
 # ---- The Monday message --------------------------------------------------------------------------------------------
@@ -686,7 +830,7 @@ def send_week():
 			rows = "".join(
 				f"<li><strong>{esc(c['name'])}</strong>: {esc(c['text'])}</li>" for c in summary["customers"]
 			)
-			body += f"<p>{esc(_("Where to start:", lang="it"))}</p><ul>{rows}</ul>"
+			body += f"<p>{esc(_('Where to start:', lang='it'))}</p><ul>{rows}</ul>"
 		body += f'<p><a href="{frappe.utils.get_url("/app/semaforo")}">{esc(_("Open Semaforo", lang="it"))}</a></p>'
 		# One message each: nobody needs to see who else receives it.
 		for owner in owners:
